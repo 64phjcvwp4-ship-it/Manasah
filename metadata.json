@@ -1,0 +1,6 @@
+{
+  "name": "Maloxie",
+  "description": "Independent brand studio website featuring a full-screen Maloxie video intro and continuous ambient alpine forest background.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
