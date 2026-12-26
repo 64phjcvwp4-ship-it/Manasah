@@ -15,7 +15,12 @@ import {
   formatPrice,
   type MaloxieProduct,
 } from '../data/content';
-import type { OrderRecord, UserAccount } from '../lib/store';
+import {
+  getCatalogItem,
+  type CatalogEntry,
+  type OrderRecord,
+  type UserAccount,
+} from '../lib/store';
 
 export type BagStep = 'bag' | 'review' | 'confirmed';
 
@@ -69,15 +74,21 @@ export function BagDrawer({
   if (!open) return null;
 
   const items = bagIds
-    .map((id) => MALOXIE_PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is MaloxieProduct => Boolean(p));
+    .map((id) => getCatalogItem(id))
+    .filter((entry): entry is CatalogEntry => Boolean(entry));
 
   const subtotal = items.reduce((sum, item) => sum + item.price, 0);
-  const standaloneCount = items.filter((item) => !item.isFlagship).length;
+  const hasSubscription = items.some((item) => item.isSubscription);
+  const allSubscriptions = items.length > 0 && items.every((item) => item.isSubscription);
+  const standaloneCount = items.filter((item) => !item.isFlagship && !item.isSubscription).length;
   const hasForgeInBag = items.some((item) => item.id === 'forge');
-  const alreadyOwnsForge = ownedIds.has('forge');
+  const alreadyOwnsForge = ownedIds.has('forge') || ownedIds.has('sub-all');
   const showForgeUpsell =
-    step === 'bag' && standaloneCount >= 2 && !hasForgeInBag && !alreadyOwnsForge;
+    step === 'bag' &&
+    standaloneCount >= 2 &&
+    !hasForgeInBag &&
+    !hasSubscription &&
+    !alreadyOwnsForge;
   const forgeDiff = FORGE_PRODUCT.price - subtotal;
 
   return (
@@ -150,17 +161,17 @@ export function BagDrawer({
                 </p>
                 <div className="divide-y divide-line">
                   {lastOrder.items.map((item) => {
-                    const product = MALOXIE_PRODUCTS.find((p) => p.id === item.productId);
+                    const entry = getCatalogItem(item.productId);
                     return (
                       <div
                         key={item.productId}
                         className="flex items-center justify-between gap-4 py-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          {product && (
+                          {entry && (
                             <img
-                              src={product.icon}
-                              alt={product.name}
+                              src={entry.icon}
+                              alt={entry.name}
                               className="h-10 w-10 shrink-0 object-contain"
                             />
                           )}
@@ -170,6 +181,7 @@ export function BagDrawer({
                         </div>
                         <span className="font-mono text-sm tabular-nums text-ink">
                           {formatPrice(item.price)}
+                          {item.billingSuffix ?? ''}
                         </span>
                       </div>
                     );
@@ -231,6 +243,7 @@ export function BagDrawer({
                       </div>
                       <span className="font-mono text-sm tabular-nums text-ink">
                         {formatPrice(item.price)}
+                        {item.billingSuffix}
                       </span>
                     </div>
                   ))}
@@ -276,10 +289,14 @@ export function BagDrawer({
                     <button
                       type="button"
                       onClick={() => {
-                        onClose();
-                        onInspectProduct(item);
+                        if (item.product) {
+                          onClose();
+                          onInspectProduct(item.product);
+                        }
                       }}
-                      className="flex items-center gap-3.5 min-w-0 text-left group cursor-pointer"
+                      className={`flex items-center gap-3.5 min-w-0 text-left group ${
+                        item.product ? 'cursor-pointer' : 'cursor-default'
+                      }`}
                     >
                       <img
                         src={item.icon}
@@ -287,18 +304,21 @@ export function BagDrawer({
                         className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(20,25,22,0.14)] transition-transform duration-200 group-hover:scale-105"
                       />
                       <div className="min-w-0 space-y-0.5">
-                        <p className="truncate font-display text-xl font-medium text-forest group-hover:underline underline-offset-4">
+                        <p
+                          className={`truncate font-display text-xl font-medium text-forest ${
+                            item.product ? 'group-hover:underline underline-offset-4' : ''
+                          }`}
+                        >
                           {item.name}
                         </p>
-                        <p className="text-xs text-muted">
-                          {item.categoryLabel} · {item.priceLabel}
-                        </p>
+                        <p className="text-xs text-muted">{item.subtitle}</p>
                       </div>
                     </button>
 
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <span className="font-mono text-sm font-medium tabular-nums text-forest">
                         {formatPrice(item.price)}
+                        {item.billingSuffix}
                       </span>
                       <button
                         type="button"
@@ -364,10 +384,17 @@ export function BagDrawer({
               <>
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-medium tracking-wider uppercase text-muted">
-                    Total
+                    {allSubscriptions
+                      ? 'Monthly total'
+                      : hasSubscription
+                        ? 'Due today'
+                        : 'Total'}
                   </span>
                   <span className="font-display text-3xl font-medium tabular-nums text-forest">
                     {formatPrice(subtotal)}
+                    {allSubscriptions ? (
+                      <span className="ml-1 font-mono text-xs text-muted">/mo</span>
+                    ) : null}
                   </span>
                 </div>
 
@@ -401,7 +428,11 @@ export function BagDrawer({
                     className="group min-h-[48px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
                     style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
                   >
-                    <span>Confirm purchase · {formatPrice(subtotal)}</span>
+                    <span>
+                      Confirm {allSubscriptions ? 'subscription' : 'purchase'} ·{' '}
+                      {formatPrice(subtotal)}
+                      {allSubscriptions ? '/mo' : ''}
+                    </span>
                     <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
                       <Check className="h-3.5 w-3.5" />
                     </span>

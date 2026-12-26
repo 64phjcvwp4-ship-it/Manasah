@@ -24,6 +24,7 @@ interface AppShowcaseProps {
   onAddToBag: (productId: string) => void;
   onOpenBag: () => void;
   onOpenLibrary: () => void;
+  showSpecsButton?: boolean;
 }
 
 export function AppShowcase({
@@ -35,6 +36,7 @@ export function AppShowcase({
   onAddToBag,
   onOpenBag,
   onOpenLibrary,
+  showSpecsButton = true,
 }: AppShowcaseProps) {
   const media = product.media ?? [];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -88,9 +90,9 @@ export function AppShowcase({
   return (
     <section
       id={`showcase-${product.id}`}
-      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-24"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-12 sm:px-10 sm:py-16"
     >
-      <div className="border-t border-white/[0.09] pt-16 space-y-12">
+      <div className="space-y-12">
         {/* Editorial Section Masthead */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex items-start gap-4 sm:gap-5">
@@ -347,14 +349,16 @@ export function AppShowcase({
                   </>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => onOpenDetails(product)}
-                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer"
-                >
-                  <span>Specs</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
+                {showSpecsButton && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetails(product)}
+                    className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer"
+                  >
+                    <span>Specs</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -1,0 +1,462 @@
+import { useEffect } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ShoppingBag,
+} from 'lucide-react';
+import { AppShowcase } from './AppShowcase';
+import { EnamelBadge } from './enamel-badge';
+import { SoapBubbleButton } from './soap-bubble';
+import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
+import {
+  FORGE_PRODUCT,
+  FORGE_SAVINGS,
+  MALOXIE_PRODUCTS,
+  STANDALONE_PRODUCTS,
+  STANDALONE_TOTAL_VALUE,
+  SUBSCRIPTION_PLANS,
+  formatPrice,
+  type MaloxieProduct,
+} from '../data/content';
+
+interface ProductWalkthroughPageProps {
+  product: MaloxieProduct;
+  isOwned: boolean;
+  isViaForge: boolean;
+  inBag: boolean;
+  ownsForge: boolean;
+  bagCount: number;
+  ownedIds: Set<string>;
+  onBack: () => void;
+  onSelectProduct: (product: MaloxieProduct) => void;
+  onBuyNow: (id: string) => void;
+  onAddToBag: (id: string) => void;
+  onOpenBag: () => void;
+  onOpenLibrary: () => void;
+}
+
+/**
+ * Dedicated full-screen product walkthrough & purchase page shown only when
+ * a visitor clicks an app icon, card, or "Explore walkthrough" trigger.
+ */
+export function ProductWalkthroughPage({
+  product,
+  isOwned,
+  isViaForge,
+  inBag,
+  ownsForge,
+  bagCount,
+  ownedIds,
+  onBack,
+  onSelectProduct,
+  onBuyNow,
+  onAddToBag,
+  onOpenBag,
+  onOpenLibrary,
+}: ProductWalkthroughPageProps) {
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onBack();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [product.id, onBack]);
+
+  const hasMedia = Boolean(product.media && product.media.length > 0);
+  const { theme } = product;
+
+  return (
+    <div className="min-h-screen bg-[#050506] text-white">
+      {/* Sticky Minimal Walkthrough Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/82 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-10">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to apps</span>
+          </button>
+
+          {/* Quick switcher across all 6 Maloxie apps */}
+          <nav
+            aria-label="Switch app walkthrough"
+            className="hidden md:flex items-center gap-1 rounded-full border border-white/[0.10] bg-white/[0.04] p-1"
+          >
+            {MALOXIE_PRODUCTS.map((item) => {
+              const isActive = item.id === product.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectProduct(item)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white text-[#070709] shadow-sm'
+                      : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  <img
+                    src={item.icon}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-4 w-4 object-contain"
+                  />
+                  <span>{item.shortName}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={onOpenBag}
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Bag{bagCount > 0 ? ` (${bagCount})` : ''}</span>
+          </button>
+        </div>
+
+        {/* Mobile quick app switcher strip */}
+        <div className="flex md:hidden gap-1.5 overflow-x-auto border-t border-white/[0.07] px-5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {MALOXIE_PRODUCTS.map((item) => {
+            const isActive = item.id === product.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectProduct(item)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-[#070709]'
+                    : 'border border-white/[0.10] bg-white/[0.04] text-white/68'
+                }`}
+              >
+                <img
+                  src={item.icon}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-4 w-4 object-contain"
+                />
+                <span>{item.shortName}</span>
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      {/* Subtle top ambient color halo matched to selected app */}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-40 blur-3xl"
+          style={{
+            background: `radial-gradient(ellipse 65% 55% at 50% 0%, ${theme.primary}55 0%, transparent 72%)`,
+          }}
+        />
+
+        {hasMedia ? (
+          /* Apps with real remastered screenshots & videos (Habit Tracker, Meal Planner) */
+          <div className="relative pt-4">
+            <AppShowcase
+              product={product}
+              isOwned={isOwned}
+              inBag={inBag}
+              onOpenDetails={() => {}}
+              onBuyNow={onBuyNow}
+              onAddToBag={onAddToBag}
+              onOpenBag={onOpenBag}
+              onOpenLibrary={onOpenLibrary}
+              showSpecsButton={false}
+            />
+          </div>
+        ) : (
+          /* Dedicated dark frosted product spotlight for apps awaiting screenshot packs */
+          <section className="relative mx-auto w-full max-w-7xl px-6 pb-16 pt-14 sm:px-10 sm:pt-20">
+            <div
+              className="rounded-[28px] border border-white/[0.12] p-7 backdrop-blur-2xl sm:p-10 lg:p-14"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.88) 40%, rgba(8,8,10,0.98) 100%)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255,255,255,0.12), 0 32px 90px rgba(0,0,0,0.65)',
+              }}
+            >
+              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+                <div className="flex flex-col items-center justify-center gap-4 lg:col-span-5">
+                  {product.isFlagship ? (
+                    <>
+                      <div className="h-52 w-52 sm:h-64 sm:w-64 cursor-grab active:cursor-grabbing">
+                        <EnamelBadge
+                          logo={product.icon}
+                          alt="Interactive 3D Maloxie Forge enamel badge"
+                          mode="3d"
+                          variant="enamel"
+                          finish="silver"
+                          background="keep"
+                          backing="#0f1210"
+                          rim={1.9}
+                          gloss={0.82}
+                          depth={9}
+                          tilt={14}
+                          yaw={-18}
+                          pinBack
+                          interactive
+                          dragMode="orbit"
+                          className="h-full w-full"
+                        />
+                      </div>
+                      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-white/45">
+                        Drag to inspect 3D badge
+                      </span>
+                    </>
+                  ) : (
+                    <div className="relative flex flex-col items-center justify-center py-8">
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full blur-3xl opacity-45"
+                        style={{
+                          background: `radial-gradient(circle, ${theme.primary} 0%, transparent 68%)`,
+                        }}
+                      />
+                      <img
+                        src={product.icon}
+                        alt={`${product.name} icon`}
+                        className="relative h-44 w-44 object-contain drop-shadow-[0_28px_50px_rgba(0,0,0,0.75)] transition-transform duration-500 hover:scale-105 sm:h-56 sm:w-56"
+                      />
+                      <p className="relative mt-6 rounded-full border border-white/[0.12] bg-white/[0.05] px-3.5 py-1 font-mono text-[10px] tracking-[0.12em] uppercase text-white/58">
+                        Live screenshot walkthrough coming soon
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-6 lg:col-span-7">
+                  <div className="space-y-2">
+                    <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
+                      {product.categoryLabel}
+                      {product.isFlagship ? ' · All 5 apps in one' : ' · Included in Forge'}
+                    </p>
+                    <h1 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance">
+                      {product.name}
+                    </h1>
+                    <p className="text-base leading-relaxed text-white/65">
+                      {product.description}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.04] p-5">
+                    {product.highlights.map((item) => (
+                      <div key={item.label} className="space-y-1">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/48">
+                          {item.label}
+                        </p>
+                        <p className="font-display text-xl font-medium text-white tabular-nums">
+                          {item.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <ul className="space-y-3 border-t border-white/[0.09] pt-6 text-sm">
+                    {product.features.map((feature) => (
+                      <li key={feature} className="flex items-start gap-3">
+                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.07] text-white">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span className="leading-snug text-white/70">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap items-center gap-3.5 border-t border-white/[0.09] pt-6">
+                    <div className="mr-auto space-y-0.5">
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="font-sans text-3xl font-semibold tabular-nums text-white sm:text-4xl">
+                          {formatPrice(product.price)}
+                        </span>
+                        {product.isFlagship && FORGE_SAVINGS > 0 && (
+                          <span className="font-mono text-xs line-through text-white/40 tabular-nums">
+                            {formatPrice(STANDALONE_TOTAL_VALUE)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/48">
+                        {product.priceLabel} · {product.priceNote}
+                      </p>
+                    </div>
+
+                    {isOwned ? (
+                      <SoapBubbleButton
+                        type="button"
+                        onClick={onOpenLibrary}
+                        {...SUBTLE_DARK_BUBBLE}
+                        tint="rgba(255, 255, 255, 0.09)"
+                        className="group min-h-[48px] gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-white"
+                        style={{ padding: '6px 8px 6px 24px', color: '#ffffff' }}
+                      >
+                        <span>
+                          {isViaForge ? 'Included · Open library' : 'Owned · Open library'}
+                        </span>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                      </SoapBubbleButton>
+                    ) : (
+                      <>
+                        <SoapBubbleButton
+                          type="button"
+                          onClick={() => onBuyNow(product.id)}
+                          {...SUBTLE_DARK_BUBBLE}
+                          tint="rgba(255, 255, 255, 0.1)"
+                          className="group min-h-[48px] gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-white"
+                          style={{ padding: '6px 8px 6px 24px', color: '#ffffff' }}
+                        >
+                          <span>
+                            Buy {product.shortName} · {formatPrice(product.price)}
+                          </span>
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </SoapBubbleButton>
+
+                        <button
+                          type="button"
+                          onClick={() => (inBag ? onOpenBag() : onAddToBag(product.id))}
+                          className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.05] px-5 py-2 text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" />
+                          <span>{inBag ? 'View bag' : 'Add to bag'}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {product.isFlagship && (
+                <div className="mt-10 border-t border-white/[0.09] pt-8">
+                  <p className="mb-4 font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
+                    Explore any of the 5 apps included inside Forge
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {STANDALONE_PRODUCTS.map((app) => (
+                      <button
+                        key={app.id}
+                        type="button"
+                        onClick={() => onSelectProduct(app)}
+                        className="group flex flex-col items-center gap-2.5 rounded-2xl border border-white/[0.09] bg-white/[0.03] p-4 text-center transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.08] cursor-pointer"
+                      >
+                        <img
+                          src={app.icon}
+                          alt={app.name}
+                          className="h-14 w-14 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <div>
+                          <p className="font-display text-base font-medium text-white">
+                            {app.shortName}
+                          </p>
+                          <p className="font-mono text-[10px] text-white/48">
+                            {app.media && app.media.length > 0 ? 'Walkthrough' : formatPrice(app.price)}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Bundle & Monthly Subscription Strip right below walkthrough to convert buyers */}
+        <section className="mx-auto w-full max-w-7xl px-6 pb-24 pt-4 sm:px-10">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {!product.isFlagship && !ownsForge && (
+              <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6 backdrop-blur-xl">
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
+                    Best one-time value
+                  </p>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-2xl font-medium text-white">
+                      {FORGE_PRODUCT.name}
+                    </h3>
+                    <span className="font-sans text-xl font-semibold tabular-nums text-white">
+                      {formatPrice(FORGE_PRODUCT.price)}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-white/58">
+                    Get all 5 apps together one-time and save {formatPrice(FORGE_SAVINGS)}.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectProduct(FORGE_PRODUCT)}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.08] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.15] cursor-pointer"
+                >
+                  <span>View Forge</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            {SUBSCRIPTION_PLANS.map((plan) => {
+              const active = ownedIds.has(plan.id);
+              return (
+                <div
+                  key={plan.id}
+                  className={`flex flex-col justify-between gap-5 rounded-[24px] border p-6 backdrop-blur-xl ${
+                    plan.isFeatured
+                      ? 'border-white/[0.20] bg-white/[0.09]'
+                      : 'border-white/[0.11] bg-white/[0.04]'
+                  } ${product.isFlagship || ownsForge ? 'md:col-span-1' : ''}`}
+                >
+                  <div className="space-y-1.5">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
+                      {plan.badge}
+                    </p>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-display text-2xl font-medium text-white">
+                        {plan.name}
+                      </h3>
+                      <span className="font-sans text-xl font-semibold tabular-nums text-white">
+                        {formatPrice(plan.price)}
+                        <span className="text-xs font-normal text-white/50">
+                          {plan.billingSuffix}
+                        </span>
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-white/58">
+                      {plan.includesForge
+                        ? 'All 5 apps plus Maloxie Forge included.'
+                        : 'All 5 standalone apps together, excluding Maloxie Forge.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => (active ? onOpenLibrary() : onBuyNow(plan.id))}
+                    className={`inline-flex min-h-[42px] items-center justify-center rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      plan.isFeatured
+                        ? 'bg-white text-[#08080a] shadow-[0_0_24px_rgba(255,255,255,0.18)] hover:bg-white/90'
+                        : 'border border-white/[0.16] bg-white/[0.06] text-white hover:bg-white/[0.14]'
+                    }`}
+                  >
+                    {active ? 'Active plan' : `Subscribe · ${formatPrice(plan.price)}/mo`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

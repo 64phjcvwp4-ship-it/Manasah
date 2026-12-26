@@ -1,153 +1,471 @@
-import { useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  ShoppingBag,
+} from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
-import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { formatPrice, type MaloxieProduct } from '../data/content';
 
 interface AppArcCarouselProps {
   products: MaloxieProduct[];
+  ownedIds?: Set<string>;
+  bagIds?: string[];
   onSelectProduct: (product: MaloxieProduct) => void;
+  onAddToBag?: (productId: string) => void;
+  onOpenBag?: () => void;
+  onOpenLibrary?: () => void;
+}
+
+const TWO_PI = Math.PI * 2;
+
+const GLOW_MAP: Record<string, { rgb: string; secondaryRgb: string }> = {
+  forge: { rgb: '230, 235, 242', secondaryRgb: '148, 163, 184' },
+  habit: { rgb: '139, 92, 246', secondaryRgb: '99, 102, 241' },
+  meal: { rgb: '217, 138, 74', secondaryRgb: '154, 91, 44' },
+  workout: { rgb: '249, 115, 22', secondaryRgb: '234, 88, 12' },
+  body: { rgb: '59, 130, 246', secondaryRgb: '29, 78, 216' },
+  study: { rgb: '244, 63, 94', secondaryRgb: '190, 18, 60' },
+};
+
+function getGlow(product: MaloxieProduct): { rgb: string; secondaryRgb: string } {
+  return GLOW_MAP[product.id] ?? { rgb: '220, 225, 235', secondaryRgb: '140, 150, 165' };
+}
+
+function normalizeAngle(rad: number): number {
+  let a = rad % TWO_PI;
+  if (a > Math.PI) a -= TWO_PI;
+  if (a < -Math.PI) a += TWO_PI;
+  return a;
 }
 
 /**
- * Displays the six Maloxie app icons along a sweeping 3D concave arc
- * matching the curved floating showcase layout, keeping every icon
- * sharp, interactive, and harmonized with the editorial stone palette.
+ * Silky 60/120fps Maloxie 3D Orbital App Carousel.
+ * Built strictly with GPU compositor properties (translate3d, scale, opacity)
+ * and zero-cost pure radial-gradient glows (no animated CSS blur/drop-shadow
+ * filters) so swirls glide effortlessly on both desktop and iPad Safari.
  */
 export function AppArcCarousel({
   products,
+  ownedIds,
+  bagIds = [],
   onSelectProduct,
+  onAddToBag,
+  onOpenBag,
+  onOpenLibrary,
 }: AppArcCarouselProps) {
-  // Default focus to Maloxie Forge (if present), otherwise first app.
-  const forgeIndex = Math.max(
-    0,
-    products.findIndex((p) => p.isFlagship)
-  );
-  const [activeIndex, setActiveIndex] = useState(forgeIndex);
+  const orderedProducts = useMemo(() => {
+    const order = ['forge', 'habit', 'meal', 'workout', 'body', 'study'];
+    const mapped = order
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p): p is MaloxieProduct => Boolean(p));
+    return mapped.length === products.length ? mapped : products;
+  }, [products]);
+
+  const count = orderedProducts.length;
+  const stepRad = TWO_PI / Math.max(1, count);
+
+  const [prefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [isAutoOrbit, setIsAutoOrbit] = useState(!prefersReducedMotion);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const focusedIndex = hoveredIndex ?? activeIndex;
-  const focusedProduct = products[focusedIndex] ?? products[0];
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const glowRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const stageWidthRef = useRef(960);
 
-  const handleStep = (delta: number) => {
-    setActiveIndex((prev) => (prev + delta + products.length) % products.length);
+  // Physics refs (updated at display refresh rate with zero React re-renders)
+  const angleRef = useRef(0);
+  const velocityRef = useRef(0);
+  const targetAngleRef = useRef<number | null>(null);
+  const draggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragLastXRef = useRef(0);
+  const dragLastTimeRef = useRef(0);
+  const suppressClickRef = useRef(false);
+  const hoveredIdxRef = useRef<number | null>(null);
+  const activeIdxRef = useRef(0);
+  const autoOrbitRef = useRef(!prefersReducedMotion);
+  const introProgressRef = useRef(prefersReducedMotion ? 1 : 0);
+  // Smoothed per-icon hover lift (eliminates snapping when entering/leaving)
+  const hoverLiftRef = useRef<number[]>(Array(6).fill(0));
+
+  useEffect(() => {
+    hoveredIdxRef.current = hoveredIndex;
+  }, [hoveredIndex]);
+
+  useEffect(() => {
+    autoOrbitRef.current = isAutoOrbit;
+  }, [isAutoOrbit]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => {
+      stageWidthRef.current = el.clientWidth || 960;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const rotateToIndex = useCallback(
+    (index: number) => {
+      const desired = -index * stepRad;
+      const diff = normalizeAngle(desired - angleRef.current);
+      targetAngleRef.current = angleRef.current + diff;
+      velocityRef.current = 0;
+    },
+    [stepRad]
+  );
+
+  const handleStep = useCallback(
+    (delta: number) => {
+      const next = (activeIdxRef.current + delta + count) % count;
+      rotateToIndex(next);
+    },
+    [count, rotateToIndex]
+  );
+
+  // Pure compositor-only animation loop (no blur/filter repaints!)
+  useEffect(() => {
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const t = now * 0.001;
+
+      if (introProgressRef.current < 1) {
+        introProgressRef.current = Math.min(1, introProgressRef.current + dt * 1.1);
+      }
+      const introEase = 1 - Math.pow(1 - introProgressRef.current, 4);
+
+      if (!draggingRef.current) {
+        if (targetAngleRef.current !== null) {
+          const diff = targetAngleRef.current - angleRef.current;
+          // Smooth critically-damped easing to target
+          angleRef.current += diff * (1 - Math.exp(-dt * 9.5));
+          if (Math.abs(diff) < 0.0015) {
+            angleRef.current = targetAngleRef.current;
+            targetAngleRef.current = null;
+          }
+        } else if (Math.abs(velocityRef.current) > 0.008) {
+          angleRef.current += velocityRef.current * dt;
+          // Silky exponential drag damping
+          velocityRef.current *= Math.exp(-dt * 3.8);
+          if (Math.abs(velocityRef.current) < 0.08) {
+            const nearest = Math.round(-angleRef.current / stepRad);
+            targetAngleRef.current = -nearest * stepRad;
+            velocityRef.current = 0;
+          }
+        } else if (autoOrbitRef.current && hoveredIdxRef.current === null) {
+          angleRef.current -= dt * 0.24;
+        }
+      }
+
+      const w = stageWidthRef.current;
+      const isNarrow = w < 640;
+      const rx = (isNarrow ? Math.max(116, w * 0.36) : Math.min(390, w * 0.37)) * introEase;
+      const ry = (isNarrow ? 34 : 50) * introEase;
+
+      let bestIdx = 0;
+      let bestCos = -2;
+
+      for (let i = 0; i < count; i++) {
+        const theta = angleRef.current + i * stepRad;
+        const c = Math.cos(theta);
+        const s = Math.sin(theta);
+
+        if (c > bestCos) {
+          bestCos = c;
+          bestIdx = i;
+        }
+
+        // Smooth hover lift interpolation
+        const targetLift = hoveredIdxRef.current === i && !draggingRef.current ? 1 : 0;
+        const prevLift = hoverLiftRef.current[i] ?? 0;
+        const lift = prevLift + (targetLift - prevLift) * (1 - Math.exp(-dt * 12));
+        hoverLiftRef.current[i] = lift;
+
+        const el = itemRefs.current[i];
+        if (!el) continue;
+
+        const depth = (c + 1) * 0.5; // 0 (back) .. 1 (front)
+        const floatY = prefersReducedMotion
+          ? 0
+          : Math.sin(t * 1.5 + i * 1.047) * (isNarrow ? 2.5 : 4.5);
+
+        const tx = s * rx;
+        const ty = -(1 - c) * ry + floatY - lift * 12 + (1 - introEase) * 20;
+        const baseScale = isNarrow ? 0.6 + 0.42 * depth : 0.64 + 0.44 * depth;
+        const scale = baseScale * (1 + lift * 0.1) * (0.76 + 0.24 * introEase);
+        const opacity = (0.38 + 0.62 * depth * depth * 0.65 + 0.35 * depth * 0.62) * introEase;
+        const clampedOpacity = Math.min(1, opacity + lift * 0.25);
+
+        el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        el.style.opacity = clampedOpacity.toFixed(3);
+        el.style.zIndex = String(Math.round(depth * 1000 + lift * 400));
+
+        // Drive pure radial-gradient glow opacity directly in rAF (zero blur cost!)
+        const glowEl = glowRefs.current[i];
+        if (glowEl) {
+          const glowOpacity = Math.min(1, 0.22 + depth * 0.52 + lift * 0.32) * introEase;
+          glowEl.style.opacity = glowOpacity.toFixed(3);
+        }
+      }
+
+      // Only update React state when frontmost app genuinely crosses with small hysteresis
+      if (bestIdx !== activeIdxRef.current) {
+        const currentCos = Math.cos(angleRef.current + activeIdxRef.current * stepRad);
+        if (bestCos - currentCos > 0.04) {
+          activeIdxRef.current = bestIdx;
+          setActiveIndex(bestIdx);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [count, stepRad, prefersReducedMotion]);
+
+  // Smooth pointer drag with velocity tracking
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    setIsDragging(true);
+    targetAngleRef.current = null;
+    velocityRef.current = 0;
+    dragStartXRef.current = event.clientX;
+    dragLastXRef.current = event.clientX;
+    dragLastTimeRef.current = performance.now();
+    suppressClickRef.current = false;
   };
 
-  // Symmetrical concave arc order: center Forge naturally between the 5 companion apps.
-  const orderedIndices = [
-    products.findIndex((p) => p.id === 'habit'),
-    products.findIndex((p) => p.id === 'meal'),
-    products.findIndex((p) => p.id === 'workout'),
-    products.findIndex((p) => p.id === 'forge'),
-    products.findIndex((p) => p.id === 'body'),
-    products.findIndex((p) => p.id === 'study'),
-  ].filter((idx) => idx >= 0);
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    const now = performance.now();
+    const dx = event.clientX - dragLastXRef.current;
+    const dt = Math.max(0.008, (now - dragLastTimeRef.current) / 1000);
+    if (Math.abs(event.clientX - dragStartXRef.current) > 6) {
+      suppressClickRef.current = true;
+    }
 
-  const displayOrder =
-    orderedIndices.length === products.length
-      ? orderedIndices
-      : products.map((_, idx) => idx);
+    const sensitivity = stageWidthRef.current < 640 ? 0.0072 : 0.0044;
+    const dAngle = dx * sensitivity;
+    angleRef.current += dAngle;
+    // Blend velocity for silky release feel (avoids erratic frame spikes)
+    const instantVel = dAngle / dt;
+    velocityRef.current = velocityRef.current * 0.55 + instantVel * 0.45;
+
+    dragLastXRef.current = event.clientX;
+    dragLastTimeRef.current = now;
+  };
+
+  const endDrag = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setIsDragging(false);
+    velocityRef.current = Math.max(-5.2, Math.min(5.2, velocityRef.current));
+    if (Math.abs(velocityRef.current) < 0.14) {
+      const nearest = Math.round(-angleRef.current / stepRad);
+      targetAngleRef.current = -nearest * stepRad;
+      velocityRef.current = 0;
+    }
+  };
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 3) {
+      return;
+    }
+    targetAngleRef.current = null;
+    angleRef.current -= event.deltaX * 0.0026;
+    velocityRef.current = Math.max(-4.5, Math.min(4.5, -event.deltaX * 0.014));
+  };
+
+  const focusedProduct = orderedProducts[activeIndex] ?? orderedProducts[0];
+  const focusedGlow = focusedProduct ? getGlow(focusedProduct) : { rgb: '220, 225, 235', secondaryRgb: '140, 150, 165' };
+  const focusedOwned = focusedProduct
+    ? Boolean(
+        ownedIds?.has(focusedProduct.id) ||
+          ownedIds?.has('sub-all') ||
+          (!focusedProduct.isFlagship &&
+            (ownedIds?.has('forge') || ownedIds?.has('sub-apps')))
+      )
+    : false;
+  const focusedInBag = focusedProduct ? bagIds.includes(focusedProduct.id) : false;
 
   return (
-    <div className="w-full space-y-8">
-      {/* Desktop & tablet: sweeping 3D concave ribbon */}
+    <div className="w-full space-y-6">
+      {/* Silky GPU-composited 3D Orbital Icon Stage */}
       <div
-        className="relative hidden md:flex h-[270px] w-full items-center justify-center overflow-visible"
-        style={{ perspective: '1150px' }}
-        onMouseLeave={() => setHoveredIndex(null)}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') handleStep(1);
-          if (event.key === 'ArrowLeft') handleStep(-1);
+        ref={stageRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Maloxie apps orbital showcase"
+        tabIndex={0}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={() => {
+          endDrag();
+          setHoveredIndex(null);
         }}
+        onWheel={handleWheel}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            handleStep(1);
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            handleStep(-1);
+          } else if (event.key === 'Enter' || event.key === ' ') {
+            if (focusedProduct && document.activeElement === stageRef.current) {
+              event.preventDefault();
+              onSelectProduct(focusedProduct);
+            }
+          }
+        }}
+        className={`relative mx-auto flex h-[280px] w-full max-w-5xl items-end justify-center overflow-visible pb-12 outline-none select-none touch-pan-y sm:h-[330px] sm:pb-14 ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
       >
+        {/* Crisp orbital horizon ring */}
         <div
-          className="relative h-full w-full flex items-center justify-center"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {displayOrder.map((productIndex, slotIndex) => {
-            const product = products[productIndex];
-            const pos = slotIndex - (displayOrder.length - 1) / 2; // -2.5 .. +2.5
-            const absPos = Math.abs(pos);
-            const isFocused = focusedIndex === productIndex;
-            const isHovered = hoveredIndex === productIndex;
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 bottom-10 h-24 rounded-[100%] border border-white/[0.11] sm:inset-x-20 sm:h-28"
+        />
 
-            // Concave ribbon geometry echoing the curved showcase arc
-            const tx = pos * 158;
-            const ty = -Math.pow(absPos, 1.55) * 6 + (isFocused ? -12 : 0);
-            const tz = isFocused
-              ? 120
-              : Math.pow(absPos, 1.45) * 34;
-            const ry = isFocused ? 0 : -pos * 12.5;
-            const scale = isHovered ? 1.1 : isFocused ? 1.06 : 1 - absPos * 0.025;
+        {/* Pure radial-gradient stage floor glow (zero GPU blur cost!) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-60 transition-[background] duration-700 ease-out"
+          style={{
+            background: `radial-gradient(ellipse 46% 42% at 50% 80%, rgba(${focusedGlow.rgb}, 0.28) 0%, rgba(${focusedGlow.secondaryRgb}, 0.12) 38%, transparent 72%)`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 h-56 w-[440px] max-w-full -translate-x-1/2 transition-[background] duration-700 ease-out"
+          style={{
+            background: `radial-gradient(ellipse 60% 55% at 50% 30%, rgba(${focusedGlow.rgb}, 0.12) 0%, transparent 74%)`,
+          }}
+        />
 
-            return (
-              <button
-                key={product.id}
-                type="button"
-                onMouseEnter={() => setHoveredIndex(productIndex)}
-                onFocus={() => setActiveIndex(productIndex)}
-                onClick={() => {
-                  setActiveIndex(productIndex);
-                  onSelectProduct(product);
-                }}
-                aria-label={`Open ${product.name}`}
-                className="group absolute flex h-[176px] w-[148px] flex-col items-center justify-center gap-3 rounded-[28px] border p-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none cursor-pointer focus-visible:outline-offset-4"
-                style={{
-                  transform: `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${ry}deg) scale(${scale})`,
-                  zIndex: isFocused ? 30 : Math.round(10 + absPos * 3),
-                  backgroundColor: isFocused ? product.theme.softBg : '#f8f9f7',
-                  borderColor: isFocused ? product.theme.primary : '#dbdfda',
-                  boxShadow: isFocused
-                    ? `0 26px 52px -12px rgba(20, 25, 22, 0.22), 0 0 0 1px ${product.theme.border}`
-                    : '0 16px 36px -14px rgba(20, 25, 22, 0.14)',
-                }}
-              >
-                <img
-                  src={product.icon}
-                  alt={product.name}
-                  className="h-24 w-24 object-contain drop-shadow-[0_10px_20px_rgba(20,25,22,0.18)] transition-transform duration-300 group-hover:scale-105"
-                />
-                <span
-                  className="font-sans text-xs font-semibold tracking-wide whitespace-nowrap"
-                  style={{ color: product.theme.primary }}
-                >
-                  {product.shortName}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+        {/* Floating Squircle App Icons — zero animated blur, pure translate3d + scale */}
+        {orderedProducts.map((product, index) => {
+          const glow = getGlow(product);
+          const isActive = index === activeIndex;
+          const isHovered = index === hoveredIndex;
+          const isOwned = Boolean(
+            ownedIds?.has(product.id) ||
+              ownedIds?.has('sub-all') ||
+              (!product.isFlagship &&
+                (ownedIds?.has('forge') || ownedIds?.has('sub-apps')))
+          );
+          const inBag = bagIds.includes(product.id);
+          const hasWalkthrough = Boolean(product.media && product.media.length > 0);
 
-      {/* Mobile: swipeable horizontal 3D-tilted card ribbon */}
-      <div className="flex md:hidden gap-3.5 overflow-x-auto pb-3 px-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {displayOrder.map((productIndex) => {
-          const product = products[productIndex];
-          const isActive = activeIndex === productIndex;
           return (
             <button
               key={product.id}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
               type="button"
+              onPointerEnter={() => setHoveredIndex(index)}
+              onPointerLeave={() => {
+                setHoveredIndex((prev) => (prev === index ? null : prev));
+              }}
+              onFocus={() => {
+                setHoveredIndex(index);
+                rotateToIndex(index);
+              }}
+              onBlur={() => setHoveredIndex(null)}
               onClick={() => {
-                setActiveIndex(productIndex);
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
                 onSelectProduct(product);
               }}
-              aria-label={`Open ${product.name}`}
-              className="snap-center shrink-0 flex w-[132px] flex-col items-center justify-center gap-2.5 rounded-[24px] border p-4 transition-colors cursor-pointer"
+              aria-label={`Open ${product.name}${hasWalkthrough ? ' walkthrough' : ''}`}
+              className="absolute bottom-10 left-1/2 -ml-[58px] flex w-[116px] flex-col items-center gap-2.5 bg-transparent outline-none will-change-[transform,opacity] cursor-pointer focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:rounded-3xl sm:bottom-12 sm:-ml-[74px] sm:w-[148px]"
               style={{
-                backgroundColor: isActive ? product.theme.softBg : '#f8f9f7',
-                borderColor: isActive ? product.theme.primary : '#dbdfda',
-                boxShadow: '0 12px 26px -12px rgba(20, 25, 22, 0.14)',
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
               }}
             >
-              <img
-                src={product.icon}
-                alt={product.name}
-                className="h-20 w-20 object-contain drop-shadow-[0_8px_16px_rgba(20,25,22,0.18)]"
-              />
+              {/* Pure CSS radial-gradient premium jewel glow (100% GPU compositor smooth) */}
               <span
-                className="text-xs font-semibold tracking-wide"
-                style={{ color: product.theme.primary }}
+                ref={(el) => {
+                  glowRefs.current[index] = el;
+                }}
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-12 rounded-full will-change-[opacity]"
+                style={{
+                  background: `radial-gradient(circle at 50% 44%, rgba(${glow.rgb}, 0.56) 0%, rgba(${glow.rgb}, 0.24) 30%, rgba(${glow.secondaryRgb}, 0.10) 52%, transparent 72%)`,
+                }}
+              />
+
+              <div className="relative h-[108px] w-[108px] sm:h-[138px] sm:w-[138px]">
+                {/* Crisp under-icon radial light bounce */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-4 inset-x-0 h-8 rounded-full"
+                  style={{
+                    background: `radial-gradient(ellipse at center, rgba(${glow.rgb}, ${
+                      isHovered ? 0.65 : isActive ? 0.45 : 0.16
+                    }) 0%, transparent 72%)`,
+                  }}
+                />
+
+                <img
+                  src={product.icon}
+                  alt={product.name}
+                  draggable={false}
+                  decoding="async"
+                  className="relative h-full w-full object-contain select-none"
+                />
+
+                {/* Quiet status indicator for Owned or In Bag */}
+                {isOwned ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-white text-[#070709] shadow-lg"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                ) : inBag ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-1 -top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/30 bg-[#14161a] text-white shadow-lg"
+                  >
+                    <ShoppingBag className="h-3 w-3" />
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Clean floating label beneath front / hovered icons */}
+              <span
+                className={`font-sans text-xs font-medium tracking-wide whitespace-nowrap transition-opacity duration-200 ${
+                  isActive || isHovered ? 'opacity-100 text-white' : 'opacity-0'
+                }`}
               >
                 {product.shortName}
               </span>
@@ -156,33 +474,33 @@ export function AppArcCarousel({
         })}
       </div>
 
-      {/* Quiet live editorial caption bar beneath the curved arc */}
+      {/* Live Synced Caption + Direct Storefront Actions */}
       {focusedProduct && (
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
+        <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 text-center">
           <div className="space-y-1.5">
-            <p
-              className="font-mono text-[11px] tracking-[0.12em] uppercase tabular-nums"
-              style={{ color: focusedProduct.theme.primary }}
-            >
+            <p className="font-mono text-[11px] tracking-[0.12em] uppercase tabular-nums text-white/55">
               {focusedProduct.categoryLabel}
               {focusedProduct.isFlagship ? ' · 5 apps in 1' : ' · In Forge'}
               {' · '}
               {formatPrice(focusedProduct.price)}
+              {focusedProduct.media && focusedProduct.media.length > 0
+                ? ' · Live walkthrough'
+                : ''}
             </p>
-            <p className="font-display text-2xl font-medium text-forest sm:text-3xl">
+            <p className="font-display text-3xl font-medium tracking-tight text-white sm:text-4xl">
               {focusedProduct.name}
             </p>
-            <p className="text-sm leading-relaxed text-muted">
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-white/60">
               {focusedProduct.tagline}
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => handleStep(-1)}
               aria-label="Previous app"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.05] text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -190,29 +508,110 @@ export function AppArcCarousel({
             <SoapBubbleButton
               type="button"
               onClick={() => onSelectProduct(focusedProduct)}
-              {...SUBTLE_LIGHT_BUBBLE}
-              tint={`${focusedProduct.theme.primary}12`}
-              className="group min-h-[44px] gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase"
-              style={{ color: focusedProduct.theme.primary, padding: '6px 8px 6px 22px' }}
+              {...SUBTLE_DARK_BUBBLE}
+              tint="rgba(255, 255, 255, 0.09)"
+              className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-white"
+              style={{ color: '#ffffff', padding: '6px 8px 6px 24px' }}
             >
-              <span>Inspect {focusedProduct.shortName}</span>
-              <span
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border bg-white/45"
-                style={{ borderColor: `${focusedProduct.theme.primary}40` }}
-              >
+              <span>
+                {focusedProduct.media && focusedProduct.media.length > 0
+                  ? `Explore ${focusedProduct.shortName} walkthrough`
+                  : `View ${focusedProduct.shortName}`}
+              </span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </SoapBubbleButton>
+
+            {onAddToBag && onOpenBag && onOpenLibrary && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (focusedOwned) onOpenLibrary();
+                  else if (focusedInBag) onOpenBag();
+                  else onAddToBag(focusedProduct.id);
+                }}
+                className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
+              >
+                {focusedOwned ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Owned</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <span className="tabular-nums">
+                      {focusedInBag
+                        ? 'View bag'
+                        : `Add · ${formatPrice(focusedProduct.price)}`}
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {!prefersReducedMotion && (
+              <button
+                type="button"
+                onClick={() => setIsAutoOrbit((prev) => !prev)}
+                aria-label={isAutoOrbit ? 'Pause orbit rotation' : 'Resume orbit rotation'}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.05] text-white/75 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer"
+              >
+                {isAutoOrbit ? (
+                  <Pause className="h-3.5 w-3.5" />
+                ) : (
+                  <Play className="h-3.5 w-3.5 ml-0.5" />
+                )}
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => handleStep(1)}
               aria-label="Next app"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.05] text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
+
+          {/* Interactive orbital index pills: hover to rotate smoothly, click to open walkthrough */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Jump to app">
+            {orderedProducts.map((product, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  onMouseEnter={() => rotateToIndex(idx)}
+                  onFocus={() => rotateToIndex(idx)}
+                  onClick={() => onSelectProduct(product)}
+                  aria-label={`Open ${product.name} walkthrough`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-white text-[#08080a] shadow-[0_0_18px_rgba(255,255,255,0.22)]'
+                      : 'text-white/55 hover:bg-white/[0.08] hover:text-white'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{
+                      backgroundColor: isActive
+                        ? '#08080a'
+                        : `rgb(${getGlow(product).rgb})`,
+                    }}
+                  />
+                  <span>{product.shortName}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/40">
+            Drag to orbit · Hover pills to rotate · Click any icon to open its walkthrough
+          </p>
         </div>
       )}
     </div>

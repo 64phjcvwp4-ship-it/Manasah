@@ -44,6 +44,23 @@ export interface MaloxieProduct {
   languages?: string[];
 }
 
+export interface SubscriptionPlan {
+  id: 'sub-apps' | 'sub-all';
+  name: string;
+  shortName: string;
+  badge: string;
+  tagline: string;
+  description: string;
+  price: number;
+  priceLabel: string;
+  billingSuffix: string;
+  priceNote: string;
+  includesForge: boolean;
+  isFeatured?: boolean;
+  icon: string;
+  features: string[];
+}
+
 export const SUPPORT_EMAIL = 'maloxieforge@gmail.com';
 
 export function formatPrice(amount: number): string {
@@ -88,7 +105,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#f8f9f7',
     },
     isFlagship: true,
-    price: 79,
+    price: 30,
     priceLabel: 'One-time',
     priceNote: 'Includes all 5 apps & future updates',
     features: [
@@ -123,7 +140,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#d6cbed',
       onPrimary: '#ffffff',
     },
-    price: 19,
+    price: 14,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Sync & Coach included',
     previewImage: '/assets/showcase/habit/habit-heatmap-16w.jpg',
@@ -339,7 +356,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#c3d2ec',
       onPrimary: '#ffffff',
     },
-    price: 24,
+    price: 14,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Private photo timeline',
     features: [
@@ -374,7 +391,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#e5c1c8',
       onPrimary: '#ffffff',
     },
-    price: 19,
+    price: 14,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Unlimited subjects',
     features: [
@@ -409,7 +426,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#e2ccb9',
       onPrimary: '#ffffff',
     },
-    price: 29,
+    price: 14,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Macros & grocery lists',
     previewImage: '/assets/showcase/meal/meal-overview.jpg',
@@ -731,7 +748,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
   },
   {
     id: 'workout',
-    name: 'Maloxie Workout',
+    name: 'Maloxie Workout Log',
     shortName: 'Workout',
     category: 'fitness',
     categoryLabel: 'Fitness & Nutrition',
@@ -739,7 +756,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     summary:
       'Build training splits, log sets and reps cleanly, and track progressive overload from session to session.',
     description:
-      'Maloxie Workout is designed to stay out of the way between sets. Create custom routines, see last session numbers immediately, time rests cleanly, and review strength progression without bloated social feeds.',
+      'Maloxie Workout Log is designed to stay out of the way between sets. Create custom routines, see last session numbers immediately, time rests cleanly, and review strength progression without bloated social feeds.',
     icon: '/assets/icons/maloxie-workout.png',
     accentHex: '#b8440e',
     theme: {
@@ -749,7 +766,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#efc9b4',
       onPrimary: '#ffffff',
     },
-    price: 29,
+    price: 14,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Unlimited splits & PRs',
     features: [
@@ -762,6 +779,52 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Logging', value: 'Fast sets' },
       { label: 'Progress', value: 'Strength PRs' },
       { label: 'In Forge', value: 'Included' },
+    ],
+  },
+];
+
+export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
+  {
+    id: 'sub-apps',
+    name: 'All 5 Apps Monthly',
+    shortName: '5 Apps Plan',
+    badge: 'Standalone bundle · Monthly',
+    tagline: 'All five standalone Maloxie apps on one monthly plan.',
+    description:
+      'Get full access to Habit Tracker, Study Planner, Meal Planner, Workout Log, and Body Progress for one simple monthly fee—without Maloxie Forge.',
+    price: 13,
+    priceLabel: 'Monthly',
+    billingSuffix: '/mo',
+    priceNote: 'Cancel anytime · Excludes Maloxie Forge',
+    includesForge: false,
+    icon: '/assets/icons/maloxie-habit.png',
+    features: [
+      'Includes Habit Tracker, Study Planner, Meal Planner, Workout Log, and Body Progress',
+      'Flexible month-to-month billing with instant access across all 5 standalone apps',
+      'Ongoing improvements, sync features, and updates while subscribed',
+      'Does not include Maloxie Forge unified workspace',
+    ],
+  },
+  {
+    id: 'sub-all',
+    name: 'All-Access Monthly',
+    shortName: 'All-Access',
+    badge: 'Complete suite · Monthly',
+    tagline: 'Every Maloxie app plus Maloxie Forge in one membership.',
+    description:
+      'Unlock the entire Maloxie lineup—all five standalone apps together with the unified Maloxie Forge flagship workspace—billed monthly.',
+    price: 20,
+    priceLabel: 'Monthly',
+    billingSuffix: '/mo',
+    priceNote: 'Cancel anytime · Includes Maloxie Forge',
+    includesForge: true,
+    isFeatured: true,
+    icon: '/assets/icons/maloxie-forge.png',
+    features: [
+      'Everything in All 5 Apps Monthly (Habit, Study, Meal, Workout Log, Body Progress)',
+      'Full access to Maloxie Forge unified 5-in-1 workspace',
+      'Cross-app history linking habits, nutrition, training, and study blocks',
+      'Cancel or switch anytime from your Maloxie account',
     ],
   },
 ];
@@ -780,17 +843,17 @@ export const COMPARISON_POINTS = [
     index: '01',
     title: 'Browse freely, sign in at checkout',
     summary:
-      'Explore every app, walkthrough, and feature before creating an account. You only sign in when you are ready to buy and save your apps.',
+      'Explore every app, walkthrough, and feature before creating an account. You only sign in when you are ready to buy or subscribe.',
   },
   {
     index: '02',
-    title: 'Own one app—or save with Forge',
-    summary: `Pick a single focused tool starting at ${formatPrice(MIN_STANDALONE_PRICE)}, or unlock all five apps together inside Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} instead of ${formatPrice(STANDALONE_TOTAL_VALUE)} separately.`,
+    title: 'Buy once—or subscribe monthly',
+    summary: `Own any single app for ${formatPrice(MIN_STANDALONE_PRICE)}, unlock Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} (instead of ${formatPrice(STANDALONE_TOTAL_VALUE)}), or pay monthly at $13/mo (5 apps) or $20/mo (everything incl. Forge).`,
   },
   {
     index: '03',
-    title: 'One calm account, lifetime library',
+    title: 'One calm account, complete library',
     summary:
-      'Every purchase stays linked to your Maloxie account with instant access, clean order receipts, and a consistent design language across apps.',
+      'Every purchase and monthly membership stays linked to your Maloxie account with instant access, clean order receipts, and one cohesive design language.',
   },
 ];

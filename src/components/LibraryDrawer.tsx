@@ -54,7 +54,9 @@ export function LibraryDrawer({
     (order) => order.userEmail.trim().toLowerCase() === account.email.trim().toLowerCase()
   );
   const ownedProducts = MALOXIE_PRODUCTS.filter((p) => hasAccessToProduct(p.id, ownedIds));
-  const ownsForge = ownedIds.has('forge');
+  const hasSubAll = ownedIds.has('sub-all');
+  const hasSubApps = ownedIds.has('sub-apps');
+  const ownsForge = ownedIds.has('forge') || hasSubAll;
 
   return (
     <div
@@ -97,11 +99,19 @@ export function LibraryDrawer({
               <h3 className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-muted">
                 Owned apps ({ownedProducts.length})
               </h3>
-              {ownsForge && (
+              {hasSubAll ? (
+                <span className="text-xs font-medium text-forest">
+                  All-Access Monthly active
+                </span>
+              ) : hasSubApps ? (
+                <span className="text-xs font-medium text-forest">
+                  All 5 Apps Monthly active
+                </span>
+              ) : ownsForge ? (
                 <span className="text-xs font-medium text-forest">
                   Full Forge suite unlocked
                 </span>
-              )}
+              ) : null}
             </div>
 
             {ownedProducts.length === 0 ? (
@@ -126,7 +136,19 @@ export function LibraryDrawer({
             ) : (
               <div className="divide-y divide-line border-y border-line">
                 {ownedProducts.map((product) => {
-                  const viaForge = !product.isFlagship && ownsForge && !ownedIds.has(product.id);
+                  const directOwned = ownedIds.has(product.id);
+                  const viaForge =
+                    !product.isFlagship && ownedIds.has('forge') && !directOwned;
+                  const viaSubAll = hasSubAll && !directOwned && !viaForge;
+                  const viaSubApps =
+                    !product.isFlagship && hasSubApps && !directOwned && !viaForge && !viaSubAll;
+                  const statusLabel = viaSubAll
+                    ? 'Included with All-Access ($20/mo)'
+                    : viaSubApps
+                      ? 'Included with 5 Apps Monthly ($13/mo)'
+                      : viaForge
+                        ? 'Included with Forge'
+                        : 'Owned';
                   return (
                     <button
                       key={product.id}
@@ -149,7 +171,7 @@ export function LibraryDrawer({
                           </p>
                           <p className="inline-flex items-center gap-1.5 text-xs text-muted">
                             <Check className="h-3 w-3 text-forest" />
-                            <span>{viaForge ? 'Included with Forge' : 'Owned'}</span>
+                            <span>{statusLabel}</span>
                           </p>
                         </div>
                       </div>

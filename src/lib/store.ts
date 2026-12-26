@@ -1,4 +1,9 @@
-import { MALOXIE_PRODUCTS } from '../data/content';
+import {
+  MALOXIE_PRODUCTS,
+  SUBSCRIPTION_PLANS,
+  type MaloxieProduct,
+  type SubscriptionPlan,
+} from '../data/content';
 
 export interface UserAccount {
   name: string;
@@ -10,6 +15,7 @@ export interface OrderItem {
   productId: string;
   name: string;
   price: number;
+  billingSuffix?: string;
 }
 
 export interface OrderRecord {
@@ -19,6 +25,57 @@ export interface OrderRecord {
   total: number;
   createdAt: string;
   status: 'Confirmed';
+}
+
+export interface CatalogEntry {
+  id: string;
+  name: string;
+  shortName: string;
+  subtitle: string;
+  price: number;
+  priceLabel: string;
+  billingSuffix: string;
+  icon: string;
+  isFlagship: boolean;
+  isSubscription: boolean;
+  product?: MaloxieProduct;
+  plan?: SubscriptionPlan;
+}
+
+export function getCatalogItem(id: string): CatalogEntry | undefined {
+  const product = MALOXIE_PRODUCTS.find((p) => p.id === id);
+  if (product) {
+    return {
+      id: product.id,
+      name: product.name,
+      shortName: product.shortName,
+      subtitle: `${product.categoryLabel} · ${product.priceLabel}`,
+      price: product.price,
+      priceLabel: product.priceLabel,
+      billingSuffix: '',
+      icon: product.icon,
+      isFlagship: Boolean(product.isFlagship),
+      isSubscription: false,
+      product,
+    };
+  }
+  const plan = SUBSCRIPTION_PLANS.find((p) => p.id === id);
+  if (plan) {
+    return {
+      id: plan.id,
+      name: plan.name,
+      shortName: plan.shortName,
+      subtitle: plan.includesForge ? 'All apps + Forge · Monthly' : '5 standalone apps · Monthly',
+      price: plan.price,
+      priceLabel: plan.priceLabel,
+      billingSuffix: plan.billingSuffix,
+      icon: plan.icon,
+      isFlagship: Boolean(plan.includesForge),
+      isSubscription: true,
+      plan,
+    };
+  }
+  return undefined;
 }
 
 const ACCOUNT_KEY = 'maloxie_account_v1';
@@ -84,7 +141,10 @@ export function loadBag(): string[] {
     []
   );
   if (!Array.isArray(parsed)) return [];
-  const validIds = new Set(MALOXIE_PRODUCTS.map((p) => p.id));
+  const validIds = new Set([
+    ...MALOXIE_PRODUCTS.map((p) => p.id),
+    ...SUBSCRIPTION_PLANS.map((p) => p.id),
+  ]);
   return parsed.filter((id) => typeof id === 'string' && validIds.has(id));
 }
 
@@ -118,8 +178,18 @@ export function hasAccessToProduct(
   ownedIds: Set<string>
 ): boolean {
   if (ownedIds.has(productId)) return true;
-  // Owning Maloxie Forge grants access to all five standalone apps.
-  if (productId !== 'forge' && ownedIds.has('forge')) return true;
+  // All-Access Monthly ($20/mo) grants everything including Maloxie Forge.
+  if (ownedIds.has('sub-all')) return true;
+  // Maloxie Forge ($30 one-time) grants all five standalone apps.
+  if (productId !== 'forge' && productId !== 'sub-all' && ownedIds.has('forge')) return true;
+  // All 5 Apps Monthly ($13/mo) grants all five standalone apps, excluding Maloxie Forge.
+  if (
+    productId !== 'forge' &&
+    productId !== 'sub-all' &&
+    ownedIds.has('sub-apps')
+  ) {
+    return true;
+  }
   return false;
 }
 

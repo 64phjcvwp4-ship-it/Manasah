@@ -44,7 +44,7 @@ export function Navbar({
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ease-out ${
         scrolled
-          ? 'opacity-100 translate-y-0 border-b border-line bg-canvas/94 backdrop-blur-md pointer-events-auto'
+          ? 'opacity-100 translate-y-0 border-b border-white/[0.09] bg-[#050506]/82 backdrop-blur-xl pointer-events-auto'
           : 'opacity-0 -translate-y-2 border-b border-transparent bg-transparent pointer-events-none'
       }`}
     >
@@ -52,13 +52,13 @@ export function Navbar({
         {/* Left: Navigation links (desktop) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-ink/80"
+          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-white/65"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-forest underline-offset-8 hover:underline decoration-forest/50"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-white underline-offset-8 hover:underline decoration-white/40"
             >
               {item.label}
             </a>
@@ -69,7 +69,7 @@ export function Navbar({
         {/* Center: Refined editorial serif wordmark */}
         <a
           href="#top"
-          className="font-display text-2xl font-medium tracking-[0.14em] text-forest uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-75 text-center"
+          className="font-display text-2xl font-medium tracking-[0.14em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 text-center"
         >
           Maloxie
         </a>
@@ -80,7 +80,7 @@ export function Navbar({
             type="button"
             onClick={onOpenAccount}
             aria-label={account ? 'Open your library' : 'Sign in to your library'}
-            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2 text-xs font-medium text-ink/80 transition-colors hover:text-forest cursor-pointer"
+            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2 text-xs font-medium text-white/70 transition-colors hover:text-white cursor-pointer"
           >
             <User className="h-3.5 w-3.5" />
             <span>{account ? 'Library' : 'Sign in'}</span>
@@ -90,7 +90,7 @@ export function Navbar({
             type="button"
             onClick={onOpenBag}
             aria-label={`Open shopping bag (${bagCount} items)`}
-            className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-forest px-4 text-xs font-medium text-surface transition-colors hover:bg-forest-hover cursor-pointer"
+            className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-white px-4 text-xs font-semibold text-[#08080a] shadow-[0_0_24px_rgba(255,255,255,0.16)] transition-colors hover:bg-white/90 cursor-pointer"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span className="tabular-nums">
@@ -103,7 +103,7 @@ export function Navbar({
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-forest md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.06] text-white md:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -112,7 +112,7 @@ export function Navbar({
 
       {/* Mobile slide-down drawer */}
       {menuOpen && (
-        <div className="border-b border-line bg-surface md:hidden">
+        <div className="border-b border-white/[0.09] bg-[#070709]/95 backdrop-blur-xl md:hidden">
           <nav
             aria-label="Mobile navigation"
             className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-5"
@@ -122,19 +122,19 @@ export function Navbar({
                 key={item.href}
                 href={item.href}
                 onClick={handleLinkClick}
-                className="flex min-h-[44px] items-center font-display text-2xl font-medium text-ink transition-colors hover:text-forest"
+                className="flex min-h-[44px] items-center font-display text-2xl font-medium text-white/85 transition-colors hover:text-white"
               >
                 {item.label}
               </a>
             ))}
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-4">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenAccount();
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-forest px-4 py-2 text-xs font-medium tracking-wider uppercase text-surface transition-colors hover:bg-forest-hover cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold tracking-wider uppercase text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer"
               >
                 <User className="h-3.5 w-3.5" />
                 <span>{account ? 'Library' : 'Sign in'}</span>
@@ -145,7 +145,7 @@ export function Navbar({
                   setMenuOpen(false);
                   onReplayIntro();
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-canvas px-4 py-2 text-xs font-medium tracking-wider uppercase text-forest transition-colors hover:border-forest cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium tracking-wider uppercase text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Replay intro</span>
