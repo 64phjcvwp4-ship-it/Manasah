@@ -402,6 +402,8 @@ export function AppShowcase({
                         <img
                           src={item.poster ?? item.src}
                           alt={item.label}
+                          loading="lazy"
+                          decoding="async"
                           className={`h-full w-full object-cover transition-all duration-300 ${
                             isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-70 group-hover:opacity-100'
                           }`}
@@ -419,6 +421,8 @@ export function AppShowcase({
                       <img
                         src={item.src}
                         alt={item.label}
+                        loading="lazy"
+                        decoding="async"
                         className={`h-full w-full object-cover object-top transition-all duration-300 ${
                           isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-70 group-hover:opacity-100'
                         }`}

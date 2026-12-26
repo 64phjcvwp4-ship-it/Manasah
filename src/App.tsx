@@ -1,13 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ShoppingBag } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
 import { AppArcCarousel } from './components/AppArcCarousel';
-import { ProductWalkthroughPage } from './components/ProductWalkthroughPage';
-import { BagDrawer, type BagStep } from './components/BagDrawer';
-import { AuthModal } from './components/AuthModal';
-import { LibraryDrawer } from './components/LibraryDrawer';
+import type { BagStep } from './components/BagDrawer';
+
+const ProductWalkthroughPage = lazy(() =>
+  import('./components/ProductWalkthroughPage').then((m) => ({
+    default: m.ProductWalkthroughPage,
+  }))
+);
+const BagDrawer = lazy(() =>
+  import('./components/BagDrawer').then((m) => ({ default: m.BagDrawer }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const LibraryDrawer = lazy(() =>
+  import('./components/LibraryDrawer').then((m) => ({ default: m.LibraryDrawer }))
+);
 import { SoapBubbleButton } from './components/soap-bubble';
 import { EnamelBadge } from './components/enamel-badge';
 import { SUBTLE_DARK_BUBBLE } from './components/soap-bubble/subtle-preset';
@@ -52,7 +64,6 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(true);
   const [replaySignal, setReplaySignal] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('all');
   const [billingMode, setBillingMode] = useState<'onetime' | 'monthly'>('onetime');
   const [activeProduct, setActiveProduct] = useState<MaloxieProduct | null>(() => {
@@ -148,17 +159,25 @@ export default function App() {
     };
   }, []);
 
-  // Track scroll depth to transition smoothly from the pure forest opening to the editorial stone canvas.
+  // Track only the navbar reveal threshold (rAF-throttled) so scrolling never re-renders the page.
   useEffect(() => {
+    let rafId = 0;
     const updateScroll = () => {
+      rafId = 0;
       const y = window.scrollY;
       const viewport = window.innerHeight || 1;
-      setScrolled(y > viewport * 0.48);
-      setScrollProgress(Math.min(1, Math.max(0, y / (viewport * 0.9))));
+      const next = y > viewport * 0.48;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
     };
     updateScroll();
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    return () => window.removeEventListener('scroll', updateScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Lock page scrolling during the full-screen intro sequence.
@@ -380,28 +399,29 @@ export default function App() {
   return (
     <div id="top" className="relative min-h-screen bg-obsidian text-ink">
       {activeProduct ? (
-        <ProductWalkthroughPage
-          product={activeProduct}
-          isOwned={activeProductOwned}
-          isViaForge={activeProductViaForge}
-          inBag={bagIds.includes(activeProduct.id)}
-          ownsForge={ownsForge}
-          bagCount={bagIds.length}
-          ownedIds={ownedIds}
-          onBack={closeWalkthrough}
-          onSelectProduct={openWalkthrough}
-          onBuyNow={handleBuyNow}
-          onAddToBag={handleAddToBag}
-          onOpenBag={handleOpenBag}
-          onOpenLibrary={() => setLibraryOpen(true)}
-        />
+        <Suspense fallback={<div className="min-h-screen bg-[#050506]" />}>
+          <ProductWalkthroughPage
+            product={activeProduct}
+            isOwned={activeProductOwned}
+            isViaForge={activeProductViaForge}
+            inBag={bagIds.includes(activeProduct.id)}
+            ownsForge={ownsForge}
+            bagCount={bagIds.length}
+            ownedIds={ownedIds}
+            onBack={closeWalkthrough}
+            onSelectProduct={openWalkthrough}
+            onBuyNow={handleBuyNow}
+            onAddToBag={handleAddToBag}
+            onOpenBag={handleOpenBag}
+            onOpenLibrary={() => setLibraryOpen(true)}
+          />
+        </Suspense>
       ) : (
         <>
       {/* Persistent full-bleed 1080p video intro and seamless ambient alpine forest background */}
       <VideoStage
         mode={mode}
         isMuted={isMuted}
-        scrollProgress={scrollProgress}
         replaySignal={replaySignal}
         onIntroComplete={handleIntroComplete}
         onSkipIntro={handleSkipIntro}
@@ -728,6 +748,8 @@ export default function App() {
                               <img
                                 src={app.icon}
                                 alt={app.name}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-10 w-10 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
                               />
                               <div className="min-w-0">
@@ -888,6 +910,8 @@ export default function App() {
                                     <img
                                       src={product.icon}
                                       alt={`${product.name} icon`}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105"
                                     />
                                   </div>
@@ -1245,43 +1269,51 @@ export default function App() {
         </div>
       )}
 
-      <BagDrawer
-        open={bagOpen}
-        step={bagStep}
-        bagIds={bagIds}
-        account={account}
-        ownedIds={ownedIds}
-        lastOrder={lastOrder}
-        onClose={() => setBagOpen(false)}
-        onStepChange={setBagStep}
-        onRemoveItem={handleRemoveFromBag}
-        onSwapToForge={handleSwapToForge}
-        onRequestCheckout={handleRequestCheckout}
-        onConfirmOrder={handleConfirmOrder}
-        onOpenLibrary={() => {
-          setBagOpen(false);
-          setLibraryOpen(true);
-        }}
-        onInspectProduct={openWalkthrough}
-      />
+      <Suspense fallback={null}>
+        {bagOpen && (
+          <BagDrawer
+            open={bagOpen}
+            step={bagStep}
+            bagIds={bagIds}
+            account={account}
+            ownedIds={ownedIds}
+            lastOrder={lastOrder}
+            onClose={() => setBagOpen(false)}
+            onStepChange={setBagStep}
+            onRemoveItem={handleRemoveFromBag}
+            onSwapToForge={handleSwapToForge}
+            onRequestCheckout={handleRequestCheckout}
+            onConfirmOrder={handleConfirmOrder}
+            onOpenLibrary={() => {
+              setBagOpen(false);
+              setLibraryOpen(true);
+            }}
+            onInspectProduct={openWalkthrough}
+          />
+        )}
 
-      <LibraryDrawer
-        open={libraryOpen}
-        account={account}
-        orders={orders}
-        ownedIds={ownedIds}
-        onClose={() => setLibraryOpen(false)}
-        onSignOut={handleSignOut}
-        onInspectProduct={openWalkthrough}
-      />
+        {libraryOpen && (
+          <LibraryDrawer
+            open={libraryOpen}
+            account={account}
+            orders={orders}
+            ownedIds={ownedIds}
+            onClose={() => setLibraryOpen(false)}
+            onSignOut={handleSignOut}
+            onInspectProduct={openWalkthrough}
+          />
+        )}
 
-      <AuthModal
-        open={authModalOpen}
-        reason={authReason}
-        pendingSummary={pendingSummary}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthenticated={handleAuthenticated}
-      />
+        {authModalOpen && (
+          <AuthModal
+            open={authModalOpen}
+            reason={authReason}
+            pendingSummary={pendingSummary}
+            onClose={() => setAuthModalOpen(false)}
+            onAuthenticated={handleAuthenticated}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

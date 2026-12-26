@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -64,7 +64,7 @@ function normalizeAngle(rad: number): number {
  * and zero-cost pure radial-gradient glows (no animated CSS blur/drop-shadow
  * filters) so swirls glide effortlessly on both desktop and iPad Safari.
  */
-export function AppArcCarousel({
+export const AppArcCarousel = memo(function AppArcCarousel({
   products,
   ownedIds,
   bagIds = [],
@@ -156,12 +156,30 @@ export function AppArcCarousel({
     [count, rotateToIndex]
   );
 
-  // Pure compositor-only animation loop (no blur/filter repaints!)
+  // Pure compositor-only animation loop (pauses cleanly when off-screen or tab is hidden!)
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
+    let isVisible = true;
+    let isDisposed = false;
+
+    const startLoop = () => {
+      if (isDisposed || rafId || !isVisible || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const tick = (now: number) => {
+      rafId = 0;
+      if (isDisposed || !isVisible || document.hidden) return;
+
       const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       const t = now * 0.001;
@@ -270,8 +288,33 @@ export function AppArcCarousel({
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    const stageEl = stageRef.current;
+    const observer =
+      stageEl && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: '120px 0px' }
+          )
+        : null;
+    if (observer && stageEl) observer.observe(stageEl);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    startLoop();
+    return () => {
+      isDisposed = true;
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [count, stepRad, prefersReducedMotion]);
 
   // Smooth pointer drag with velocity tracking
@@ -664,4 +707,4 @@ export function AppArcCarousel({
       )}
     </div>
   );
-}
+});

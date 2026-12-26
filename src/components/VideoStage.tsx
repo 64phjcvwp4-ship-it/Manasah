@@ -12,7 +12,6 @@ const INTRO_FALLBACK_DURATION = 10;
 interface VideoStageProps {
   mode: 'intro' | 'ambient';
   isMuted: boolean;
-  scrollProgress: number;
   replaySignal: number;
   onIntroComplete: () => void;
   onSkipIntro: () => void;
@@ -22,13 +21,15 @@ interface VideoStageProps {
 export function VideoStage({
   mode,
   isMuted,
-  scrollProgress,
   replaySignal,
   onIntroComplete,
   onSkipIntro,
   onToggleMute,
 }: VideoStageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stillLayerRef = useRef<HTMLDivElement | null>(null);
+  const scrimRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
   const completedIntroRef = useRef(false);
   const modeRef = useRef(mode);
   const mutedRef = useRef(isMuted);
@@ -141,11 +142,44 @@ export function VideoStage({
 
   const showStill = mode === 'ambient' || videoError;
 
-  // Seamless dark obsidian transition as the visitor scrolls into the storefront.
-  const scrimReveal = mode === 'intro' ? 0 : Math.max(0, 1 - scrollProgress * 2.2);
-  const veilOpacity =
-    mode === 'intro' ? 0 : Math.min(0.94, Math.max(0, (scrollProgress - 0.14) * 1.28));
-  const ambientScale = mode === 'intro' ? 1 : 1 + scrollProgress * 0.032;
+  // Drive scroll-linked scale, scrim, and obsidian veil directly on DOM nodes (zero React re-renders on scroll).
+  useEffect(() => {
+    let rafId = 0;
+
+    const applyScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      const viewport = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, y / (viewport * 0.9)));
+      const inIntro = modeRef.current === 'intro';
+
+      if (stillLayerRef.current) {
+        const scale = inIntro ? 1 : 1 + progress * 0.032;
+        stillLayerRef.current.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+      if (scrimRef.current) {
+        const scrim = inIntro ? 0 : Math.max(0, 1 - progress * 2.2);
+        scrimRef.current.style.opacity = scrim.toFixed(3);
+      }
+      if (veilRef.current) {
+        const veil = inIntro ? 0 : Math.min(0.94, Math.max(0, (progress - 0.14) * 1.28));
+        veilRef.current.style.opacity = veil.toFixed(3);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(applyScroll);
+    };
+
+    applyScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [mode]);
 
   return (
     <>
@@ -177,12 +211,11 @@ export function VideoStage({
 
         {/* Enhanced, color-graded final-frame photograph fading in smoothly after the intro */}
         <div
-          className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
+          ref={stillLayerRef}
+          className={`absolute inset-0 will-change-transform transition-opacity duration-[1100ms] ease-out ${
             showStill ? 'opacity-100' : 'opacity-0'
           }`}
-          style={{
-            transform: `scale(${ambientScale.toFixed(4)})`,
-          }}
+          style={{ transform: 'scale(1)' }}
         >
           {/* Living-photograph slow breathing wrapper so picture + light layers stay locked together */}
           <div className="relative h-full w-full maloxie-still-settle will-change-transform">
@@ -244,9 +277,10 @@ export function VideoStage({
 
         {/* Subtle bottom-edge contrast on the pure forest opening so quiet controls stay readable */}
         <div
-          className="absolute inset-0 transition-opacity duration-300"
+          ref={scrimRef}
+          className="absolute inset-0"
           style={{
-            opacity: scrimReveal,
+            opacity: 0,
             background:
               'linear-gradient(180deg, rgba(5,5,6,0) 0%, rgba(5,5,6,0) 76%, rgba(5,5,6,0.46) 100%)',
           }}
@@ -254,8 +288,9 @@ export function VideoStage({
 
         {/* Smooth blend into the seamless obsidian canvas as the visitor scrolls down */}
         <div
-          className="absolute inset-0 bg-[#050506] transition-opacity duration-300"
-          style={{ opacity: veilOpacity }}
+          ref={veilRef}
+          className="absolute inset-0 bg-[#050506]"
+          style={{ opacity: 0 }}
         />
       </div>
 

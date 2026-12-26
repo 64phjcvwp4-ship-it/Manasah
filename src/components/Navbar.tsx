@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, RotateCcw, ShoppingBag, User, X } from 'lucide-react';
+import PillNav, { type PillNavItem } from './pill-nav/PillNav';
 import type { UserAccount } from '../lib/store';
 
 interface NavbarProps {
@@ -11,12 +12,14 @@ interface NavbarProps {
   onOpenAccount: () => void;
 }
 
-const NAV_LINKS = [
+const NAV_ITEMS: PillNavItem[] = [
   { label: 'Forge', href: '#forge' },
   { label: 'Apps', href: '#apps' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];
+
+const SECTION_IDS = ['forge', 'apps', 'about', 'contact'] as const;
 
 export function Navbar({
   scrolled,
@@ -27,6 +30,7 @@ export function Navbar({
   onOpenAccount,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>('#forge');
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -36,51 +40,88 @@ export function Navbar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleLinkClick = () => {
+  // Track which major section is currently in view (rAF-throttled) so the PillNav highlight glides with scroll.
+  useEffect(() => {
+    let rafId = 0;
+    const updateActive = () => {
+      rafId = 0;
+      const probe = window.innerHeight * 0.35;
+      let current: string = '#forge';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probe) {
+          current = `#${id}`;
+        }
+      }
+      setActiveHref((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateActive);
+    };
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const handleLinkClick = (href?: string) => {
     setMenuOpen(false);
+    if (href) setActiveHref(href);
   };
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ease-out ${
         scrolled
-          ? 'opacity-100 translate-y-0 border-b border-white/[0.09] bg-[#050506]/82 backdrop-blur-xl pointer-events-auto'
-          : 'opacity-0 -translate-y-2 border-b border-transparent bg-transparent pointer-events-none'
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 -translate-y-3 pointer-events-none'
       }`}
     >
-      <div className="mx-auto grid h-[74px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 sm:px-10">
-        {/* Left: Navigation links (desktop) */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-white/65"
-        >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white underline-offset-8 hover:underline decoration-white/40"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <div className="md:hidden" />
-
-        {/* Center: Refined editorial serif wordmark */}
+      {/* Desktop: Floating obsidian glass PillNav capsule with account & bag actions */}
+      <div className="mx-auto hidden h-[82px] w-full max-w-7xl items-center justify-between gap-6 px-6 md:flex sm:px-10">
         <a
           href="#top"
-          className="font-display text-lg sm:text-xl font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 text-center"
+          className="font-display text-lg font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
         >
           Maloxie
         </a>
 
-        {/* Right: Quiet account trigger + Bag button (desktop) & menu trigger (mobile) */}
-        <div className="flex items-center justify-end gap-3 shrink-0">
+        <PillNav
+          logo="/assets/icons/maloxie-forge.png"
+          logoAlt="Maloxie Forge"
+          logoHref="#top"
+          items={NAV_ITEMS}
+          activeHref={activeHref}
+          onItemClick={(item) => handleLinkClick(item.href)}
+          theme="dark"
+          layout="joined"
+          size="md"
+          surface="glass"
+          itemStyle="pill"
+          hoverEffect="glide"
+          indicator="pill"
+          barColor="rgba(12, 12, 16, 0.72)"
+          highlightColor="#ffffff"
+          highlightTextColor="#08080a"
+          textColor="rgba(255, 255, 255, 0.68)"
+          bounce={0.28}
+          stretch={0.42}
+          intro={false}
+          collapse="never"
+          ariaLabel="Primary navigation"
+          style={{ width: 'auto' }}
+        />
+
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onOpenAccount}
             aria-label={account ? 'Open your library' : 'Sign in to your library'}
-            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2 text-xs font-medium text-white/70 transition-colors hover:text-white cursor-pointer"
+            className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-white/[0.10] bg-[#0c0c10]/70 px-3.5 text-xs font-medium text-white/75 backdrop-blur-xl transition-colors hover:border-white/25 hover:text-white cursor-pointer"
           >
             <User className="h-3.5 w-3.5" />
             <span>{account ? 'Library' : 'Sign in'}</span>
@@ -97,63 +138,92 @@ export function Navbar({
               {bagCount > 0 ? `Bag (${bagCount})` : 'Bag'}
             </span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.06] text-white md:hidden cursor-pointer"
-          >
-            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
         </div>
       </div>
 
-      {/* Mobile slide-down drawer */}
-      {menuOpen && (
-        <div className="border-b border-white/[0.09] bg-[#070709]/95 backdrop-blur-xl md:hidden">
-          <nav
-            aria-label="Mobile navigation"
-            className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-5"
+      {/* Mobile: Compact glass header bar + slide-down menu */}
+      <div className="border-b border-white/[0.09] bg-[#050506]/84 backdrop-blur-xl md:hidden">
+        <div className="mx-auto flex h-[68px] w-full items-center justify-between gap-4 px-5">
+          <a
+            href="#top"
+            className="font-display text-base font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0"
           >
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={handleLinkClick}
-                className="flex min-h-[44px] items-center font-display text-2xl font-medium text-white/85 transition-colors hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenAccount();
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold tracking-wider uppercase text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer"
-              >
-                <User className="h-3.5 w-3.5" />
-                <span>{account ? 'Library' : 'Sign in'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onReplayIntro();
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium tracking-wider uppercase text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Replay intro</span>
-              </button>
-            </div>
-          </nav>
+            Maloxie
+          </a>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenBag}
+              aria-label={`Open shopping bag (${bagCount} items)`}
+              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-full bg-white px-3.5 text-xs font-semibold text-[#08080a] shadow-[0_0_18px_rgba(255,255,255,0.14)] cursor-pointer"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              <span className="tabular-nums">
+                {bagCount > 0 ? `Bag (${bagCount})` : 'Bag'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.06] text-white cursor-pointer"
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
-      )}
+
+        {menuOpen && (
+          <div className="border-t border-white/[0.09] bg-[#070709]/96 px-5 py-5 backdrop-blur-xl">
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeHref === item.href;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => handleLinkClick(item.href)}
+                    className={`flex min-h-[44px] items-center rounded-2xl px-4 font-display text-lg font-medium transition-colors ${
+                      isActive
+                        ? 'bg-white text-[#08080a]'
+                        : 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenAccount();
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold tracking-wider uppercase text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span>{account ? 'Library' : 'Sign in'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onReplayIntro();
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium tracking-wider uppercase text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Replay intro</span>
+                </button>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
     </header>
   );
 }
