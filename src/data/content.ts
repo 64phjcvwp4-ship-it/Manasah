@@ -6,7 +6,11 @@ export interface ProductMediaItem {
   caption: string;
   type: 'image' | 'video';
   src: string;
+  poster?: string;
   aspect: 'wide' | 'portrait';
+  title?: string;
+  description?: string;
+  details?: { heading: string; text: string }[];
 }
 
 export interface ProductTheme {
@@ -63,13 +67,13 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     description:
       'Maloxie Forge brings the entire Maloxie lineup together into one calm, connected app. Your morning habits inform your training plan, meals align automatically with workout days, study blocks stay protected on your schedule, and body progress sits alongside your consistency streaks.',
     icon: '/assets/icons/maloxie-forge.png',
-    accentHex: '#163826',
+    accentHex: '#141916',
     theme: {
-      primary: '#163826',
-      hover: '#1f4f36',
-      softBg: '#edf3ee',
-      border: '#c3d3c7',
-      onPrimary: '#ffffff',
+      primary: '#141916',
+      hover: '#242e28',
+      softBg: '#ebedea',
+      border: '#cfd4ce',
+      onPrimary: '#f8f9f7',
     },
     isFlagship: true,
     features: [
@@ -113,23 +117,25 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         caption: 'Liquid-chrome M launch reveal opening straight into your daily habit tracker.',
         type: 'video',
         src: '/assets/showcase/habit/habit-launch.mp4',
+        poster: '/assets/showcase/habit/habit-launch-poster.jpg',
         aspect: 'wide',
-      },
-      {
-        id: 'habit-heatmap',
-        label: '16-week view',
-        caption: 'Long-term consistency heatmap tracking active days and check-in intensity across months.',
-        type: 'image',
-        src: '/assets/showcase/habit/habit-heatmap-16w.jpg',
-        aspect: 'wide',
-      },
-      {
-        id: 'habit-calendar',
-        label: 'Monthly calendar',
-        caption: 'Month-by-month breakdown showing exact daily completion ratios such as 3/4 and 4/4.',
-        type: 'image',
-        src: '/assets/showcase/habit/habit-calendar-month.jpg',
-        aspect: 'wide',
+        title: 'A calm opening built for daily momentum',
+        description:
+          'Every session begins with the sculpted liquid-chrome M reveal fading straight into your habit workspace—no ads, feeds, or distracting setup screens standing between you and today’s routine.',
+        details: [
+          {
+            heading: 'Cloud sync or instant local demo',
+            text: 'Sign in with Google to keep routines synced across devices, or press Use demo to explore locally inside your browser first.',
+          },
+          {
+            heading: 'Remastered high-clarity launch',
+            text: 'Recut directly from the live iPad app recording at higher resolution and cleaner framing with zero status-bar clutter.',
+          },
+          {
+            heading: 'Clear daily promise upfront',
+            text: 'Check in daily, protect streaks with freeze tokens, inspect 7-day completion trends, and keep every device aligned.',
+          },
+        ],
       },
       {
         id: 'habit-cards',
@@ -138,6 +144,98 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         type: 'image',
         src: '/assets/showcase/habit/habit-cards.jpg',
         aspect: 'wide',
+        title: 'Every habit control lives directly on the card',
+        description:
+          'Organize routines like Morning meditation, Deep work block, and Evening journal under flexible Daily or weekly (e.g. 5x/wk) targets with one-tap check-ins, filters, and search across categories and tags.',
+        details: [
+          {
+            heading: 'Streak Freeze Tokens & reminders',
+            text: 'Shield active streaks on planned rest days with Freeze Tokens, launch the built-in Focus Timer, or enable background push alerts with Test alert.',
+          },
+          {
+            heading: 'Custom tags & live search',
+            text: 'Filter quickly by Mindfulness, Focus, Fitness, or Reflection—or tag habits like #morning, #deep-work, #calm, and #clarity.',
+          },
+          {
+            heading: 'Inline daily log notes',
+            text: 'Record quick reflections right underneath each habit card (like “10 min breath focus before coffee”) to remember what worked.',
+          },
+        ],
+      },
+      {
+        id: 'habit-heatmap',
+        label: '16-week view',
+        caption: 'Long-term consistency heatmap tracking active days and check-in intensity across months.',
+        type: 'image',
+        src: '/assets/showcase/habit/habit-heatmap-16w.jpg',
+        aspect: 'wide',
+        title: 'See sixteen weeks of real consistency at a glance',
+        description:
+          'Step back from individual days to view your full Sep–Dec rhythm in a luminous violet intensity grid. Brighter tiles mark heavier completion days while subtle borders highlight the exact date you select.',
+        details: [
+          {
+            heading: 'Cumulative totals in the header',
+            text: 'Track total check-ins and active days immediately—here displaying 276 check-ins across 95 active days.',
+          },
+          {
+            heading: 'Filter by all habits or a single one',
+            text: 'Switch the dropdown between All habits and any individual routine to spot where consistency climbs or dips.',
+          },
+          {
+            heading: 'Instant date inspection',
+            text: 'Tap any square to inspect exact daily activity in the footer bar alongside the clear Less → More color legend.',
+          },
+        ],
+      },
+      {
+        id: 'habit-calendar',
+        label: 'Monthly calendar',
+        caption: 'Month-by-month breakdown showing exact daily completion ratios such as 3/4 and 4/4.',
+        type: 'image',
+        src: '/assets/showcase/habit/habit-calendar-month.jpg',
+        aspect: 'wide',
+        title: 'Exact daily completion ratios, month by month',
+        description:
+          'Toggle effortlessly from 16 weeks into Month view to inspect December 2026 day by day. Each tile surfaces the exact ratio of habits finished so you know how close every day came to 100%.',
+        details: [
+          {
+            heading: 'Clear daily ratios (3/4, 2/4, 4/4)',
+            text: 'Full-completion days glow brightest so strong weeks stand out immediately without opening extra analytics reports.',
+          },
+          {
+            heading: 'Fast month navigation',
+            text: 'Step forward or backward across months with crisp chevron buttons while keeping your active habit filter locked in.',
+          },
+          {
+            heading: 'Focused date selection',
+            text: 'Highlighted day borders pair with the bottom status readout to confirm logged activity or spot quiet days to revisit.',
+          },
+        ],
+      },
+      {
+        id: 'habit-activity-orb',
+        label: '7-day & orb',
+        caption: 'Per-habit 7-day consistency bars paired with the luminous Maloxie Coach crystal orb.',
+        type: 'image',
+        src: '/assets/showcase/habit/habit-activity-orb.jpg',
+        aspect: 'wide',
+        title: 'Per-habit 7-day bars beside your personal coach orb',
+        description:
+          'Review each habit side by side—Morning meditation (0/7 Daily), Deep work block (0/5 5x/wk), Evening journal (0/7 Daily), and Move / train (0/4 4x/wk)—right above the interactive Maloxie Coach crystal orb.',
+        details: [
+          {
+            heading: 'Color-coded habit cards',
+            text: 'Distinct dot accents (violet, emerald, rose, amber) make each habit’s weekly percentage and streak readable in half a second.',
+          },
+          {
+            heading: 'Sunday-to-Today breakdown',
+            text: 'Seven vertical bars per routine track the entire past week leading into Today so missed gaps never hide inside averages.',
+          },
+          {
+            heading: 'One-tap entry to Maloxie Coach',
+            text: 'Tap the glowing orb directly beneath your cards to ask questions about streaks, blockers, or what deserves focus next.',
+          },
+        ],
       },
       {
         id: 'habit-coach',
@@ -145,7 +243,49 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         caption: 'Maloxie Habit Coach delivers live weekly snapshots and one-tap coaching prompts.',
         type: 'image',
         src: '/assets/showcase/habit/habit-coach.jpg',
-        aspect: 'portrait',
+        aspect: 'wide',
+        title: 'Live habit coaching grounded in your actual history',
+        description:
+          'Open the frosted Maloxie Habit Coach drawer for an instant breakdown of your weekly completion rate, strongest streak, routines needing attention, and category totals—plus plain-language next steps.',
+        details: [
+          {
+            heading: 'Structured weekly snapshot',
+            text: 'Automatically summarizes total check-ins, Today’s progress, strongest streak, and per-category scores across Mindfulness, Focus, Fitness, and Reflection.',
+          },
+          {
+            heading: 'Four one-tap coaching prompts',
+            text: 'Start instantly with “Review my week”, “Protect my streaks”, “Where am I slipping?”, or “What to focus on today?”.',
+          },
+          {
+            heading: 'Open chat & quick reset',
+            text: 'Type any custom question in the frosted input bar or use the top reset button to start a fresh coaching check-in anytime.',
+          },
+        ],
+      },
+      {
+        id: 'habit-languages',
+        label: '6 languages',
+        caption: 'Built-in 6-language switcher supporting English, Spanish, Portuguese, Italian, Japanese, and French.',
+        type: 'image',
+        src: '/assets/showcase/habit/habit-languages.jpg',
+        aspect: 'wide',
+        title: 'Designed for daily routines in six languages',
+        description:
+          'Switch the entire interface instantaneously from the header menu without losing your place or resetting your habits—making Maloxie Habit Tracker approachable across regions and bilingual routines.',
+        details: [
+          {
+            heading: 'Instant live language switching',
+            text: 'Choose between English (EN), Español (ES), Português (PT), Italiano (IT), 日本語 (JA), and Français (FR) with a single tap.',
+          },
+          {
+            heading: 'Consistent typography in every script',
+            text: 'Clean spacing and high-contrast frosted glass panels stay crisp across Latin accents and Japanese characters alike.',
+          },
+          {
+            heading: 'Frictionless onboarding',
+            text: 'Pair your preferred language with Google cloud sync or explore everything immediately inside local browser Demo mode.',
+          },
+        ],
       },
     ],
     features: [

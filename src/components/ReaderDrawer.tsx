@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
+import { SoapBubbleButton } from './soap-bubble';
+import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
 import { STANDALONE_PRODUCTS, type MaloxieProduct } from '../data/content';
 
 interface ReaderDrawerProps {
@@ -54,8 +56,8 @@ export function ReaderDrawer({
         onClick={onClose}
       />
 
-      {/* Crisp white drawer panel themed to the selected app */}
-      <aside className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-line bg-canvas px-6 py-8 text-ink shadow-2xl sm:px-10 sm:py-10">
+      {/* Editorial mist-white drawer panel themed to the selected app */}
+      <aside className="relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-line bg-surface px-6 py-8 text-ink shadow-2xl sm:px-10 sm:py-10">
         <div
           className="flex items-start justify-between gap-6 border-b pb-7"
           style={{ borderColor: theme.border }}
@@ -64,21 +66,21 @@ export function ReaderDrawer({
             <img
               src={product.icon}
               alt={`${product.name} icon`}
-              className="h-16 w-16 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(22,36,27,0.18)] sm:h-20 sm:w-20"
+              className="h-16 w-16 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(20,25,22,0.18)] sm:h-20 sm:w-20"
             />
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted">
-                <span className="font-semibold" style={{ color: theme.primary }}>
+              <p className="font-mono text-[11px] tracking-[0.1em] uppercase text-muted">
+                <span style={{ color: theme.primary }}>
                   {product.categoryLabel}
                 </span>
                 {!product.isFlagship && (
                   <>
                     <span className="mx-2 text-line" aria-hidden="true">·</span>
-                    <span>Included in Forge</span>
+                    <span>In Forge</span>
                   </>
                 )}
               </p>
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl text-balance">
+              <h2 className="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl text-balance">
                 {product.name}
               </h2>
             </div>
@@ -88,7 +90,7 @@ export function ReaderDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close product details"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-line text-muted transition-colors hover:border-forest hover:text-forest cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-forest hover:text-forest cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -98,13 +100,14 @@ export function ReaderDrawer({
           {activeMedia && (
             <div className="space-y-3">
               <div
-                className="aspect-[16/10] w-full overflow-hidden rounded-xl border bg-[#0e1017]"
+                className="aspect-[16/10] w-full overflow-hidden rounded-2xl border bg-[#0e1017]"
                 style={{ borderColor: theme.border }}
               >
                 {activeMedia.type === 'video' ? (
                   <video
                     key={activeMedia.src}
                     src={activeMedia.src}
+                    poster={activeMedia.poster}
                     autoPlay
                     loop
                     muted
@@ -128,7 +131,7 @@ export function ReaderDrawer({
                       key={item.id}
                       type="button"
                       onClick={() => setMediaIndex(idx)}
-                      className="rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer"
+                      className="rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer"
                       style={
                         isActive
                           ? {
@@ -154,20 +157,20 @@ export function ReaderDrawer({
             </div>
           )}
 
-          <p className="text-base leading-relaxed text-ink sm:text-lg">
+          <p className="text-base leading-relaxed text-ink sm:text-[17px]">
             {product.description}
           </p>
 
           {/* App-themed highlight band */}
           <div
-            className="grid grid-cols-3 gap-4 rounded-xl border p-5"
+            className="grid grid-cols-3 gap-4 rounded-2xl border p-5"
             style={{ backgroundColor: theme.softBg, borderColor: theme.border }}
           >
             {product.highlights.map((item) => (
               <div key={item.label} className="space-y-1">
                 <p className="text-xs text-muted">{item.label}</p>
                 <p
-                  className="font-display text-base font-semibold tabular-nums"
+                  className="font-display text-xl font-medium tabular-nums"
                   style={{ color: theme.primary }}
                 >
                   {item.value}
@@ -177,10 +180,10 @@ export function ReaderDrawer({
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-display text-sm font-semibold text-ink">
+            <h3 className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-muted">
               What you get
             </h3>
-            <ul className="space-y-3.5 text-sm leading-relaxed text-muted">
+            <ul className="space-y-3.5 text-sm leading-relaxed text-ink/85">
               {product.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-3">
                   <Check
@@ -195,7 +198,7 @@ export function ReaderDrawer({
 
           {product.isFlagship && (
             <div className="space-y-4 border-t border-line pt-6">
-              <h3 className="font-display text-sm font-semibold text-ink">
+              <h3 className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-muted">
                 All five apps inside Forge
               </h3>
               <div className="grid grid-cols-5 gap-3">
@@ -204,7 +207,7 @@ export function ReaderDrawer({
                     key={app.id}
                     type="button"
                     onClick={() => onSelectProduct(app)}
-                    className="group flex flex-col items-center gap-2 rounded-lg p-2 text-center transition-colors hover:bg-canvas-soft cursor-pointer"
+                    className="group flex flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors hover:bg-canvas-soft cursor-pointer"
                   >
                     <img
                       src={app.icon}
@@ -222,14 +225,22 @@ export function ReaderDrawer({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <button
+          <SoapBubbleButton
             type="button"
             onClick={() => onRequestAccess(product.id)}
-            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md px-5 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
-            style={{ backgroundColor: theme.primary, color: theme.onPrimary }}
+            {...SUBTLE_LIGHT_BUBBLE}
+            tint={`${theme.primary}12`}
+            className="group min-h-[44px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide"
+            style={{ color: theme.primary, padding: '6px 8px 6px 24px' }}
           >
-            Join waitlist for {product.shortName}
-          </button>
+            <span>Join waitlist for {product.shortName}</span>
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border bg-white/45"
+              style={{ borderColor: `${theme.primary}40` }}
+            >
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </SoapBubbleButton>
           <button
             type="button"
             onClick={onClose}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, RotateCcw, X } from 'lucide-react';
 
 interface NavbarProps {
   scrolled: boolean;
@@ -36,39 +36,42 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
           : 'opacity-0 -translate-y-2 border-b border-transparent bg-transparent pointer-events-none'
       }`}
     >
-      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-8 px-6 sm:px-10">
-        {/* Zone 1: Single-element Brand Wordmark */}
-        <a
-          href="#top"
-          className="font-display text-xl font-bold tracking-tight text-forest whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
-        >
-          Maloxie
-        </a>
-
-        {/* Zone 2: Four concise single-line navigation links */}
+      <div className="mx-auto grid h-[74px] w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6 sm:px-10">
+        {/* Left: Navigation links (desktop) */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-muted"
+          className="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-ink/80"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-forest underline-offset-8 hover:underline decoration-forest/60"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-forest underline-offset-8 hover:underline decoration-forest/50"
             >
               {item.label}
             </a>
           ))}
         </nav>
+        <div className="md:hidden" />
 
-        {/* Zone 3: Single primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Center: Refined editorial serif wordmark */}
+        <a
+          href="#top"
+          className="font-display text-2xl font-medium tracking-[0.14em] text-forest uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-75 text-center"
+        >
+          Maloxie
+        </a>
+
+        {/* Right: Single circular dark action button (desktop) & menu trigger (mobile) */}
+        <div className="flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onReplayIntro}
-            className="hidden md:inline-flex min-h-[40px] items-center whitespace-nowrap shrink-0 rounded-md bg-forest px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-forest-hover cursor-pointer"
+            title="Replay intro"
+            aria-label="Replay intro"
+            className="hidden md:inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest text-surface transition-colors hover:bg-forest-hover cursor-pointer"
           >
-            Replay intro
+            <RotateCcw className="h-4 w-4" />
           </button>
 
           <button
@@ -76,26 +79,26 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-canvas text-forest md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest text-surface md:hidden cursor-pointer"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {/* Mobile slide-down drawer */}
       {menuOpen && (
-        <div className="border-b border-line bg-canvas md:hidden">
+        <div className="border-b border-line bg-surface md:hidden">
           <nav
             aria-label="Mobile navigation"
-            className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4"
+            className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-5"
           >
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={handleLinkClick}
-                className="flex min-h-[44px] items-center text-base font-medium text-ink transition-colors hover:text-forest"
+                className="flex min-h-[44px] items-center font-display text-2xl font-medium text-ink transition-colors hover:text-forest"
               >
                 {item.label}
               </a>
@@ -106,9 +109,10 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
                 setMenuOpen(false);
                 onReplayIntro();
               }}
-              className="mt-3 inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-md bg-forest px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-forest-hover cursor-pointer"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-forest px-6 py-2.5 text-xs font-medium tracking-wider uppercase text-surface transition-colors hover:bg-forest-hover cursor-pointer"
             >
-              Replay intro
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Replay intro</span>
             </button>
           </nav>
         </div>

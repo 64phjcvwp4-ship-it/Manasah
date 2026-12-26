@@ -325,9 +325,9 @@ export function VideoStage({
           }}
         />
 
-        {/* Smooth transition to the subtle soft white canvas as the user scrolls down */}
+        {/* Smooth transition to the serene mist-stone canvas as the user scrolls down */}
         <div
-          className="absolute inset-0 bg-[#f1f4f1] transition-opacity duration-300"
+          className="absolute inset-0 bg-[#f2f3f1] transition-opacity duration-300"
           style={{ opacity: veilOpacity }}
         />
       </div>

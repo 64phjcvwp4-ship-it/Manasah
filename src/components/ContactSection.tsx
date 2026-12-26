@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
+import { SoapBubbleButton } from './soap-bubble';
+import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
 import { MALOXIE_PRODUCTS, SUPPORT_EMAIL } from '../data/content';
 
 interface FormErrors {
@@ -75,7 +77,10 @@ export function ContactSection({
     >
       <div className="grid grid-cols-1 gap-12 border-t border-line pt-16 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5 space-y-5">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-forest sm:text-4xl text-balance">
+          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+            Early access
+          </p>
+          <h2 className="font-display text-4xl font-medium tracking-tight text-forest sm:text-5xl text-balance leading-[1.08]">
             Get notified at launch
           </h2>
           <p className="max-w-md text-[15px] leading-relaxed text-muted">
@@ -95,7 +100,7 @@ export function ContactSection({
         <div className="lg:col-span-7">
           {submittedInfo ? (
             <div
-              className="rounded-xl border p-8 space-y-4"
+              className="rounded-3xl border p-8 sm:p-10 space-y-4"
               style={{ backgroundColor: theme.softBg, borderColor: theme.border }}
             >
               <div
@@ -104,16 +109,18 @@ export function ContactSection({
               >
                 <Check className="h-5 w-5" />
               </div>
-              <h3 className="font-display text-xl font-semibold text-ink">
+              <h3 className="font-display text-3xl font-medium text-ink">
                 You are on the list, {submittedInfo.name}.
               </h3>
               <p className="max-w-md text-[15px] leading-relaxed text-muted">
-                We saved your interest for <span className="font-medium text-ink">{submittedInfo.productName}</span> and will reach out when early access opens.
+                We saved your interest for{' '}
+                <span className="font-medium text-ink">{submittedInfo.productName}</span>{' '}
+                and will reach out when early access opens.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmittedInfo(null)}
-                className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-md border bg-canvas px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-forest cursor-pointer"
+                className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border bg-surface px-5 py-2 text-xs font-medium text-ink transition-colors hover:border-forest cursor-pointer"
                 style={{ borderColor: theme.border }}
               >
                 Register another interest
@@ -123,12 +130,12 @@ export function ContactSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border bg-canvas p-6 shadow-[0_14px_40px_rgba(22,36,27,0.05)] sm:p-8 space-y-6"
+              className="rounded-3xl border bg-surface p-6 shadow-[0_18px_50px_rgba(20,25,22,0.05)] sm:p-10 space-y-6"
               style={{ borderColor: theme.border }}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="contact-product" className="block text-sm font-medium text-ink">
+                  <label htmlFor="contact-product" className="block text-xs font-medium tracking-wide uppercase text-muted">
                     Product
                   </label>
                   <span
@@ -149,7 +156,7 @@ export function ContactSection({
                     name="product"
                     value={selectedProductId}
                     onChange={(event) => onChangeProductId(event.target.value)}
-                    className="w-full rounded-md border border-line bg-canvas-soft px-3.5 py-2.5 text-sm text-ink transition-colors focus:border-forest focus:outline-none"
+                    className="w-full rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-ink transition-colors focus:border-forest focus:outline-none"
                   >
                     {MALOXIE_PRODUCTS.map((product) => (
                       <option key={product.id} value={product.id} className="bg-white text-ink">
@@ -163,7 +170,7 @@ export function ContactSection({
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label htmlFor="contact-name" className="block text-sm font-medium text-ink">
+                  <label htmlFor="contact-name" className="block text-xs font-medium tracking-wide uppercase text-muted">
                     Name
                   </label>
                   <input
@@ -177,7 +184,7 @@ export function ContactSection({
                     }}
                     placeholder="Alex Mercer"
                     aria-invalid={Boolean(errors.name)}
-                    className={`w-full rounded-md border bg-canvas-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-forest focus:outline-none ${
+                    className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
                       errors.name ? 'border-red-600' : 'border-line'
                     }`}
                   />
@@ -189,7 +196,7 @@ export function ContactSection({
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="contact-email" className="block text-sm font-medium text-ink">
+                  <label htmlFor="contact-email" className="block text-xs font-medium tracking-wide uppercase text-muted">
                     Email
                   </label>
                   <input
@@ -203,7 +210,7 @@ export function ContactSection({
                     }}
                     placeholder="alex@example.com"
                     aria-invalid={Boolean(errors.email)}
-                    className={`w-full rounded-md border bg-canvas-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-forest focus:outline-none ${
+                    className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
                       errors.email ? 'border-red-600' : 'border-line'
                     }`}
                   />
@@ -216,8 +223,8 @@ export function ContactSection({
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="contact-message" className="block text-sm font-medium text-ink">
-                  Note <span className="text-muted font-normal">(optional)</span>
+                <label htmlFor="contact-message" className="block text-xs font-medium tracking-wide uppercase text-muted">
+                  Note <span className="font-normal normal-case tracking-normal">(optional)</span>
                 </label>
                 <textarea
                   id="contact-message"
@@ -226,18 +233,26 @@ export function ContactSection({
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   placeholder="Tell us which features matter most to you."
-                  className="w-full resize-none rounded-md border border-line bg-canvas-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-forest focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                <button
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <SoapBubbleButton
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 cursor-pointer"
-                  style={{ backgroundColor: theme.primary, color: theme.onPrimary }}
+                  {...SUBTLE_LIGHT_BUBBLE}
+                  tint={`${theme.primary}12`}
+                  className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide uppercase"
+                  style={{ color: theme.primary, padding: '6px 8px 6px 24px' }}
                 >
-                  Join {selectedProduct.shortName} waitlist
-                </button>
+                  <span>Join {selectedProduct.shortName} waitlist</span>
+                  <span
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border bg-white/45"
+                    style={{ borderColor: `${theme.primary}40` }}
+                  >
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </SoapBubbleButton>
                 <span className="text-xs text-muted">
                   Direct launch notice only.
                 </span>
