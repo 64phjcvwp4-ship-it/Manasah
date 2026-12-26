@@ -78,13 +78,13 @@ export function ContactSection({
       <div className="grid grid-cols-1 gap-12 border-t border-line pt-16 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5 space-y-5">
           <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
-            Early access
+            Concierge & support
           </p>
           <h2 className="font-display text-4xl font-medium tracking-tight text-forest sm:text-5xl text-balance leading-[1.08]">
-            Get notified at launch
+            Questions before you buy
           </h2>
           <p className="max-w-md text-[15px] leading-relaxed text-muted">
-            Choose any standalone Maloxie app—or join early access for Maloxie Forge, the complete five-in-one suite.
+            Not sure whether a single app or the complete Maloxie Forge suite fits best? Send a note and we will point you to the right setup.
           </p>
           <div className="pt-4 space-y-2 text-sm text-muted">
             <a
@@ -93,7 +93,7 @@ export function ContactSection({
             >
               {SUPPORT_EMAIL}
             </a>
-            <p>No spam. Only release updates for the apps you pick.</p>
+            <p>Direct replies for licensing, bundles, and app questions.</p>
           </div>
         </div>
 
@@ -110,12 +110,12 @@ export function ContactSection({
                 <Check className="h-5 w-5" />
               </div>
               <h3 className="font-display text-3xl font-medium text-ink">
-                You are on the list, {submittedInfo.name}.
+                Message received, {submittedInfo.name}.
               </h3>
               <p className="max-w-md text-[15px] leading-relaxed text-muted">
-                We saved your interest for{' '}
+                We noted your question about{' '}
                 <span className="font-medium text-ink">{submittedInfo.productName}</span>{' '}
-                and will reach out when early access opens.
+                and will follow up shortly.
               </p>
               <button
                 type="button"
@@ -123,7 +123,7 @@ export function ContactSection({
                 className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border bg-surface px-5 py-2 text-xs font-medium text-ink transition-colors hover:border-forest cursor-pointer"
                 style={{ borderColor: theme.border }}
               >
-                Register another interest
+                Send another question
               </button>
             </div>
           ) : (
@@ -245,7 +245,7 @@ export function ContactSection({
                   className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide uppercase"
                   style={{ color: theme.primary, padding: '6px 8px 6px 24px' }}
                 >
-                  <span>Join {selectedProduct.shortName} waitlist</span>
+                  <span>Ask about {selectedProduct.shortName}</span>
                   <span
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full border bg-white/45"
                     style={{ borderColor: `${theme.primary}40` }}
@@ -254,7 +254,7 @@ export function ContactSection({
                   </span>
                 </SoapBubbleButton>
                 <span className="text-xs text-muted">
-                  Direct launch notice only.
+                  Personal reply from the Maloxie team.
                 </span>
               </div>
             </form>

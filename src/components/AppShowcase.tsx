@@ -2,27 +2,39 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Pause,
   Play,
+  ShoppingBag,
   X,
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
-import type { MaloxieProduct } from '../data/content';
+import { formatPrice, type MaloxieProduct } from '../data/content';
 
 interface AppShowcaseProps {
   product: MaloxieProduct;
+  isOwned: boolean;
+  inBag: boolean;
   onOpenDetails: (product: MaloxieProduct) => void;
-  onRequestAccess: (productId: string) => void;
+  onBuyNow: (productId: string) => void;
+  onAddToBag: (productId: string) => void;
+  onOpenBag: () => void;
+  onOpenLibrary: () => void;
 }
 
 export function AppShowcase({
   product,
+  isOwned,
+  inBag,
   onOpenDetails,
-  onRequestAccess,
+  onBuyNow,
+  onAddToBag,
+  onOpenBag,
+  onOpenLibrary,
 }: AppShowcaseProps) {
   const media = product.media ?? [];
   const [activeIndex, setActiveIndex] = useState(0);
@@ -294,37 +306,83 @@ export function AppShowcase({
               )}
             </div>
 
-            {/* Bottom actions */}
+            {/* Bottom purchase actions */}
             <div
-              className="mt-8 flex flex-wrap items-center gap-3 border-t pt-6"
+              className="mt-8 space-y-3 border-t pt-6"
               style={{ borderColor: theme.border }}
             >
-              <SoapBubbleButton
-                type="button"
-                onClick={() => onRequestAccess(product.id)}
-                {...SUBTLE_LIGHT_BUBBLE}
-                tint={`${theme.primary}12`}
-                className="group min-h-[44px] flex-1 justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase"
-                style={{ color: theme.primary, padding: '6px 8px 6px 22px' }}
-              >
-                <span>Join {product.shortName} waitlist</span>
-                <span
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white/45"
-                  style={{ borderColor: `${theme.primary}40` }}
-                >
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  {product.priceLabel} license
                 </span>
-              </SoapBubbleButton>
+                <span
+                  className="font-display text-2xl font-medium tabular-nums"
+                  style={{ color: theme.primary }}
+                >
+                  {formatPrice(product.price)}
+                </span>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenDetails(product)}
-                className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border bg-surface px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
-                style={{ borderColor: theme.border, color: theme.primary }}
-              >
-                <span>Specs</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {isOwned ? (
+                  <SoapBubbleButton
+                    type="button"
+                    onClick={onOpenLibrary}
+                    {...SUBTLE_LIGHT_BUBBLE}
+                    tint={`${theme.primary}12`}
+                    className="group min-h-[44px] flex-1 justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase"
+                    style={{ color: theme.primary, padding: '6px 8px 6px 20px' }}
+                  >
+                    <span>Owned · Open library</span>
+                    <span
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white/45"
+                      style={{ borderColor: `${theme.primary}40` }}
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                  </SoapBubbleButton>
+                ) : (
+                  <>
+                    <SoapBubbleButton
+                      type="button"
+                      onClick={() => onBuyNow(product.id)}
+                      {...SUBTLE_LIGHT_BUBBLE}
+                      tint={`${theme.primary}14`}
+                      className="group min-h-[44px] flex-1 justify-between gap-2 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase"
+                      style={{ color: theme.primary, padding: '6px 8px 6px 20px' }}
+                    >
+                      <span>Buy {product.shortName}</span>
+                      <span
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white/45"
+                        style={{ borderColor: `${theme.primary}40` }}
+                      >
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </SoapBubbleButton>
+
+                    <button
+                      type="button"
+                      onClick={() => (inBag ? onOpenBag() : onAddToBag(product.id))}
+                      aria-label={inBag ? 'View bag' : `Add ${product.name} to bag`}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border bg-surface px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
+                      style={{ borderColor: theme.border, color: theme.primary }}
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" />
+                      <span>{inBag ? 'Bag' : 'Add'}</span>
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDetails(product)}
+                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border bg-surface px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
+                  style={{ borderColor: theme.border, color: theme.primary }}
+                >
+                  <span>Specs</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

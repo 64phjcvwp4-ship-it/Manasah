@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Menu, RotateCcw, X } from 'lucide-react';
+import { Menu, RotateCcw, ShoppingBag, User, X } from 'lucide-react';
+import type { UserAccount } from '../lib/store';
 
 interface NavbarProps {
   scrolled: boolean;
+  bagCount: number;
+  account: UserAccount | null;
   onReplayIntro: () => void;
+  onOpenBag: () => void;
+  onOpenAccount: () => void;
 }
 
 const NAV_LINKS = [
@@ -13,7 +18,14 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
+export function Navbar({
+  scrolled,
+  bagCount,
+  account,
+  onReplayIntro,
+  onOpenBag,
+  onOpenAccount,
+}: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -62,16 +74,28 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
           Maloxie
         </a>
 
-        {/* Right: Single circular dark action button (desktop) & menu trigger (mobile) */}
+        {/* Right: Quiet account trigger + Bag button (desktop) & menu trigger (mobile) */}
         <div className="flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
-            onClick={onReplayIntro}
-            title="Replay intro"
-            aria-label="Replay intro"
-            className="hidden md:inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest text-surface transition-colors hover:bg-forest-hover cursor-pointer"
+            onClick={onOpenAccount}
+            aria-label={account ? 'Open your library' : 'Sign in to your library'}
+            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 px-2 text-xs font-medium text-ink/80 transition-colors hover:text-forest cursor-pointer"
           >
-            <RotateCcw className="h-4 w-4" />
+            <User className="h-3.5 w-3.5" />
+            <span>{account ? 'Library' : 'Sign in'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenBag}
+            aria-label={`Open shopping bag (${bagCount} items)`}
+            className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-full bg-forest px-4 text-xs font-medium text-surface transition-colors hover:bg-forest-hover cursor-pointer"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span className="tabular-nums">
+              {bagCount > 0 ? `Bag (${bagCount})` : 'Bag'}
+            </span>
           </button>
 
           <button
@@ -79,7 +103,7 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest text-surface md:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-forest md:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -103,17 +127,30 @@ export function Navbar({ scrolled, onReplayIntro }: NavbarProps) {
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onReplayIntro();
-              }}
-              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-forest px-6 py-2.5 text-xs font-medium tracking-wider uppercase text-surface transition-colors hover:bg-forest-hover cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Replay intro</span>
-            </button>
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAccount();
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-forest px-4 py-2 text-xs font-medium tracking-wider uppercase text-surface transition-colors hover:bg-forest-hover cursor-pointer"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span>{account ? 'Library' : 'Sign in'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onReplayIntro();
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-canvas px-4 py-2 text-xs font-medium tracking-wider uppercase text-forest transition-colors hover:border-forest cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Replay intro</span>
+              </button>
+            </div>
           </nav>
         </div>
       )}

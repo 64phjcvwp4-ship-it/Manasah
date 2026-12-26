@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
-import type { MaloxieProduct } from '../data/content';
+import { formatPrice, type MaloxieProduct } from '../data/content';
 
 interface AppArcCarouselProps {
   products: MaloxieProduct[];
@@ -161,11 +161,13 @@ export function AppArcCarousel({
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
           <div className="space-y-1.5">
             <p
-              className="font-mono text-[11px] tracking-[0.12em] uppercase"
+              className="font-mono text-[11px] tracking-[0.12em] uppercase tabular-nums"
               style={{ color: focusedProduct.theme.primary }}
             >
               {focusedProduct.categoryLabel}
-              {focusedProduct.isFlagship ? ' · 5 apps in 1' : ' · Included in Forge'}
+              {focusedProduct.isFlagship ? ' · 5 apps in 1' : ' · In Forge'}
+              {' · '}
+              {formatPrice(focusedProduct.price)}
             </p>
             <p className="font-display text-2xl font-medium text-forest sm:text-3xl">
               {focusedProduct.name}

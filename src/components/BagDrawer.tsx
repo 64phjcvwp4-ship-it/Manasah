@@ -1,0 +1,417 @@
+import { useEffect } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { SoapBubbleButton } from './soap-bubble';
+import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import {
+  FORGE_PRODUCT,
+  MALOXIE_PRODUCTS,
+  formatPrice,
+  type MaloxieProduct,
+} from '../data/content';
+import type { OrderRecord, UserAccount } from '../lib/store';
+
+export type BagStep = 'bag' | 'review' | 'confirmed';
+
+interface BagDrawerProps {
+  open: boolean;
+  step: BagStep;
+  bagIds: string[];
+  account: UserAccount | null;
+  ownedIds: Set<string>;
+  lastOrder: OrderRecord | null;
+  onClose: () => void;
+  onStepChange: (step: BagStep) => void;
+  onRemoveItem: (productId: string) => void;
+  onSwapToForge: () => void;
+  onRequestCheckout: () => void;
+  onConfirmOrder: () => void;
+  onOpenLibrary: () => void;
+  onInspectProduct: (product: MaloxieProduct) => void;
+}
+
+export function BagDrawer({
+  open,
+  step,
+  bagIds,
+  account,
+  ownedIds,
+  lastOrder,
+  onClose,
+  onStepChange,
+  onRemoveItem,
+  onSwapToForge,
+  onRequestCheckout,
+  onConfirmOrder,
+  onOpenLibrary,
+  onInspectProduct,
+}: BagDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const items = bagIds
+    .map((id) => MALOXIE_PRODUCTS.find((p) => p.id === id))
+    .filter((p): p is MaloxieProduct => Boolean(p));
+
+  const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+  const standaloneCount = items.filter((item) => !item.isFlagship).length;
+  const hasForgeInBag = items.some((item) => item.id === 'forge');
+  const alreadyOwnsForge = ownedIds.has('forge');
+  const showForgeUpsell =
+    step === 'bag' && standaloneCount >= 2 && !hasForgeInBag && !alreadyOwnsForge;
+  const forgeDiff = FORGE_PRODUCT.price - subtotal;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping bag"
+    >
+      <div
+        className="absolute inset-0 bg-obsidian/55 backdrop-blur-sm"
+        onClick={onClose}
+      />
+
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-surface text-ink shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-6 sm:px-8">
+          <div className="space-y-0.5">
+            <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+              {step === 'bag'
+                ? 'Your bag'
+                : step === 'review'
+                  ? 'Confirm order'
+                  : 'Receipt'}
+            </p>
+            <h2 className="font-display text-3xl font-medium tracking-tight text-forest">
+              {step === 'bag'
+                ? `Bag${items.length > 0 ? ` (${items.length})` : ''}`
+                : step === 'review'
+                  ? 'Checkout'
+                  : 'Order confirmed'}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close shopping bag"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-forest hover:text-forest cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+          {step === 'confirmed' && lastOrder ? (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-line bg-canvas p-6 space-y-4">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-forest text-surface">
+                  <Check className="h-5 w-5" />
+                </div>
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted tabular-nums">
+                    Order #{lastOrder.id} · Confirmed
+                  </p>
+                  <h3 className="font-display text-2xl font-medium text-forest">
+                    Thank you, {account?.name ?? 'friend'}.
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted">
+                    Your apps are now unlocked in your Maloxie library under{' '}
+                    <span className="font-medium text-ink">{lastOrder.userEmail}</span>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-line pt-5">
+                <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+                  Items purchased
+                </p>
+                <div className="divide-y divide-line">
+                  {lastOrder.items.map((item) => {
+                    const product = MALOXIE_PRODUCTS.find((p) => p.id === item.productId);
+                    return (
+                      <div
+                        key={item.productId}
+                        className="flex items-center justify-between gap-4 py-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          {product && (
+                            <img
+                              src={product.icon}
+                              alt={product.name}
+                              className="h-10 w-10 shrink-0 object-contain"
+                            />
+                          )}
+                          <span className="truncate text-sm font-medium text-forest">
+                            {item.name}
+                          </span>
+                        </div>
+                        <span className="font-mono text-sm tabular-nums text-ink">
+                          {formatPrice(item.price)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between border-t border-line pt-3">
+                  <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                    Total paid
+                  </span>
+                  <span className="font-display text-2xl font-medium tabular-nums text-forest">
+                    {formatPrice(lastOrder.total)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : step === 'review' ? (
+            <div className="space-y-6">
+              <button
+                type="button"
+                onClick={() => onStepChange('bag')}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-forest cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to bag</span>
+              </button>
+
+              {account && (
+                <div className="rounded-2xl border border-line bg-canvas p-5 space-y-1">
+                  <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-muted">
+                    Account
+                  </p>
+                  <p className="text-sm font-semibold text-forest">{account.name}</p>
+                  <p className="text-xs text-muted">{account.email}</p>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+                  Order summary
+                </p>
+                <div className="divide-y divide-line border-y border-line">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-4 py-3.5"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={item.icon}
+                          alt={item.name}
+                          className="h-10 w-10 shrink-0 object-contain"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-forest">
+                            {item.name}
+                          </p>
+                          <p className="text-xs text-muted">{item.priceLabel}</p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-sm tabular-nums text-ink">
+                        {formatPrice(item.price)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-line bg-canvas px-4 py-3 text-xs leading-relaxed text-muted">
+                Preview checkout: no card is charged and your purchase is saved to this browser for your signed-in account.
+              </div>
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-4 py-16 text-center">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-line bg-canvas text-muted">
+                <ShoppingBag className="h-5 w-5" />
+              </div>
+              <div className="space-y-1.5">
+                <p className="font-display text-2xl font-medium text-forest">
+                  Your bag is empty
+                </p>
+                <p className="max-w-xs text-sm leading-relaxed text-muted">
+                  Browse the six Maloxie apps freely. Add what you want and sign in only when you are ready to buy.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  document.getElementById('apps')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="mt-2 inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border border-line bg-canvas px-5 py-2 text-xs font-medium tracking-wide uppercase text-forest transition-colors hover:border-forest cursor-pointer"
+              >
+                Explore all apps
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="divide-y divide-line">
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-start justify-between gap-4 py-4 first:pt-0"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onInspectProduct(item);
+                      }}
+                      className="flex items-center gap-3.5 min-w-0 text-left group cursor-pointer"
+                    >
+                      <img
+                        src={item.icon}
+                        alt={item.name}
+                        className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(20,25,22,0.14)] transition-transform duration-200 group-hover:scale-105"
+                      />
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="truncate font-display text-xl font-medium text-forest group-hover:underline underline-offset-4">
+                          {item.name}
+                        </p>
+                        <p className="text-xs text-muted">
+                          {item.categoryLabel} · {item.priceLabel}
+                        </p>
+                      </div>
+                    </button>
+
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <span className="font-mono text-sm font-medium tabular-nums text-forest">
+                        {formatPrice(item.price)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveItem(item.id)}
+                        aria-label={`Remove ${item.name} from bag`}
+                        className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-red-700 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {showForgeUpsell && (
+                <div className="rounded-2xl bg-forest p-5 text-surface space-y-3">
+                  <div className="space-y-1">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/65">
+                      Bundle upgrade
+                    </p>
+                    <p className="font-display text-xl font-medium text-white leading-snug">
+                      Get all 5 apps inside Maloxie Forge
+                    </p>
+                    <p className="text-xs leading-relaxed text-white/75">
+                      {forgeDiff > 0
+                        ? `For just ${formatPrice(forgeDiff)} more than your current bag, unlock every standalone app together.`
+                        : `Swap your bag for Maloxie Forge at ${formatPrice(FORGE_PRODUCT.price)} and unlock all 5 apps while saving ${formatPrice(Math.abs(forgeDiff))}.`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onSwapToForge}
+                    className="inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-full bg-surface px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-forest transition-opacity hover:opacity-90 cursor-pointer"
+                  >
+                    <span>Switch to Forge · {formatPrice(FORGE_PRODUCT.price)}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        {(step === 'confirmed' || items.length > 0) && (
+          <div className="border-t border-line bg-canvas/70 px-6 py-6 sm:px-8 space-y-4">
+            {step === 'confirmed' ? (
+              <SoapBubbleButton
+                type="button"
+                onClick={onOpenLibrary}
+                {...SUBTLE_LIGHT_BUBBLE}
+                tint="rgba(20, 25, 22, 0.06)"
+                className="group min-h-[48px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
+                style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
+              >
+                <span>Open my library</span>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </SoapBubbleButton>
+            ) : (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs font-medium tracking-wider uppercase text-muted">
+                    Total
+                  </span>
+                  <span className="font-display text-3xl font-medium tabular-nums text-forest">
+                    {formatPrice(subtotal)}
+                  </span>
+                </div>
+
+                {step === 'bag' ? (
+                  <div className="space-y-2.5">
+                    <SoapBubbleButton
+                      type="button"
+                      onClick={onRequestCheckout}
+                      {...SUBTLE_LIGHT_BUBBLE}
+                      tint="rgba(20, 25, 22, 0.06)"
+                      className="group min-h-[48px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
+                      style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
+                    >
+                      <span>{account ? 'Proceed to checkout' : 'Sign in to checkout'}</span>
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </SoapBubbleButton>
+                    {!account && (
+                      <p className="text-center text-[11px] text-muted">
+                        Sign in is only required right before completing your order.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <SoapBubbleButton
+                    type="button"
+                    onClick={onConfirmOrder}
+                    {...SUBTLE_LIGHT_BUBBLE}
+                    tint="rgba(20, 25, 22, 0.06)"
+                    className="group min-h-[48px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
+                    style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
+                  >
+                    <span>Confirm purchase · {formatPrice(subtotal)}</span>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                  </SoapBubbleButton>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}

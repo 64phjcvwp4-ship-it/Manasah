@@ -35,6 +35,9 @@ export interface MaloxieProduct {
   theme: ProductTheme;
   features: string[];
   highlights: { label: string; value: string }[];
+  price: number;
+  priceLabel: string;
+  priceNote: string;
   isFlagship?: boolean;
   previewImage?: string;
   media?: ProductMediaItem[];
@@ -42,6 +45,15 @@ export interface MaloxieProduct {
 }
 
 export const SUPPORT_EMAIL = 'maloxieforge@gmail.com';
+
+export function formatPrice(amount: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
 
 export const VIDEO_HD_SRC = '/assets/aistudio/maloxie_intro_1080p.mp4';
 export const VIDEO_SRC = '/assets/aistudio/2eee1475-83c0-4368-926e-ce9cf09ca8c2_47aef5f8.mov';
@@ -76,6 +88,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#f8f9f7',
     },
     isFlagship: true,
+    price: 79,
+    priceLabel: 'One-time',
+    priceNote: 'Includes all 5 apps & future updates',
     features: [
       'Includes Habit Tracker, Body Progress, Study Planner, Meal Planner, and Workout',
       'One unified daily dashboard linking habits, meals, sessions, and study blocks',
@@ -108,6 +123,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#d6cbed',
       onPrimary: '#ffffff',
     },
+    price: 19,
+    priceLabel: 'One-time',
+    priceNote: 'Personal license · Sync & Coach included',
     previewImage: '/assets/showcase/habit/habit-heatmap-16w.jpg',
     languages: ['English', 'Español', 'Português', 'Italiano', '日本語', 'Français'],
     media: [
@@ -321,6 +339,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#c3d2ec',
       onPrimary: '#ffffff',
     },
+    price: 24,
+    priceLabel: 'One-time',
+    priceNote: 'Personal license · Private photo timeline',
     features: [
       'Smoothed weight trend curves alongside raw daily entries',
       'Custom measurement logs for waist, chest, arms, legs, and more',
@@ -353,6 +374,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#e5c1c8',
       onPrimary: '#ffffff',
     },
+    price: 19,
+    priceLabel: 'One-time',
+    priceNote: 'Personal license · Unlimited subjects',
     features: [
       'Subject and course organization with upcoming exam countdowns',
       'Structured revision checklists paired with a clean focus timer',
@@ -385,6 +409,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#e2ccb9',
       onPrimary: '#ffffff',
     },
+    price: 29,
+    priceLabel: 'One-time',
+    priceNote: 'Personal license · Macros & grocery lists',
     features: [
       'Visual weekly meal board with drag-free copy and repeat scheduling',
       'Daily calorie and macro summaries calculated automatically from saved meals',
@@ -417,6 +444,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       border: '#efc9b4',
       onPrimary: '#ffffff',
     },
+    price: 29,
+    priceLabel: 'One-time',
+    priceNote: 'Personal license · Unlimited splits & PRs',
     features: [
       'Custom training splits with instant previous-session reference numbers',
       'Clean set, rep, weight, and rest timer logging built for gym use',
@@ -434,24 +464,27 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
 export const FORGE_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'forge')!;
 export const HABIT_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'habit')!;
 export const STANDALONE_PRODUCTS = MALOXIE_PRODUCTS.filter((p) => !p.isFlagship);
+export const STANDALONE_TOTAL_VALUE = STANDALONE_PRODUCTS.reduce((sum, p) => sum + p.price, 0);
+export const FORGE_SAVINGS = Math.max(0, STANDALONE_TOTAL_VALUE - FORGE_PRODUCT.price);
+
+const MIN_STANDALONE_PRICE = Math.min(...STANDALONE_PRODUCTS.map((p) => p.price));
 
 export const COMPARISON_POINTS = [
   {
     index: '01',
-    title: 'Pick one focused app',
+    title: 'Browse freely, sign in at checkout',
     summary:
-      'If you only need a fast gym log, a clean study horizon, or a daily habit tracker, each standalone Maloxie app does one job without extra menus.',
+      'Explore every app, walkthrough, and feature before creating an account. You only sign in when you are ready to buy and save your apps.',
   },
   {
     index: '02',
-    title: 'Or unify everything in Maloxie Forge',
-    summary:
-      'When your routines, meals, workouts, body check-ins, and study blocks belong together, Forge combines all five apps into one connected system.',
+    title: 'Own one app—or save with Forge',
+    summary: `Pick a single focused tool starting at ${formatPrice(MIN_STANDALONE_PRICE)}, or unlock all five apps together inside Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} instead of ${formatPrice(STANDALONE_TOTAL_VALUE)} separately.`,
   },
   {
     index: '03',
-    title: 'Same quiet design language',
+    title: 'One calm account, lifetime library',
     summary:
-      'Every product shares the same sculpted M mark, restrained typography, and calm interaction pacing—whether used alone or side by side.',
+      'Every purchase stays linked to your Maloxie account with instant access, clean order receipts, and a consistent design language across apps.',
   },
 ];
