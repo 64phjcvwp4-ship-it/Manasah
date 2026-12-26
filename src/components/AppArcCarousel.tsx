@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
+import { EnamelBadge, useEnamelBadgeCache, type BadgeFinish } from './enamel-badge';
 import { formatPrice, type MaloxieProduct } from '../data/content';
 
 interface AppArcCarouselProps {
@@ -33,8 +34,21 @@ const GLOW_MAP: Record<string, { rgb: string; secondaryRgb: string }> = {
   study: { rgb: '244, 63, 94', secondaryRgb: '190, 18, 60' },
 };
 
+const ENAMEL_FINISH_MAP: Record<string, { finish: BadgeFinish; backing: string }> = {
+  forge: { finish: 'silver', backing: '#0f1210' },
+  habit: { finish: 'silver', backing: '#11101d' },
+  meal: { finish: 'gold', backing: '#1a1410' },
+  workout: { finish: 'copper', backing: '#1a110c' },
+  body: { finish: 'silver', backing: '#0d1522' },
+  study: { finish: 'gold', backing: '#1b1014' },
+};
+
 function getGlow(product: MaloxieProduct): { rgb: string; secondaryRgb: string } {
   return GLOW_MAP[product.id] ?? { rgb: '220, 225, 235', secondaryRgb: '140, 150, 165' };
+}
+
+function getEnamelStyle(product: MaloxieProduct): { finish: BadgeFinish; backing: string } {
+  return ENAMEL_FINISH_MAP[product.id] ?? { finish: 'silver', backing: '#101012' };
 }
 
 function normalizeAngle(rad: number): number {
@@ -83,7 +97,10 @@ export function AppArcCarousel({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const glowRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const yawSettersRef = useRef<(((degrees: number) => void) | null)[]>([]);
+  const lastYawRef = useRef<number[]>(Array(6).fill(0));
   const stageWidthRef = useRef(960);
+  const badgeCache = useEnamelBadgeCache();
 
   // Physics refs (updated at display refresh rate with zero React re-renders)
   const angleRef = useRef(0);
@@ -226,6 +243,19 @@ export function AppArcCarousel({
           const glowOpacity = Math.min(1, 0.22 + depth * 0.52 + lift * 0.32) * introEase;
           glowEl.style.opacity = glowOpacity.toFixed(3);
         }
+
+        // Gently turn each 3D enamel badge along the orbit arc (throttled for zero stutter)
+        if (!prefersReducedMotion) {
+          const setYaw = yawSettersRef.current[i];
+          if (setYaw) {
+            const targetYaw = hoveredIdxRef.current === i ? 0 : s * 24;
+            const prevYaw = lastYawRef.current[i] ?? 0;
+            if (Math.abs(targetYaw - prevYaw) >= 0.75) {
+              lastYawRef.current[i] = targetYaw;
+              setYaw(targetYaw);
+            }
+          }
+        }
       }
 
       // Only update React state when frontmost app genuinely crosses with small hysteresis
@@ -341,7 +371,7 @@ export function AppArcCarousel({
             }
           }
         }}
-        className={`relative mx-auto flex h-[280px] w-full max-w-5xl items-end justify-center overflow-visible pb-12 outline-none select-none touch-pan-y sm:h-[330px] sm:pb-14 ${
+        className={`relative mx-auto flex h-[300px] w-full max-w-5xl items-end justify-center overflow-visible pb-12 outline-none select-none touch-pan-y sm:h-[360px] sm:pb-14 ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -423,11 +453,11 @@ export function AppArcCarousel({
                 }}
               />
 
-              <div className="relative h-[108px] w-[108px] sm:h-[138px] sm:w-[138px]">
+              <div className="relative h-[126px] w-[112px] sm:h-[164px] sm:w-[144px]">
                 {/* Crisp under-icon radial light bounce */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-4 inset-x-0 h-8 rounded-full"
+                  className="pointer-events-none absolute -bottom-2 inset-x-0 h-8 rounded-full"
                   style={{
                     background: `radial-gradient(ellipse at center, rgba(${glow.rgb}, ${
                       isHovered ? 0.65 : isActive ? 0.45 : 0.16
@@ -435,13 +465,31 @@ export function AppArcCarousel({
                   }}
                 />
 
-                <img
-                  src={product.icon}
-                  alt={product.name}
-                  draggable={false}
-                  decoding="async"
-                  className="relative h-full w-full object-contain select-none"
-                />
+                <div className="pointer-events-none relative h-full w-full">
+                  <EnamelBadge
+                    logo={product.icon}
+                    alt={product.name}
+                    cache={badgeCache}
+                    mode="3d"
+                    variant="enamel"
+                    finish={getEnamelStyle(product).finish}
+                    background="keep"
+                    backing={getEnamelStyle(product).backing}
+                    rim={1.8}
+                    gloss={0.85}
+                    depth={8}
+                    tilt={12}
+                    yaw={0}
+                    pinBack={false}
+                    interactive={false}
+                    shadow={false}
+                    onReady={(_canvas, _capture, setYawOffset) => {
+                      yawSettersRef.current[index] = setYawOffset;
+                    }}
+                    className="h-full w-full"
+                    style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+                  />
+                </div>
 
                 {/* Quiet status indicator for Owned or In Bag */}
                 {isOwned ? (
@@ -487,7 +535,7 @@ export function AppArcCarousel({
                 ? ' · Live walkthrough'
                 : ''}
             </p>
-            <p className="font-display text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            <p className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-3xl">
               {focusedProduct.name}
             </p>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-white/60">

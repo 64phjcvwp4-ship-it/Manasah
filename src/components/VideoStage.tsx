@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { VIDEO_HD_SRC, VIDEO_POSTER_SRC, VIDEO_SRC } from '../data/content';
+import { RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import {
+  VIDEO_FINAL_FRAME_SRC,
+  VIDEO_HD_SRC,
+  VIDEO_POSTER_SRC,
+  VIDEO_SRC,
+} from '../data/content';
 
-const INTRO_HANDOFF_TIME = 9.35;
-const LOOP_START_TIME = 6.6;
-const LOOP_SWAP_TIME = 9.25;
-const CROSSFADE_MS = 900;
+const INTRO_FALLBACK_DURATION = 10;
 
 interface VideoStageProps {
   mode: 'intro' | 'ambient';
   isMuted: boolean;
-  isPaused: boolean;
   scrollProgress: number;
   replaySignal: number;
   onIntroComplete: () => void;
@@ -21,313 +22,239 @@ interface VideoStageProps {
 export function VideoStage({
   mode,
   isMuted,
-  isPaused,
   scrollProgress,
   replaySignal,
   onIntroComplete,
   onSkipIntro,
   onToggleMute,
 }: VideoStageProps) {
-  const videoRefs = useRef<[HTMLVideoElement | null, HTMLVideoElement | null]>([null, null]);
-  const activeLayerRef = useRef<0 | 1>(0);
-  const swappingRef = useRef(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const completedIntroRef = useRef(false);
   const modeRef = useRef(mode);
   const mutedRef = useRef(isMuted);
-  const pausedRef = useRef(isPaused);
 
-  const [activeLayer, setActiveLayer] = useState<0 | 1>(0);
   const [introProgress, setIntroProgress] = useState(0);
   const [videoError, setVideoError] = useState(false);
 
   modeRef.current = mode;
   mutedRef.current = isMuted;
-  pausedRef.current = isPaused;
 
-  const setLayerVolumeAndMute = (el: HTMLVideoElement | null, shouldBeAudible: boolean) => {
+  // Sync mute state on the intro video immediately.
+  useEffect(() => {
+    const el = videoRef.current;
     if (!el) return;
-    el.muted = !shouldBeAudible;
-    el.volume = modeRef.current === 'intro' ? 0.9 : 0.25;
-  };
+    el.muted = isMuted || mode !== 'intro';
+    el.volume = 0.9;
+  }, [isMuted, mode]);
 
-  // Sync mute state immediately when user toggles sound.
-  useEffect(() => {
-    const active = videoRefs.current[activeLayerRef.current];
-    const standby = videoRefs.current[activeLayerRef.current === 0 ? 1 : 0];
-    setLayerVolumeAndMute(active, !isMuted);
-    setLayerVolumeAndMute(standby, false);
-  }, [isMuted, mode, activeLayer]);
-
-  // Sync pause/play in ambient mode.
-  useEffect(() => {
-    if (mode !== 'ambient') return;
-    const active = videoRefs.current[activeLayerRef.current];
-    if (!active) return;
-
-    if (isPaused) {
-      active.pause();
-    } else {
-      if (active.currentTime < LOOP_START_TIME || active.currentTime >= LOOP_SWAP_TIME) {
-        active.currentTime = LOOP_START_TIME;
-      }
-      active.play().catch(() => {
-        // Autoplay may be blocked without mute; retry muted if needed.
-        active.muted = true;
-        active.play().catch(() => {});
-      });
-    }
-  }, [isPaused, mode]);
-
-  // Handle intro start & replay triggers cleanly.
+  // Start or replay the intro from the beginning.
   useEffect(() => {
     if (mode !== 'intro') return;
-    const primary = videoRefs.current[0];
-    const standby = videoRefs.current[1];
+    const el = videoRef.current;
     completedIntroRef.current = false;
-    swappingRef.current = false;
-    activeLayerRef.current = 0;
-    setActiveLayer(0);
     setIntroProgress(0);
 
-    if (standby) {
-      standby.pause();
+    if (el) {
       try {
-        standby.currentTime = LOOP_START_TIME;
-      } catch {
-        // Metadata may still be loading; onLoadedMetadata handles initial seek.
-      }
-      setLayerVolumeAndMute(standby, false);
-    }
-
-    if (primary) {
-      try {
-        primary.currentTime = 0;
+        el.currentTime = 0;
       } catch {
         // Metadata may still be loading.
       }
-      setLayerVolumeAndMute(primary, !mutedRef.current);
-      primary.play().catch(() => {
-        primary.muted = true;
-        primary.play().catch(() => {});
+      el.muted = mutedRef.current;
+      el.volume = 0.9;
+      el.play().catch(() => {
+        el.muted = true;
+        el.play().catch(() => {});
       });
     }
   }, [mode, replaySignal]);
 
-  // Crossfade to the scenic forest loop whenever entering ambient mode directly (e.g. Skip intro or reduced motion).
+  // Hold quietly on the final frame once we enter the still landing view (or Skip intro).
   useEffect(() => {
     if (mode !== 'ambient') return;
-    const currentIdx = activeLayerRef.current;
-    const current = videoRefs.current[currentIdx];
-    const nextIdx: 0 | 1 = currentIdx === 0 ? 1 : 0;
-    const next = videoRefs.current[nextIdx];
-
-    if (current && current.currentTime >= LOOP_START_TIME && current.currentTime < LOOP_SWAP_TIME) {
-      if (pausedRef.current) {
-        current.pause();
-      } else {
-        setLayerVolumeAndMute(current, !mutedRef.current);
-        current.play().catch(() => {});
-      }
-      return;
-    }
-
-    if (next) {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+    el.pause();
+    if (Number.isFinite(el.duration) && el.duration > 0) {
       try {
-        next.currentTime = pausedRef.current ? 7.5 : LOOP_START_TIME;
+        el.currentTime = Math.max(0, el.duration - 0.04);
       } catch {
-        // Will settle on metadata load.
-      }
-      setLayerVolumeAndMute(next, !mutedRef.current && !pausedRef.current);
-      if (!pausedRef.current) {
-        next.play().catch(() => {
-          next.muted = true;
-          next.play().catch(() => {});
-        });
-      } else {
-        next.pause();
-      }
-      activeLayerRef.current = nextIdx;
-      setActiveLayer(nextIdx);
-      if (current) {
-        window.setTimeout(() => {
-          if (activeLayerRef.current !== currentIdx && current) {
-            current.pause();
-            try {
-              current.currentTime = LOOP_START_TIME;
-            } catch {
-              // Ignore seek timing issues before metadata.
-            }
-          }
-        }, CROSSFADE_MS);
+        // Metadata may still be loading; onLoadedMetadata handles initial state.
       }
     }
   }, [mode]);
 
-  // Progress & seamless loop tracking loop.
+  // Smooth progress bar update during the intro sequence.
   useEffect(() => {
+    if (mode !== 'intro') return;
     let rafId = 0;
 
     const tick = () => {
-      const idx = activeLayerRef.current;
-      const active = videoRefs.current[idx];
+      const el = videoRef.current;
+      if (el && !videoError) {
+        const duration =
+          Number.isFinite(el.duration) && el.duration > 0
+            ? el.duration
+            : INTRO_FALLBACK_DURATION;
+        const progress = Math.min(1, Math.max(0, el.currentTime / duration));
+        setIntroProgress(progress);
 
-      if (active && !videoError) {
-        if (modeRef.current === 'intro') {
-          const duration = INTRO_HANDOFF_TIME;
-          const progress = Math.min(1, Math.max(0, active.currentTime / duration));
-          setIntroProgress(progress);
-
-          if (!completedIntroRef.current && active.currentTime >= INTRO_HANDOFF_TIME) {
-            completedIntroRef.current = true;
-            onIntroComplete();
-          }
-        } else if (!pausedRef.current && !swappingRef.current) {
-          if (active.currentTime >= LOOP_SWAP_TIME) {
-            const nextIdx: 0 | 1 = idx === 0 ? 1 : 0;
-            const next = videoRefs.current[nextIdx];
-            if (next) {
-              swappingRef.current = true;
-              try {
-                next.currentTime = LOOP_START_TIME;
-              } catch {
-                // Ignore if buffering.
-              }
-              setLayerVolumeAndMute(next, !mutedRef.current);
-              setLayerVolumeAndMute(active, false);
-              next.play().catch(() => {
-                next.muted = true;
-                next.play().catch(() => {});
-              });
-              activeLayerRef.current = nextIdx;
-              setActiveLayer(nextIdx);
-
-              window.setTimeout(() => {
-                active.pause();
-                try {
-                  active.currentTime = LOOP_START_TIME;
-                } catch {
-                  // Ignore.
-                }
-                swappingRef.current = false;
-              }, CROSSFADE_MS);
-            }
-          }
+        if (
+          !completedIntroRef.current &&
+          el.duration > 0 &&
+          el.currentTime >= el.duration - 0.05
+        ) {
+          completedIntroRef.current = true;
+          el.pause();
+          setIntroProgress(1);
+          onIntroComplete();
         }
       }
-
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [onIntroComplete, videoError]);
+  }, [mode, onIntroComplete, videoError]);
 
-  const handleEnded = (layerIndex: 0 | 1) => {
-    if (layerIndex !== activeLayerRef.current) return;
+  const handleEnded = () => {
     if (modeRef.current === 'intro' && !completedIntroRef.current) {
       completedIntroRef.current = true;
+      setIntroProgress(1);
       onIntroComplete();
-      return;
-    }
-    // Safety fallback if the tab was backgrounded past LOOP_SWAP_TIME.
-    const el = videoRefs.current[layerIndex];
-    if (el && modeRef.current === 'ambient' && !pausedRef.current) {
-      try {
-        el.currentTime = LOOP_START_TIME;
-      } catch {
-        // Ignore.
-      }
-      el.play().catch(() => {});
     }
   };
 
-  const handleLoadedMetadata = (layerIndex: 0 | 1) => {
-    const el = videoRefs.current[layerIndex];
+  const handleLoadedMetadata = () => {
+    const el = videoRef.current;
     if (!el) return;
-    if (layerIndex === 1) {
+    if (modeRef.current === 'ambient' && Number.isFinite(el.duration) && el.duration > 0) {
       try {
-        el.currentTime = modeRef.current === 'ambient' && pausedRef.current ? 7.5 : LOOP_START_TIME;
+        el.currentTime = Math.max(0, el.duration - 0.04);
       } catch {
-        // Ignore.
+        // Ignore timing errors.
       }
-    } else if (modeRef.current === 'ambient' && activeLayerRef.current === 0) {
-      try {
-        el.currentTime = pausedRef.current ? 7.5 : LOOP_START_TIME;
-      } catch {
-        // Ignore.
-      }
+      el.pause();
     }
   };
 
-  // Adaptive veil: 100% clear right after the intro so the forest shows alone; smoothly turns crisp white as the user scrolls down.
+  const showStill = mode === 'ambient' || videoError;
+
+  // Seamless dark obsidian transition as the visitor scrolls into the storefront.
   const scrimReveal = mode === 'intro' ? 0 : Math.max(0, 1 - scrollProgress * 2.2);
   const veilOpacity =
-    mode === 'intro' ? 0 : Math.min(0.90, Math.max(0, (scrollProgress - 0.14) * 1.25));
-  // Keep 1:1 crisp pixel mapping at rest; apply only a faint cinematic drift deeper down the page.
-  const ambientScale = mode === 'intro' ? 1 : 1 + scrollProgress * 0.025;
+    mode === 'intro' ? 0 : Math.min(0.94, Math.max(0, (scrollProgress - 0.14) * 1.28));
+  const ambientScale = mode === 'intro' ? 1 : 1 + scrollProgress * 0.032;
 
   return (
     <>
-      {/* Persistent full-bleed video stage */}
+      {/* Persistent full-bleed intro video + enhanced final-frame photograph */}
       <div
-        className="fixed inset-0 z-0 overflow-hidden bg-obsidian pointer-events-none"
+        className="fixed inset-0 z-0 overflow-hidden bg-[#050506] pointer-events-none"
         aria-hidden="true"
       >
-        {!videoError ? (
-          <>
-            {[0, 1].map((idx) => {
-              const layerIndex = idx as 0 | 1;
-              const isVisible = activeLayer === layerIndex;
-              return (
-                <video
-                  key={layerIndex}
-                  ref={(node) => {
-                    videoRefs.current[layerIndex] = node;
-                  }}
-                  poster={layerIndex === 1 ? VIDEO_POSTER_SRC : undefined}
-                  muted={isMuted || activeLayer !== layerIndex}
-                  playsInline
-                  preload="auto"
-                  autoPlay={layerIndex === 0 && mode === 'intro'}
-                  onLoadedMetadata={() => handleLoadedMetadata(layerIndex)}
-                  onEnded={() => handleEnded(layerIndex)}
-                  className="absolute inset-0 h-full w-full object-cover object-center will-change-transform transition-opacity duration-[900ms] ease-out"
-                  style={{
-                    opacity: isVisible ? 1 : 0,
-                    transform: `scale(${ambientScale.toFixed(4)})`,
-                  }}
-                >
-                  <source src={VIDEO_HD_SRC} type="video/mp4" />
-                  <source
-                    src={VIDEO_SRC}
-                    type="video/quicktime"
-                    onError={() => setVideoError(true)}
-                  />
-                </video>
-              );
-            })}
-          </>
-        ) : (
-          <img
-            src={VIDEO_POSTER_SRC}
-            alt=""
+        {/* Intro video (plays once and rests cleanly on its final frame) */}
+        {!videoError && (
+          <video
+            ref={videoRef}
+            muted={isMuted || mode !== 'intro'}
+            playsInline
+            preload="auto"
+            autoPlay={mode === 'intro'}
+            onLoadedMetadata={handleLoadedMetadata}
+            onEnded={handleEnded}
             className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          >
+            <source src={VIDEO_HD_SRC} type="video/mp4" />
+            <source
+              src={VIDEO_SRC}
+              type="video/quicktime"
+              onError={() => setVideoError(true)}
+            />
+          </video>
         )}
 
-        {/* Subtle bottom-edge contrast only on the pure forest opening so quiet controls stay readable */}
+        {/* Enhanced, color-graded final-frame photograph fading in smoothly after the intro */}
+        <div
+          className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
+            showStill ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{
+            transform: `scale(${ambientScale.toFixed(4)})`,
+          }}
+        >
+          {/* Living-photograph slow breathing wrapper so picture + light layers stay locked together */}
+          <div className="relative h-full w-full maloxie-still-settle will-change-transform">
+            <img
+              src={VIDEO_FINAL_FRAME_SRC}
+              onError={(e) => {
+                e.currentTarget.src = VIDEO_POSTER_SRC;
+              }}
+              alt=""
+              className="h-full w-full object-cover object-center"
+            />
+
+            {/* Soft alabaster atmospheric halo tucked behind the sculpted white M */}
+            <div
+              className="absolute inset-0 maloxie-crest-glow will-change-transform mix-blend-screen"
+              style={{
+                background:
+                  'radial-gradient(ellipse 18% 16% at 50% 25.5%, rgba(242,248,244,0.34) 0%, rgba(210,230,218,0.12) 45%, transparent 78%)',
+              }}
+            />
+
+            {/* Warm emerald-gold sunlight radiance pooling softly around the hiker */}
+            <div
+              className="absolute inset-0 maloxie-sun-breathe will-change-transform mix-blend-screen"
+              style={{
+                background:
+                  'radial-gradient(ellipse 36% 20% at 51% 78%, rgba(196,238,118,0.32) 0%, rgba(118,182,74,0.14) 44%, transparent 78%)',
+              }}
+            />
+
+            {/* Delicate alpine mist drifting quietly along the diagonal pine ridge */}
+            <div
+              className="absolute -inset-x-[12%] top-[28%] h-[42%] maloxie-mist-drift will-change-transform mix-blend-screen"
+              style={{
+                background:
+                  'radial-gradient(ellipse 52% 40% at 44% 52%, rgba(215,232,222,0.22) 0%, rgba(164,196,178,0.08) 46%, transparent 76%)',
+              }}
+            />
+
+            {/* Subtle cool twilight top bloom + rich fine-art film vignette */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 88% 82% at 50% 48%, transparent 48%, rgba(3,5,4,0.46) 86%, rgba(2,4,3,0.72) 100%)',
+              }}
+            />
+
+            {/* Whisper of moonlight grazing the upper canopy */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(16,28,22,0.24) 0%, transparent 26%, transparent 76%, rgba(4,6,5,0.44) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Subtle bottom-edge contrast on the pure forest opening so quiet controls stay readable */}
         <div
           className="absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: scrimReveal,
             background:
-              'linear-gradient(180deg, rgba(7,10,8,0) 0%, rgba(7,10,8,0) 76%, rgba(7,10,8,0.45) 100%)',
+              'linear-gradient(180deg, rgba(5,5,6,0) 0%, rgba(5,5,6,0) 76%, rgba(5,5,6,0.46) 100%)',
           }}
         />
 
-        {/* Smooth transition to the serene mist-stone canvas as the user scrolls down */}
+        {/* Smooth blend into the seamless obsidian canvas as the visitor scrolls down */}
         <div
-          className="absolute inset-0 bg-[#f2f3f1] transition-opacity duration-300"
+          className="absolute inset-0 bg-[#050506] transition-opacity duration-300"
           style={{ opacity: veilOpacity }}
         />
       </div>
@@ -370,40 +297,20 @@ export function VideoStage({
   );
 }
 
-interface AmbientControlsProps {
-  isMuted: boolean;
-  isPaused: boolean;
-  onToggleMute: () => void;
-  onTogglePause: () => void;
+interface ReplayIntroControlProps {
+  onReplayIntro: () => void;
 }
 
-export function AmbientControls({
-  isMuted,
-  isPaused,
-  onToggleMute,
-  onTogglePause,
-}: AmbientControlsProps) {
+export function ReplayIntroControl({ onReplayIntro }: ReplayIntroControlProps) {
   return (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        onClick={onToggleMute}
-        aria-label={isMuted ? 'Unmute background audio' : 'Mute background audio'}
-        className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 rounded-md border border-white/15 bg-obsidian/55 px-3.5 py-2 text-xs font-medium text-white/95 backdrop-blur-md transition-colors hover:border-white/35 hover:text-white cursor-pointer"
-      >
-        {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-        <span>{isMuted ? 'Unmute' : 'Sound on'}</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onTogglePause}
-        aria-label={isPaused ? 'Resume background video' : 'Pause background video'}
-        className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 rounded-md border border-white/15 bg-obsidian/55 px-3.5 py-2 text-xs font-medium text-white/95 backdrop-blur-md transition-colors hover:border-white/35 hover:text-white cursor-pointer"
-      >
-        {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-        <span>{isPaused ? 'Play' : 'Pause'}</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onReplayIntro}
+      aria-label="Replay intro video"
+      className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-black/35 px-4 py-2 text-xs font-medium text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/55 hover:text-white cursor-pointer"
+    >
+      <RotateCcw className="h-3.5 w-3.5" />
+      <span>Replay intro</span>
+    </button>
   );
 }

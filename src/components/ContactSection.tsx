@@ -80,7 +80,7 @@ export function ContactSection({
           <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
             Concierge & support
           </p>
-          <h2 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance leading-[1.08]">
+          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance leading-[1.12]">
             Questions before you buy
           </h2>
           <p className="max-w-md text-[15px] leading-relaxed text-white/60">

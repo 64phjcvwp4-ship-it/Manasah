@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ShoppingBag } from 'lucide-react';
 import { Navbar } from './components/Navbar';
-import { AmbientControls, VideoStage } from './components/VideoStage';
+import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
 import { AppArcCarousel } from './components/AppArcCarousel';
 import { ProductWalkthroughPage } from './components/ProductWalkthroughPage';
@@ -50,7 +50,6 @@ export default function App() {
     prefersReducedMotion ? 'ambient' : 'intro'
   );
   const [isMuted, setIsMuted] = useState(true);
-  const [isPaused, setIsPaused] = useState(prefersReducedMotion);
   const [replaySignal, setReplaySignal] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -185,17 +184,12 @@ export default function App() {
     setBagOpen(false);
     setLibraryOpen(false);
     setAuthModalOpen(false);
-    setIsPaused(false);
     setReplaySignal((prev) => prev + 1);
     setMode('intro');
   }, []);
 
   const handleToggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
-  }, []);
-
-  const handleTogglePause = useCallback(() => {
-    setIsPaused((prev) => !prev);
   }, []);
 
   const handleOpenBag = useCallback(() => {
@@ -407,7 +401,6 @@ export default function App() {
       <VideoStage
         mode={mode}
         isMuted={isMuted}
-        isPaused={isPaused}
         scrollProgress={scrollProgress}
         replaySignal={replaySignal}
         onIntroComplete={handleIntroComplete}
@@ -448,12 +441,7 @@ export default function App() {
                 <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
               </a>
 
-              <AmbientControls
-                isMuted={isMuted}
-                isPaused={isPaused}
-                onToggleMute={handleToggleMute}
-                onTogglePause={handleTogglePause}
-              />
+              <ReplayIntroControl onReplayIntro={handleReplayIntro} />
             </div>
           </section>
 
@@ -472,7 +460,7 @@ export default function App() {
             >
               {/* Full-width serif masthead */}
               <div className="space-y-2 pb-12 sm:pb-16">
-                <p className="font-display text-[clamp(4rem,13vw,11.5rem)] font-normal leading-[0.86] tracking-[0.06em] text-white uppercase select-none">
+                <p className="font-display text-[clamp(2.5rem,9vw,8.25rem)] font-medium leading-[0.94] tracking-[-0.02em] text-white uppercase select-none">
                   Maloxie
                 </p>
                 <p className="pl-1 font-sans text-xs font-medium tracking-[0.42em] uppercase text-white/50 sm:text-sm">
@@ -483,7 +471,7 @@ export default function App() {
               <div className="grid grid-cols-1 gap-8 border-t border-white/[0.10] pt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
                 {/* Left: Editorial headline */}
                 <div className="lg:col-span-7 space-y-6">
-                  <h1 className="font-display text-[clamp(2.5rem,4.8vw,4.25rem)] font-normal leading-[1.04] tracking-tight text-white uppercase text-balance">
+                  <h1 className="font-display text-[clamp(1.85rem,3.5vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white uppercase text-balance">
                     Build a calmer tomorrow
                   </h1>
                   <p className="max-w-lg text-[15px] leading-relaxed text-white/60 sm:text-base">
@@ -627,7 +615,7 @@ export default function App() {
                           <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/55">
                             Flagship · All 5 apps in one
                           </p>
-                          <h2 className="font-display text-4xl font-normal tracking-tight text-white uppercase sm:text-5xl text-balance">
+                          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white uppercase sm:text-4xl text-balance">
                             {FORGE_PRODUCT.name}
                           </h2>
                           <div className="flex flex-wrap items-baseline gap-3 pt-1">
@@ -1201,7 +1189,7 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-5">
               <a
                 href="#top"
-                className="font-display text-xl font-medium tracking-[0.14em] uppercase text-white"
+                className="font-display text-lg font-semibold tracking-[0.08em] uppercase text-white"
               >
                 Maloxie
               </a>

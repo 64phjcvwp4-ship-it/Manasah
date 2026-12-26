@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Editorial mist stone · alpine charcoal · quiet forest depth */
@@ -45,8 +45,80 @@
   }
 }
 
+@keyframes maloxie-sun-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate3d(0, -1.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes maloxie-crest-glow {
+  0%,
+  100% {
+    opacity: 0.36;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.56;
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+}
+
+@keyframes maloxie-mist-drift {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(4%, -1%, 0);
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+    opacity: 0.16;
+  }
+}
+
+@keyframes maloxie-still-settle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -0.4%, 0) scale(1.028);
+  }
+}
+
+.maloxie-sun-breathe {
+  animation: maloxie-sun-breathe 11s ease-in-out infinite;
+}
+
+.maloxie-crest-glow {
+  animation: maloxie-crest-glow 9s ease-in-out infinite;
+}
+
+.maloxie-mist-drift {
+  animation: maloxie-mist-drift 22s ease-in-out infinite;
+}
+
+.maloxie-still-settle {
+  animation: maloxie-still-settle 24s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .maloxie-sun-breathe,
+  .maloxie-crest-glow,
+  .maloxie-mist-drift,
+  .maloxie-still-settle {
+    animation: none;
   }
 }

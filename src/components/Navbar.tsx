@@ -69,7 +69,7 @@ export function Navbar({
         {/* Center: Refined editorial serif wordmark */}
         <a
           href="#top"
-          className="font-display text-2xl font-medium tracking-[0.14em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 text-center"
+          className="font-display text-lg sm:text-xl font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 text-center"
         >
           Maloxie
         </a>

@@ -244,7 +244,7 @@ export function ProductWalkthroughPage({
                       {product.categoryLabel}
                       {product.isFlagship ? ' · All 5 apps in one' : ' · Included in Forge'}
                     </p>
-                    <h1 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance">
+                    <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                       {product.name}
                     </h1>
                     <p className="text-base leading-relaxed text-white/65">

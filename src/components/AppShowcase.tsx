@@ -105,7 +105,7 @@ export function AppShowcase({
               <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
                 Product walkthrough · Remastered live capture
               </p>
-              <h2 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance">
+              <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                 {product.name}
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-white/60 sm:text-[15px]">

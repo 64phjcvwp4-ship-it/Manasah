@@ -75,6 +75,7 @@ export function formatPrice(amount: number): string {
 export const VIDEO_HD_SRC = '/assets/aistudio/maloxie_intro_1080p.mp4';
 export const VIDEO_SRC = '/assets/aistudio/2eee1475-83c0-4368-926e-ce9cf09ca8c2_47aef5f8.mov';
 export const VIDEO_POSTER_SRC = '/assets/aistudio/maloxie_bg_poster_1080p.jpg';
+export const VIDEO_FINAL_FRAME_SRC = '/assets/aistudio/maloxie_final_frame.jpg';
 
 export const PRODUCT_FILTERS: { id: ProductCategory; label: string }[] = [
   { id: 'all', label: 'All 6' },
