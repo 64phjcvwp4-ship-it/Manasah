@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
-import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { MALOXIE_PRODUCTS, SUPPORT_EMAIL } from '../data/content';
 
 interface FormErrors {
@@ -73,23 +73,23 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-28"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-28"
     >
-      <div className="grid grid-cols-1 gap-12 border-t border-line pt-16 lg:grid-cols-12 lg:gap-16">
+      <div className="grid grid-cols-1 gap-12 border-t border-white/[0.09] pt-16 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5 space-y-5">
-          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
             Concierge & support
           </p>
-          <h2 className="font-display text-4xl font-medium tracking-tight text-forest sm:text-5xl text-balance leading-[1.08]">
+          <h2 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance leading-[1.08]">
             Questions before you buy
           </h2>
-          <p className="max-w-md text-[15px] leading-relaxed text-muted">
+          <p className="max-w-md text-[15px] leading-relaxed text-white/60">
             Not sure whether a single app or the complete Maloxie Forge suite fits best? Send a note and we will point you to the right setup.
           </p>
-          <div className="pt-4 space-y-2 text-sm text-muted">
+          <div className="pt-4 space-y-2 text-sm text-white/55">
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="inline-block font-medium text-forest underline underline-offset-4 decoration-forest/30 transition-colors hover:decoration-forest"
+              className="inline-block font-medium text-white underline underline-offset-4 decoration-white/30 transition-colors hover:decoration-white"
             >
               {SUPPORT_EMAIL}
             </a>
@@ -100,28 +100,28 @@ export function ContactSection({
         <div className="lg:col-span-7">
           {submittedInfo ? (
             <div
-              className="rounded-3xl border p-8 sm:p-10 space-y-4"
-              style={{ backgroundColor: theme.softBg, borderColor: theme.border }}
+              className="rounded-[26px] border border-white/[0.12] p-8 sm:p-10 space-y-4 backdrop-blur-2xl"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.84) 40%, rgba(9,9,11,0.98) 100%)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
+              }}
             >
-              <div
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full"
-                style={{ backgroundColor: theme.primary, color: theme.onPrimary }}
-              >
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
                 <Check className="h-5 w-5" />
               </div>
-              <h3 className="font-display text-3xl font-medium text-ink">
+              <h3 className="font-display text-3xl font-medium text-white">
                 Message received, {submittedInfo.name}.
               </h3>
-              <p className="max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="max-w-md text-[15px] leading-relaxed text-white/65">
                 We noted your question about{' '}
-                <span className="font-medium text-ink">{submittedInfo.productName}</span>{' '}
+                <span className="font-medium text-white">{submittedInfo.productName}</span>{' '}
                 and will follow up shortly.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmittedInfo(null)}
-                className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border bg-surface px-5 py-2 text-xs font-medium text-ink transition-colors hover:border-forest cursor-pointer"
-                style={{ borderColor: theme.border }}
+                className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border border-white/[0.18] bg-white/[0.06] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.14] cursor-pointer"
               >
                 Send another question
               </button>
@@ -130,18 +130,25 @@ export function ContactSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-3xl border bg-surface p-6 shadow-[0_18px_50px_rgba(20,25,22,0.05)] sm:p-10 space-y-6"
-              style={{ borderColor: theme.border }}
+              className="rounded-[26px] border border-white/[0.11] p-6 backdrop-blur-2xl sm:p-10 space-y-6"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255,255,255,0.10), 0 28px 70px -24px rgba(0,0,0,0.75)',
+              }}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="contact-product" className="block text-xs font-medium tracking-wide uppercase text-muted">
+                  <label htmlFor="contact-product" className="block text-xs font-medium tracking-wide uppercase text-white/55">
                     Product
                   </label>
-                  <span
-                    className="text-xs font-medium"
-                    style={{ color: theme.primary }}
-                  >
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/75">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: selectedProduct.isFlagship ? '#ffffff' : theme.primary }}
+                    />
                     {selectedProduct.categoryLabel}
                   </span>
                 </div>
@@ -156,10 +163,10 @@ export function ContactSection({
                     name="product"
                     value={selectedProductId}
                     onChange={(event) => onChangeProductId(event.target.value)}
-                    className="w-full rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-ink transition-colors focus:border-forest focus:outline-none"
+                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 py-2.5 text-sm text-white transition-colors focus:border-white/35 focus:outline-none"
                   >
                     {MALOXIE_PRODUCTS.map((product) => (
-                      <option key={product.id} value={product.id} className="bg-white text-ink">
+                      <option key={product.id} value={product.id} className="bg-[#0e0e11] text-white">
                         {product.name}
                         {product.isFlagship ? ' (All 5 in one)' : ''}
                       </option>
@@ -170,7 +177,7 @@ export function ContactSection({
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label htmlFor="contact-name" className="block text-xs font-medium tracking-wide uppercase text-muted">
+                  <label htmlFor="contact-name" className="block text-xs font-medium tracking-wide uppercase text-white/55">
                     Name
                   </label>
                   <input
@@ -184,19 +191,19 @@ export function ContactSection({
                     }}
                     placeholder="Alex Mercer"
                     aria-invalid={Boolean(errors.name)}
-                    className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
-                      errors.name ? 'border-red-600' : 'border-line'
+                    className={`w-full rounded-xl border bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none ${
+                      errors.name ? 'border-red-400' : 'border-white/[0.12]'
                     }`}
                   />
                   {errors.name && (
-                    <p className="text-xs text-red-700" role="alert">
+                    <p className="text-xs text-red-400" role="alert">
                       {errors.name}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="contact-email" className="block text-xs font-medium tracking-wide uppercase text-muted">
+                  <label htmlFor="contact-email" className="block text-xs font-medium tracking-wide uppercase text-white/55">
                     Email
                   </label>
                   <input
@@ -210,12 +217,12 @@ export function ContactSection({
                     }}
                     placeholder="alex@example.com"
                     aria-invalid={Boolean(errors.email)}
-                    className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
-                      errors.email ? 'border-red-600' : 'border-line'
+                    className={`w-full rounded-xl border bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none ${
+                      errors.email ? 'border-red-400' : 'border-white/[0.12]'
                     }`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-red-700" role="alert">
+                    <p className="text-xs text-red-400" role="alert">
                       {errors.email}
                     </p>
                   )}
@@ -223,7 +230,7 @@ export function ContactSection({
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="contact-message" className="block text-xs font-medium tracking-wide uppercase text-muted">
+                <label htmlFor="contact-message" className="block text-xs font-medium tracking-wide uppercase text-white/55">
                   Note <span className="font-normal normal-case tracking-normal">(optional)</span>
                 </label>
                 <textarea
@@ -233,27 +240,24 @@ export function ContactSection({
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   placeholder="Tell us which features matter most to you."
-                  className="w-full resize-none rounded-xl border border-line bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <SoapBubbleButton
                   type="submit"
-                  {...SUBTLE_LIGHT_BUBBLE}
-                  tint={`${theme.primary}12`}
-                  className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide uppercase"
-                  style={{ color: theme.primary, padding: '6px 8px 6px 24px' }}
+                  {...SUBTLE_DARK_BUBBLE}
+                  tint="rgba(255, 255, 255, 0.1)"
+                  className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide uppercase text-white"
+                  style={{ color: '#ffffff', padding: '6px 8px 6px 24px' }}
                 >
                   <span>Ask about {selectedProduct.shortName}</span>
-                  <span
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border bg-white/45"
-                    style={{ borderColor: `${theme.primary}40` }}
-                  >
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </SoapBubbleButton>
-                <span className="text-xs text-muted">
+                <span className="text-xs text-white/48">
                   Personal reply from the Maloxie team.
                 </span>
               </div>

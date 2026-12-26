@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
-import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { formatPrice, type MaloxieProduct } from '../data/content';
 
 interface AppShowcaseProps {
@@ -88,42 +88,39 @@ export function AppShowcase({
   return (
     <section
       id={`showcase-${product.id}`}
-      className="scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-28"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-24"
     >
-      <div className="border-t border-line pt-16 space-y-12">
+      <div className="border-t border-white/[0.09] pt-16 space-y-12">
         {/* Editorial Section Masthead */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex items-start gap-4 sm:gap-5">
             <img
               src={product.icon}
               alt={`${product.name} icon`}
-              className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_14px_26px_rgba(20,25,22,0.18)] sm:h-16 sm:w-16"
+              className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)] sm:h-16 sm:w-16"
             />
             <div className="space-y-1.5">
-              <p
-                className="font-mono text-[11px] tracking-[0.14em] uppercase"
-                style={{ color: theme.primary }}
-              >
+              <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
                 Product walkthrough · Remastered live capture
               </p>
-              <h2 className="font-display text-4xl font-medium tracking-tight text-forest sm:text-5xl text-balance">
+              <h2 className="font-display text-4xl font-medium tracking-tight text-white sm:text-5xl text-balance">
                 {product.name}
               </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
-                {product.tagline} Explore each screen below to see how check-ins, streaks, calendars, coaching, and languages fit together.
+              <p className="max-w-xl text-sm leading-relaxed text-white/60 sm:text-[15px]">
+                {product.tagline} {product.summary}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="font-mono text-[11px] tabular-nums tracking-[0.1em] uppercase text-muted mr-1">
+            <span className="font-mono text-[11px] tabular-nums tracking-[0.1em] uppercase text-white/50 mr-1">
               {pad(activeIndex + 1)} / {pad(media.length)}
             </span>
             <button
               type="button"
               onClick={() => handleStep(-1)}
               aria-label="Previous screen"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.05] text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -131,7 +128,7 @@ export function AppShowcase({
               type="button"
               onClick={() => handleStep(1)}
               aria-label="Next screen"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-forest transition-colors hover:border-forest cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.05] text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -153,7 +150,7 @@ export function AppShowcase({
               aria-hidden="true"
               className="pointer-events-none absolute -inset-3 rounded-[34px] opacity-40 blur-2xl transition-colors duration-500"
               style={{
-                background: `radial-gradient(circle at 30% 25%, ${theme.primary}38, transparent 62%), radial-gradient(circle at 80% 80%, #5eead424, transparent 58%)`,
+                background: `radial-gradient(circle at 30% 25%, ${theme.primary}44, transparent 62%), radial-gradient(circle at 80% 80%, ${theme.primary}22, transparent 58%)`,
               }}
             />
 
@@ -241,7 +238,7 @@ export function AppShowcase({
               <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pt-2.5 text-[11px] font-mono text-white/55">
                 <span>
                   {activeItem.type === 'video'
-                    ? 'Remastered 1600p · 30fps loop'
+                    ? 'Remastered live capture · 30fps loop'
                     : 'Remastered high-clarity iPad capture'}
                 </span>
                 <span className="tabular-nums">
@@ -251,55 +248,45 @@ export function AppShowcase({
             </div>
           </div>
 
-          {/* Right: Detailed Editorial Walkthrough Panel */}
+          {/* Right: Frosted Obsidian Walkthrough Board */}
           <div
-            className="flex flex-col justify-between rounded-[26px] border p-6 sm:p-8 lg:col-span-4"
+            className="flex flex-col justify-between rounded-[26px] border border-white/[0.11] p-6 backdrop-blur-2xl sm:p-8 lg:col-span-4"
             style={{
-              backgroundColor: theme.softBg,
-              borderColor: theme.border,
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
             }}
           >
             <div className="space-y-6">
               <div className="space-y-2.5">
-                <p
-                  className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase"
-                  style={{ color: theme.primary }}
-                >
+                <p className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-white/55">
                   {pad(activeIndex + 1)} · {activeItem.label}
                 </p>
-                <h3 className="font-display text-2xl font-medium leading-tight tracking-tight text-forest sm:text-[30px] text-balance">
+                <h3 className="font-display text-2xl font-medium leading-tight tracking-tight text-white sm:text-[30px] text-balance">
                   {activeItem.title ?? activeItem.label}
                 </h3>
-                <p className="text-sm leading-relaxed text-ink/80">
+                <p className="text-sm leading-relaxed text-white/65">
                   {activeItem.description ?? activeItem.caption}
                 </p>
               </div>
 
               {activeItem.details && activeItem.details.length > 0 && (
-                <div
-                  className="divide-y border-t"
-                  style={{ borderColor: theme.border }}
-                >
-                  {activeItem.details.map((detail, idx) => (
-                    <div
-                      key={detail.heading}
-                      className="space-y-1 py-4 last:pb-0"
-                      style={{ borderColor: theme.border }}
-                    >
-                      <div className="flex items-baseline gap-2.5">
-                        <span
-                          className="font-mono text-[10px] tabular-nums tracking-[0.1em]"
-                          style={{ color: theme.primary }}
-                        >
-                          0{idx + 1}
-                        </span>
-                        <h4 className="font-sans text-xs font-semibold tracking-[0.04em] uppercase text-forest">
+                <div className="divide-y divide-white/[0.08] border-t border-white/[0.09]">
+                  {activeItem.details.map((detail) => (
+                    <div key={detail.heading} className="flex items-start gap-3 py-4 last:pb-0">
+                      <span
+                        className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.07] text-white"
+                      >
+                        <Check className="h-3 w-3" />
+                      </span>
+                      <div className="space-y-1">
+                        <h4 className="font-sans text-xs font-semibold tracking-[0.04em] uppercase text-white/90">
                           {detail.heading}
                         </h4>
+                        <p className="text-[13px] leading-relaxed text-white/58">
+                          {detail.text}
+                        </p>
                       </div>
-                      <p className="pl-6 text-[13px] leading-relaxed text-muted">
-                        {detail.text}
-                      </p>
                     </div>
                   ))}
                 </div>
@@ -307,18 +294,12 @@ export function AppShowcase({
             </div>
 
             {/* Bottom purchase actions */}
-            <div
-              className="mt-8 space-y-3 border-t pt-6"
-              style={{ borderColor: theme.border }}
-            >
+            <div className="mt-8 space-y-3 border-t border-white/[0.09] pt-6">
               <div className="flex items-baseline justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">
                   {product.priceLabel} license
                 </span>
-                <span
-                  className="font-display text-2xl font-medium tabular-nums"
-                  style={{ color: theme.primary }}
-                >
+                <span className="font-sans text-2xl font-semibold tabular-nums text-white">
                   {formatPrice(product.price)}
                 </span>
               </div>
@@ -328,16 +309,13 @@ export function AppShowcase({
                   <SoapBubbleButton
                     type="button"
                     onClick={onOpenLibrary}
-                    {...SUBTLE_LIGHT_BUBBLE}
-                    tint={`${theme.primary}12`}
-                    className="group min-h-[44px] flex-1 justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase"
-                    style={{ color: theme.primary, padding: '6px 8px 6px 20px' }}
+                    {...SUBTLE_DARK_BUBBLE}
+                    tint="rgba(255, 255, 255, 0.08)"
+                    className="group min-h-[44px] flex-1 justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase text-white"
+                    style={{ color: '#ffffff', padding: '6px 8px 6px 20px' }}
                   >
                     <span>Owned · Open library</span>
-                    <span
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white/45"
-                      style={{ borderColor: `${theme.primary}40` }}
-                    >
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
                       <Check className="h-3.5 w-3.5" />
                     </span>
                   </SoapBubbleButton>
@@ -346,16 +324,13 @@ export function AppShowcase({
                     <SoapBubbleButton
                       type="button"
                       onClick={() => onBuyNow(product.id)}
-                      {...SUBTLE_LIGHT_BUBBLE}
-                      tint={`${theme.primary}14`}
-                      className="group min-h-[44px] flex-1 justify-between gap-2 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase"
-                      style={{ color: theme.primary, padding: '6px 8px 6px 20px' }}
+                      {...SUBTLE_DARK_BUBBLE}
+                      tint="rgba(255, 255, 255, 0.1)"
+                      className="group min-h-[44px] flex-1 justify-between gap-2 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase text-white"
+                      style={{ color: '#ffffff', padding: '6px 8px 6px 20px' }}
                     >
                       <span>Buy {product.shortName}</span>
-                      <span
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white/45"
-                        style={{ borderColor: `${theme.primary}40` }}
-                      >
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </SoapBubbleButton>
@@ -364,8 +339,7 @@ export function AppShowcase({
                       type="button"
                       onClick={() => (inBag ? onOpenBag() : onAddToBag(product.id))}
                       aria-label={inBag ? 'View bag' : `Add ${product.name} to bag`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border bg-surface px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
-                      style={{ borderColor: theme.border, color: theme.primary }}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" />
                       <span>{inBag ? 'Bag' : 'Add'}</span>
@@ -376,8 +350,7 @@ export function AppShowcase({
                 <button
                   type="button"
                   onClick={() => onOpenDetails(product)}
-                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border bg-surface px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
-                  style={{ borderColor: theme.border, color: theme.primary }}
+                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-xs font-medium text-white/85 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer"
                 >
                   <span>Specs</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -390,17 +363,21 @@ export function AppShowcase({
         {/* Curated Filmstrip Thumbnail Selector */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
+            <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
               Select a screen to inspect
             </p>
             {product.languages && (
-              <p className="hidden text-xs text-muted sm:block">
+              <p className="hidden text-xs text-white/45 sm:block">
                 {product.languages.join(' · ')}
               </p>
             )}
           </div>
 
-          <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-7 lg:overflow-visible lg:pb-0">
+          <div
+            className={`flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:overflow-visible lg:pb-0 ${
+              media.length > 7 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'
+            }`}
+          >
             {media.map((item, idx) => {
               const isSelected = idx === activeIndex;
               return (
@@ -410,12 +387,10 @@ export function AppShowcase({
                   onClick={() => handleSelect(idx)}
                   aria-pressed={isSelected}
                   className={`group snap-start shrink-0 w-[164px] lg:w-auto overflow-hidden rounded-2xl border p-1.5 text-left transition-all duration-200 cursor-pointer ${
-                    isSelected ? 'shadow-[0_14px_30px_-14px_rgba(91,55,196,0.35)] -translate-y-0.5' : 'hover:-translate-y-0.5'
+                    isSelected
+                      ? 'border-white/35 bg-white/[0.10] -translate-y-0.5 shadow-[0_12px_28px_rgba(0,0,0,0.55)]'
+                      : 'border-white/[0.09] bg-white/[0.03] hover:border-white/20 hover:-translate-y-0.5'
                   }`}
-                  style={{
-                    borderColor: isSelected ? theme.primary : '#dbdfda',
-                    backgroundColor: isSelected ? theme.softBg : '#f8f9f7',
-                  }}
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#0a0c12]">
                     {item.type === 'video' ? (
@@ -424,14 +399,14 @@ export function AppShowcase({
                           src={item.poster ?? item.src}
                           alt={item.label}
                           className={`h-full w-full object-cover transition-all duration-300 ${
-                            isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-80 group-hover:opacity-100'
+                            isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-70 group-hover:opacity-100'
                           }`}
                         />
                         <span
                           aria-hidden="true"
-                          className="absolute inset-0 flex items-center justify-center bg-black/20"
+                          className="absolute inset-0 flex items-center justify-center bg-black/25"
                         >
-                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-forest shadow-md">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#09090b] shadow-md">
                             <Play className="h-3 w-3 fill-current ml-0.5" />
                           </span>
                         </span>
@@ -441,7 +416,7 @@ export function AppShowcase({
                         src={item.src}
                         alt={item.label}
                         className={`h-full w-full object-cover object-top transition-all duration-300 ${
-                          isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-80 group-hover:opacity-100'
+                          isSelected ? 'opacity-100 scale-[1.02]' : 'opacity-70 group-hover:opacity-100'
                         }`}
                       />
                     )}
@@ -449,12 +424,13 @@ export function AppShowcase({
 
                   <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-2">
                     <span
-                      className="truncate text-[11px] font-medium"
-                      style={{ color: isSelected ? theme.primary : '#4d544f' }}
+                      className={`truncate text-[11px] font-medium ${
+                        isSelected ? 'text-white' : 'text-white/55'
+                      }`}
                     >
                       {item.label}
                     </span>
-                    <span className="font-mono text-[10px] tabular-nums text-muted">
+                    <span className="font-mono text-[10px] tabular-nums text-white/40">
                       {pad(idx + 1)}
                     </span>
                   </div>

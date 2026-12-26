@@ -412,15 +412,320 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     price: 29,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Macros & grocery lists',
+    previewImage: '/assets/showcase/meal/meal-overview.jpg',
+    media: [
+      {
+        id: 'meal-recipes-tour',
+        label: 'Recipe tour',
+        caption: 'Curved Recipe Showcase flowing directly into the 18-recipe visual masonry gallery.',
+        type: 'video',
+        src: '/assets/showcase/meal/meal-recipes-tour.mp4',
+        poster: '/assets/showcase/meal/meal-recipes-poster.jpg',
+        aspect: 'wide',
+        title: 'A visual recipe library designed to actually cook from',
+        description:
+          'Browse straight from the curved Recipe Showcase carousel into all 18 plated dishes in Masonry or Grid layout—every card surfaces cuisine style, calories, protein, and total cook time.',
+        details: [
+          {
+            heading: 'Curved spotlight into masonry browse',
+            text: 'Opens on the featured Miso-Glazed Salmon Rice Bowl before gliding smoothly down through skillet dinners, overnight oats, dal, tacos, and noodle bowls.',
+          },
+          {
+            heading: 'Masonry or Grid toggle',
+            text: 'Switch effortlessly between editorial photography stacks and compact side-by-side browsing without leaving the recipe feed.',
+          },
+          {
+            heading: 'Instant nutrition readability',
+            text: 'Calories, protein grams, and prep/cook durations stay legible right on each dish card so deciding tonight’s meal takes seconds.',
+          },
+        ],
+      },
+      {
+        id: 'meal-welcome',
+        label: 'Welcome',
+        caption: 'Warm espresso studio opening with the sculpted liquid-chrome M emblem.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-welcome.jpg',
+        aspect: 'wide',
+        title: 'Plan meals that actually stick',
+        description:
+          'Maloxie Meal Planner opens inside a calm kitchen & nutrition studio with a liquid-chrome M emblem, language selector, Google cloud sync, and instant local Demo access.',
+        details: [
+          {
+            heading: 'Sync across devices or try Demo',
+            text: 'Sign in with Google to sync menus, imported recipes, grocery lists, and macro targets—or tap Use Demo to save locally first.',
+          },
+          {
+            heading: 'Direct support access',
+            text: 'Built-in contact link and one-tap copy button for maloxieforge@gmail.com sit cleanly on the opening screen.',
+          },
+          {
+            heading: 'Keyboard & touch ready',
+            text: 'Tap the emblem to replay the motion reveal or press Enter to launch directly into the interactive planner.',
+          },
+        ],
+      },
+      {
+        id: 'meal-overview',
+        label: 'Calendar home',
+        caption: 'Multi-week planning header with weekly budget readout and starter workspace.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-overview.jpg',
+        aspect: 'wide',
+        title: 'Every planning tool aligned in one calm workspace',
+        description:
+          'Jump cleanly between Meal Calendar, Recipe Library, Grocery List, Nutrition & Targets, and Prep Guide while live counters track planned meals, average daily kcal, and your weekly budget cap.',
+        details: [
+          {
+            heading: 'Multi-week horizon control',
+            text: 'Switch between Week 1 (Dec 21–27) and Week 2 (Dec 28–Jan 3), adjust how many weeks ahead to plan, or toggle Week Detail vs. All Weeks.',
+          },
+          {
+            heading: 'Live budget & macro header',
+            text: 'The top summary card keeps planned meals, avg kcal/day, and $0 / $120 weekly budget visible from every tab.',
+          },
+          {
+            heading: 'Blank canvas or starter template',
+            text: 'Start fresh with + Add First Meal or browse pre-built starter plans without deleting existing schedule notes.',
+          },
+        ],
+      },
+      {
+        id: 'meal-calendar',
+        label: '7-day board',
+        caption: 'Full Mon–Sun weekly board with Breakfast, Lunch, Dinner, Snacks, and daily prep notes.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-calendar.jpg',
+        aspect: 'wide',
+        title: 'A full seven-day board built for real weeks',
+        description:
+          'See Monday through Sunday side by side with dedicated Breakfast, Lunch, Dinner, and Snacks slots, live P/C/F macro progress bars, daily calorie totals, and a prep note field underneath each day.',
+        details: [
+          {
+            heading: 'Per-day macro tracking',
+            text: 'Each day column tallies kcal, protein, carbs, and fat automatically as you assign or drag meals into open slots.',
+          },
+          {
+            heading: 'Tap or drag to assign',
+            text: 'Click + Assign meal on any slot or drag recipes straight up from the built-in Recipe Drag Tray below the board.',
+          },
+          {
+            heading: 'Daily schedule & prep notes',
+            text: 'Leave quick reminders right under any day column—like marinating chicken, thawing salmon, or doubling lunch portions.',
+          },
+        ],
+      },
+      {
+        id: 'meal-showcase',
+        label: 'Recipe focus',
+        caption: 'Curved Recipe Showcase spotlighting Miso-Glazed Salmon Rice Bowl with full macros.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-showcase.jpg',
+        aspect: 'wide',
+        title: 'Full dish detail inside a sculptural carousel',
+        description:
+          'Glide across all 18 recipes using arrows, drag, scroll, or direct click to zoom into focus. The detail strip surfaces cuisine, prep/cook split, dietary badges, flavor notes, and exact macros.',
+        details: [
+          {
+            heading: 'Prep & cook time breakdown',
+            text: 'Spot fast weeknight meals immediately—here showing Prep 10m / Cook 15m alongside High Protein, Gluten-Free, and Dairy-Free tags.',
+          },
+          {
+            heading: 'Complete macro readout',
+            text: 'Each spotlighted recipe displays exact calories (610 kcal), protein (42g P), carbs (48g C), and fat (26g F) right beside the tasting note.',
+          },
+          {
+            heading: 'One-tap favorite & open',
+            text: 'Heart favorites directly from the showcase header or hit View Recipe to read the full ingredient list and cooking steps.',
+          },
+        ],
+      },
+      {
+        id: 'meal-drag-tray',
+        label: 'Drag tray',
+        caption: 'Docked Recipe Drag Tray with All, Favorites, and ≤ 20m quick filters.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-drag-tray.jpg',
+        aspect: 'wide',
+        title: 'Build an entire week in under two minutes',
+        description:
+          'Keep every recipe docked right beneath your weekly calendar inside a fast, compact drag tray. Filter by All, Favorites, or ≤ 20m quick meals and drop cards straight onto any day.',
+        details: [
+          {
+            heading: 'Fast weeknight filtering',
+            text: 'Isolate meals under 20 minutes or pull straight from your hearted favorites—like Miso-Glazed Salmon, Lemon Chicken Skillet, or Overnight Oats.',
+          },
+          {
+            heading: 'Scannable nutrition rows',
+            text: 'Every draggable row displays title, kcal, protein grams, and cook duration so you can balance macros while planning.',
+          },
+          {
+            heading: 'Zero modal fatigue',
+            text: 'Drag handles let you slot Breakfast, Lunch, Dinner, and Snacks rapidly across the whole week without repeated pop-ups.',
+          },
+        ],
+      },
+      {
+        id: 'meal-templates',
+        label: 'Templates',
+        caption: 'One-tap Weekly Meal Templates scored against your calorie and protein target.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-templates.jpg',
+        aspect: 'wide',
+        title: 'Apply a goal-matched week in a single click',
+        description:
+          'Choose between a custom-built Daily Estimate Match or curated weekly templates—each scored with goal match %, estimated daily calories, protein average, and projected weekly grocery cost.',
+        details: [
+          {
+            heading: 'Goal match scoring',
+            text: 'Compare High Protein Performance (96% goal match, ~$112/wk), Balanced Maintenance (93%, ~$118/wk), Family Batch & Leftovers, and 20-Minute Weeknights.',
+          },
+          {
+            heading: 'Apply to one week or all weeks',
+            text: 'Target only Week 1 or fill every planned week at once with clear visual confirmation before replacing open slots.',
+          },
+          {
+            heading: 'Save your own favorites',
+            text: 'Name any week you build and store it as a reusable custom template right inside the bottom save bar.',
+          },
+        ],
+      },
+      {
+        id: 'meal-import',
+        label: 'Import recipe',
+        caption: 'Three-step web recipe importer turning pasted text into structured recipe cards.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-import.jpg',
+        aspect: 'wide',
+        title: 'Turn any pasted recipe into a structured card',
+        description:
+          'Copy recipe text from any website, paste it into the extractor box, and tap Extract Recipe to auto-fill title, cuisine, description, meal slots, prep/cook times, and difficulty.',
+        details: [
+          {
+            heading: 'Guided three-step import',
+            text: 'Clear numbered steps walk you from copying text to pasting and auto-filling—plus Try Sample Recipe to test it immediately.',
+          },
+          {
+            heading: 'Editable structured fields',
+            text: 'Fine-tune meal title, cuisine style, short description, Breakfast/Lunch/Dinner/Snacks tags, prep minutes, cook minutes, and difficulty before saving.',
+          },
+          {
+            heading: 'Ready for groceries & macros',
+            text: 'Imported recipes behave just like built-in dishes across your calendar, Drag Tray, and consolidated grocery list.',
+          },
+        ],
+      },
+      {
+        id: 'meal-grocery',
+        label: 'Grocery list',
+        caption: 'Auto-generated grocery list with household scaling, regional pricing, and budget tracking.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-grocery.jpg',
+        aspect: 'wide',
+        title: 'Smart grocery lists built straight from your menu',
+        description:
+          'Switch scope across This Week, Next 2 Weeks, or All Planned Weeks while quantities scale automatically by household size (1x–4x), local currency, and your store price level.',
+        details: [
+          {
+            heading: 'Regional currency & store pricing',
+            text: 'Pick your currency/region (e.g. USD United States), adjust the Store Price Level slider, or tap Edit Local Prices to match your supermarket.',
+          },
+          {
+            heading: 'Live weekly budget card',
+            text: 'Compare running total against your adjustable weekly cap ($120/wk), picked item counter, and pantry savings at a glance.',
+          },
+          {
+            heading: 'Sorted aisle filters & extras',
+            text: 'Browse Produce, Meat & Fish, Dairy & Eggs, Bakery & Grains, Frozen, Pantry, and Spices & Oils—or add standalone extra items inline.',
+          },
+        ],
+      },
+      {
+        id: 'meal-nutrition',
+        label: 'TDEE & macros',
+        caption: 'Built-in BMR and TDEE estimator calculating personalized calorie and macro goals.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-nutrition.jpg',
+        aspect: 'wide',
+        title: 'Dial in calories and macros without leaving the app',
+        description:
+          'Toggle between Macro Studio and the built-in TDEE Estimator. Enter biological sex, age, height, weight, weekly activity level, and body composition goal to generate instant daily targets.',
+        details: [
+          {
+            heading: 'Four composition presets',
+            text: 'Switch seamlessly between Fat Loss (-20%), Mild Deficit (-10%), Maintain (0%), and Lean Gain (+12%) with live metric unit switching.',
+          },
+          {
+            heading: 'Transparent BMR & maintenance math',
+            text: 'Displays BMR (1,432 kcal), Maintenance (2,220 kcal), and recommended target (2,230 kcal) split cleanly into Protein, Carbs, and Fat.',
+          },
+          {
+            heading: 'One-tap apply to planner',
+            text: 'Hit Apply Calculated Plan to push updated targets straight into your weekly templates, calendar bars, and nutrition header.',
+          },
+        ],
+      },
+      {
+        id: 'meal-prep',
+        label: 'Prep & timers',
+        caption: 'Dedicated kitchen timers, prep reminders, and Apple/Google Calendar (.ICS) export.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-prep.jpg',
+        aspect: 'wide',
+        title: 'Stay on schedule when it is time to actually cook',
+        description:
+          'Pair Sunday batch prep with built-in Kitchen Timers (+5m, +15m, +25m, +45m or custom label) and configurable daily reminders covering morning check-ins, lunch, dinner, and batch sessions.',
+        details: [
+          {
+            heading: 'Labeled kitchen timers',
+            text: 'Start multiple quick countdowns directly—like Rice (15 min)—with one-tap preset chips for effortless stovetop timing.',
+          },
+          {
+            heading: 'Four structured routine alerts',
+            text: 'Toggle Morning Meal Check-in (8:00 AM), Midday Nutrition (12:30 PM), Dinner & Overnight Prep (5:30 PM), and Sunday Batch Prep (10:00 AM).',
+          },
+          {
+            heading: 'Export .ICS calendar alerts',
+            text: 'Send active reminders and Sunday prep blocks directly to Apple or Google Calendar for reliable lock-screen notifications.',
+          },
+        ],
+      },
+      {
+        id: 'meal-ai',
+        label: 'Maloxie AI',
+        caption: 'Built-in Maloxie AI drawer with glowing orb reading your live Week 1 menu.',
+        type: 'image',
+        src: '/assets/showcase/meal/meal-ai.jpg',
+        aspect: 'wide',
+        title: 'A built-in meal assistant reading your live week',
+        description:
+          'Open the frosted Maloxie AI drawer from any tab to review scheduled meals, average calories, and weekly spend—then critique your plan, boost protein, or fill empty slots instantly.',
+        details: [
+          {
+            heading: 'Live planner context',
+            text: 'Automatically reads your active week (meals planned, avg kcal/day, and estimated spend) so feedback matches what is actually on your board.',
+          },
+          {
+            heading: 'Quick starter prompts',
+            text: 'Tap “Review my week”, “Create a high-protein week”, or “Fill my empty slots”—or type your own calorie, budget, or dietary goal.',
+          },
+          {
+            heading: 'Offline-ready & cloud synced',
+            text: 'Works offline for core planning and nutrition analysis while keeping conversations tied neatly to your cloud account.',
+          },
+        ],
+      },
+    ],
     features: [
-      'Visual weekly meal board with drag-free copy and repeat scheduling',
-      'Daily calorie and macro summaries calculated automatically from saved meals',
-      'Automatic consolidated grocery lists sorted by aisle',
-      'Adapts to training vs. rest days inside Maloxie Forge',
+      '18 photographed built-in recipes with curved Showcase carousel, Masonry/Grid views, and Drag Tray',
+      'Full 7-day multi-week meal board with per-day kcal, P/C/F macro bars, and prep notes',
+      'Goal-matched Weekly Meal Templates and 3-step copy/paste web recipe importer',
+      'Auto-generated grocery lists with 1x–4x household scaling, regional currencies, and store price slider',
+      'Built-in TDEE & Macro Studio, labeled Kitchen Timers, .ICS reminders, and Maloxie AI assistant',
     ],
     highlights: [
-      { label: 'Planning', value: 'Weekly' },
-      { label: 'Groceries', value: 'Auto-built' },
+      { label: 'Recipes', value: '18 + Import' },
+      { label: 'Groceries', value: 'Auto-scaled' },
       { label: 'In Forge', value: 'Included' },
     ],
   },
@@ -463,6 +768,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
 
 export const FORGE_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'forge')!;
 export const HABIT_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'habit')!;
+export const MEAL_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'meal')!;
 export const STANDALONE_PRODUCTS = MALOXIE_PRODUCTS.filter((p) => !p.isFlagship);
 export const STANDALONE_TOTAL_VALUE = STANDALONE_PRODUCTS.reduce((sum, p) => sum + p.price, 0);
 export const FORGE_SAVINGS = Math.max(0, STANDALONE_TOTAL_VALUE - FORGE_PRODUCT.price);
