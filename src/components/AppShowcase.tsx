@@ -13,12 +13,16 @@ import {
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
-import { formatPrice, type MaloxieProduct } from '../data/content';
+import { StarBorder } from './StarBorder';
+import { PeekRating } from './PeekRating';
+import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
 
 interface AppShowcaseProps {
   product: MaloxieProduct;
   isOwned: boolean;
   inBag: boolean;
+  userRating?: number;
+  onRateProduct?: (productId: string, rating: number) => void;
   onOpenDetails: (product: MaloxieProduct) => void;
   onBuyNow: (productId: string) => void;
   onAddToBag: (productId: string) => void;
@@ -31,6 +35,8 @@ export function AppShowcase({
   product,
   isOwned,
   inBag,
+  userRating = 0,
+  onRateProduct,
   onOpenDetails,
   onBuyNow,
   onAddToBag,
@@ -90,7 +96,7 @@ export function AppShowcase({
   return (
     <section
       id={`showcase-${product.id}`}
-      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-12 sm:px-10 sm:py-16"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl overflow-x-clip px-4 py-10 sm:px-10 sm:py-16"
     >
       <div className="space-y-12">
         {/* Editorial Section Masthead */}
@@ -105,7 +111,7 @@ export function AppShowcase({
               <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
                 Product walkthrough · Remastered live capture
               </p>
-              <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
+              <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                 {product.name}
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-white/60 sm:text-[15px]">
@@ -156,7 +162,7 @@ export function AppShowcase({
               }}
             />
 
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[26px] border border-white/15 bg-[#12151d] p-2.5 shadow-[0_34px_80px_-24px_rgba(20,25,22,0.42)] ring-1 ring-black/40 sm:p-3.5">
+            <div className="relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#12151d] p-2 shadow-[0_34px_80px_-24px_rgba(20,25,22,0.42)] ring-1 ring-black/40 sm:rounded-[26px] sm:p-3.5">
               {/* Subtle studio frame chrome bar */}
               <div className="flex items-center justify-between gap-3 px-2.5 pb-2.5 pt-0.5 text-[11px] font-mono text-white/60">
                 <div className="flex items-center gap-2 min-w-0">
@@ -252,7 +258,7 @@ export function AppShowcase({
 
           {/* Right: Frosted Obsidian Walkthrough Board */}
           <div
-            className="flex flex-col justify-between rounded-[26px] border border-white/[0.11] p-6 backdrop-blur-2xl sm:p-8 lg:col-span-4"
+            className="flex flex-col justify-between rounded-[22px] border border-white/[0.11] p-5 backdrop-blur-2xl sm:rounded-[26px] sm:p-8 lg:col-span-4"
             style={{
               background:
                 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
@@ -297,13 +303,23 @@ export function AppShowcase({
 
             {/* Bottom purchase actions */}
             <div className="mt-8 space-y-3 border-t border-white/[0.09] pt-6">
-              <div className="flex items-baseline justify-between">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">
-                  {product.priceLabel} license
-                </span>
-                <span className="font-sans text-2xl font-semibold tabular-nums text-white">
-                  {formatPrice(product.price)}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/50">
+                    {product.priceLabel} license
+                  </span>
+                  <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                    {getDiscountPercent(product.price, product.originalPrice)}% OFF
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-sm line-through tabular-nums text-rose-400/75">
+                    {formatPrice(product.originalPrice)}
+                  </span>
+                  <span className="font-sans text-2xl font-semibold tabular-nums text-emerald-400">
+                    {formatPrice(product.price)}
+                  </span>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -337,15 +353,18 @@ export function AppShowcase({
                       </span>
                     </SoapBubbleButton>
 
-                    <button
+                    <StarBorder
                       type="button"
                       onClick={() => (inBag ? onOpenBag() : onAddToBag(product.id))}
                       aria-label={inBag ? 'View bag' : `Add ${product.name} to bag`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
+                      color={theme.primary}
+                      speed="5.2s"
+                      thickness={1}
+                      innerClassName="min-h-[42px] px-4 text-xs font-medium"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" />
                       <span>{inBag ? 'Bag' : 'Add'}</span>
-                    </button>
+                    </StarBorder>
                   </>
                 )}
 
@@ -360,6 +379,22 @@ export function AppShowcase({
                   </button>
                 )}
               </div>
+
+              {isOwned && onRateProduct && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.10] bg-white/[0.04] px-3.5 py-2.5">
+                  <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/55">
+                    Rate {product.shortName}
+                  </span>
+                  <PeekRating
+                    value={userRating}
+                    onChange={(next) => onRateProduct(product.id, next)}
+                    color={theme.primary}
+                    size="sm"
+                    tone="dark"
+                    label={`Rate ${product.name}`}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -501,13 +536,13 @@ export function AppShowcase({
                   controls
                   muted
                   playsInline
-                  className="max-h-[76svh] max-w-[82vw] object-contain"
+                  className="max-h-[70svh] max-w-[92vw] object-contain sm:max-h-[76svh] sm:max-w-[82vw]"
                 />
               ) : (
                 <img
                   src={activeItem.src}
                   alt={activeItem.caption}
-                  className="max-h-[76svh] max-w-[82vw] object-contain"
+                  className="max-h-[70svh] max-w-[92vw] object-contain sm:max-h-[76svh] sm:max-w-[82vw]"
                 />
               )}
             </div>
@@ -517,6 +552,25 @@ export function AppShowcase({
               onClick={() => handleStep(1)}
               aria-label="Next screen"
               className="hidden sm:inline-flex h-11 w-11 shrink-0 ml-4 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex sm:hidden items-center justify-center gap-4" onClick={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => handleStep(-1)}
+              aria-label="Previous screen"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStep(1)}
+              aria-label="Next screen"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

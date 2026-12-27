@@ -10,14 +10,20 @@ import { AppShowcase } from './AppShowcase';
 import { EnamelBadge } from './enamel-badge';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
+import { StarBorder } from './StarBorder';
+import { PeekRating } from './PeekRating';
 import {
+  FORGE_ORIGINAL_SAVINGS,
   FORGE_PRODUCT,
   FORGE_SAVINGS,
   MALOXIE_PRODUCTS,
+  SALE_EXPIRES_SHORT,
+  STANDALONE_ORIGINAL_TOTAL,
   STANDALONE_PRODUCTS,
-  STANDALONE_TOTAL_VALUE,
   SUBSCRIPTION_PLANS,
   formatPrice,
+  getDiscountPercent,
+  getSavings,
   type MaloxieProduct,
 } from '../data/content';
 
@@ -29,6 +35,8 @@ interface ProductWalkthroughPageProps {
   ownsForge: boolean;
   bagCount: number;
   ownedIds: Set<string>;
+  userRating?: number;
+  onRateProduct?: (productId: string, rating: number) => void;
   onBack: () => void;
   onSelectProduct: (product: MaloxieProduct) => void;
   onBuyNow: (id: string) => void;
@@ -49,6 +57,8 @@ export function ProductWalkthroughPage({
   ownsForge,
   bagCount,
   ownedIds,
+  userRating = 0,
+  onRateProduct,
   onBack,
   onSelectProduct,
   onBuyNow,
@@ -71,14 +81,14 @@ export function ProductWalkthroughPage({
   const { theme } = product;
 
   return (
-    <div className="min-h-screen bg-[#050506] text-white">
+    <div className="min-h-screen overflow-x-clip bg-[#050506] text-white">
       {/* Sticky Minimal Walkthrough Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/82 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-10">
+      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/82 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-10 sm:py-3.5">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.14] bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.12] hover:text-white cursor-pointer sm:gap-2 sm:px-4"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to apps</span>
@@ -125,7 +135,7 @@ export function ProductWalkthroughPage({
         </div>
 
         {/* Mobile quick app switcher strip */}
-        <div className="flex md:hidden gap-1.5 overflow-x-auto border-t border-white/[0.07] px-5 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex md:hidden gap-1.5 overflow-x-auto border-t border-white/[0.07] px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {MALOXIE_PRODUCTS.map((item) => {
             const isActive = item.id === product.id;
             return (
@@ -169,6 +179,8 @@ export function ProductWalkthroughPage({
               product={product}
               isOwned={isOwned}
               inBag={inBag}
+              userRating={userRating}
+              onRateProduct={onRateProduct}
               onOpenDetails={() => {}}
               onBuyNow={onBuyNow}
               onAddToBag={onAddToBag}
@@ -179,9 +191,9 @@ export function ProductWalkthroughPage({
           </div>
         ) : (
           /* Dedicated dark frosted product spotlight for apps awaiting screenshot packs */
-          <section className="relative mx-auto w-full max-w-7xl px-6 pb-16 pt-14 sm:px-10 sm:pt-20">
+          <section className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-10 sm:pt-20">
             <div
-              className="rounded-[28px] border border-white/[0.12] p-7 backdrop-blur-2xl sm:p-10 lg:p-14"
+              className="rounded-[24px] border border-white/[0.12] p-5 backdrop-blur-2xl sm:rounded-[28px] sm:p-10 lg:p-14"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.88) 40%, rgba(8,8,10,0.98) 100%)',
@@ -244,21 +256,21 @@ export function ProductWalkthroughPage({
                       {product.categoryLabel}
                       {product.isFlagship ? ' · All 5 apps in one' : ' · Included in Forge'}
                     </p>
-                    <h1 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
+                    <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                       {product.name}
                     </h1>
-                    <p className="text-base leading-relaxed text-white/65">
+                    <p className="text-sm leading-relaxed text-white/65 sm:text-base">
                       {product.description}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 rounded-2xl border border-white/[0.09] bg-white/[0.04] p-5">
+                  <div className="grid grid-cols-1 gap-3.5 rounded-2xl border border-white/[0.09] bg-white/[0.04] p-4 sm:grid-cols-3 sm:gap-4 sm:p-5">
                     {product.highlights.map((item) => (
-                      <div key={item.label} className="space-y-1">
+                      <div key={item.label} className="space-y-1 min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/48">
                           {item.label}
                         </p>
-                        <p className="font-display text-xl font-medium text-white tabular-nums">
+                        <p className="font-display text-lg font-medium text-white tabular-nums break-words sm:text-xl">
                           {item.value}
                         </p>
                       </div>
@@ -277,19 +289,31 @@ export function ProductWalkthroughPage({
                   </ul>
 
                   <div className="flex flex-wrap items-center gap-3.5 border-t border-white/[0.09] pt-6">
-                    <div className="mr-auto space-y-0.5">
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="font-sans text-3xl font-semibold tabular-nums text-white sm:text-4xl">
+                    <div className="mr-auto space-y-1">
+                      <div className="flex flex-wrap items-baseline gap-2.5">
+                        <span className="font-sans text-3xl font-semibold tabular-nums text-emerald-400 sm:text-4xl">
                           {formatPrice(product.price)}
                         </span>
-                        {product.isFlagship && FORGE_SAVINGS > 0 && (
-                          <span className="font-mono text-xs line-through text-white/40 tabular-nums">
-                            {formatPrice(STANDALONE_TOTAL_VALUE)}
-                          </span>
-                        )}
+                        <span className="font-mono text-base line-through text-rose-400/75 tabular-nums">
+                          {formatPrice(product.originalPrice)}
+                        </span>
+                        <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                          {getDiscountPercent(product.price, product.originalPrice)}% OFF
+                        </span>
                       </div>
-                      <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/48">
-                        {product.priceLabel} · {product.priceNote}
+                      <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/50">
+                        <span className="text-emerald-300/90 tabular-nums">
+                          Save {formatPrice(
+                            product.isFlagship
+                              ? FORGE_ORIGINAL_SAVINGS
+                              : getSavings(product.price, product.originalPrice)
+                          )}
+                          {product.isFlagship
+                            ? ` vs ${formatPrice(STANDALONE_ORIGINAL_TOTAL)} separately`
+                            : ''}
+                        </span>
+                        {' · '}
+                        {SALE_EXPIRES_SHORT}
                       </p>
                     </div>
 
@@ -327,17 +351,36 @@ export function ProductWalkthroughPage({
                           </span>
                         </SoapBubbleButton>
 
-                        <button
+                        <StarBorder
                           type="button"
                           onClick={() => (inBag ? onOpenBag() : onAddToBag(product.id))}
-                          className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.05] px-5 py-2 text-xs font-medium uppercase tracking-[0.06em] text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
+                          color={product.isFlagship ? 'rgba(255, 255, 255, 0.94)' : theme.primary}
+                          speed="5.2s"
+                          thickness={1}
+                          innerClassName="min-h-[46px] px-5 text-xs font-medium uppercase tracking-[0.06em]"
                         >
                           <ShoppingBag className="h-3.5 w-3.5" />
                           <span>{inBag ? 'View bag' : 'Add to bag'}</span>
-                        </button>
+                        </StarBorder>
                       </>
                     )}
                   </div>
+
+                  {isOwned && onRateProduct && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.10] bg-white/[0.04] px-4 py-3">
+                      <span className="font-mono text-[11px] tracking-[0.1em] uppercase text-white/60">
+                        Rate {product.shortName}
+                      </span>
+                      <PeekRating
+                        value={userRating}
+                        onChange={(next) => onRateProduct(product.id, next)}
+                        color={product.isFlagship ? '#f8fafc' : theme.primary}
+                        size="md"
+                        tone="dark"
+                        label={`Rate ${product.name}`}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -377,24 +420,38 @@ export function ProductWalkthroughPage({
         )}
 
         {/* Bundle & Monthly Subscription Strip right below walkthrough to convert buyers */}
-        <section className="mx-auto w-full max-w-7xl px-6 pb-24 pt-4 sm:px-10">
+        <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-10">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {!product.isFlagship && !ownsForge && (
               <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6 backdrop-blur-xl">
                 <div className="space-y-1.5">
-                  <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
-                    Best one-time value
-                  </p>
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
+                      Best one-time value
+                    </p>
+                    <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                      50% OFF
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-display text-2xl font-medium text-white">
                       {FORGE_PRODUCT.name}
                     </h3>
-                    <span className="font-sans text-xl font-semibold tabular-nums text-white">
-                      {formatPrice(FORGE_PRODUCT.price)}
-                    </span>
+                    <div className="flex items-baseline gap-1.5 tabular-nums">
+                      <span className="font-mono text-xs line-through text-rose-400/75">
+                        {formatPrice(FORGE_PRODUCT.originalPrice)}
+                      </span>
+                      <span className="font-sans text-xl font-semibold text-emerald-400">
+                        {formatPrice(FORGE_PRODUCT.price)}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-xs leading-relaxed text-white/58">
-                    Get all 5 apps together one-time and save {formatPrice(FORGE_SAVINGS)}.
+                    All 5 apps together one-time—save{' '}
+                    <span className="font-medium text-emerald-300 tabular-nums">
+                      {formatPrice(FORGE_SAVINGS)}
+                    </span>{' '}
+                    extra over separate sale prices ({formatPrice(FORGE_ORIGINAL_SAVINGS)} off regular value).
                   </p>
                 </div>
                 <button
@@ -420,19 +477,29 @@ export function ProductWalkthroughPage({
                   } ${product.isFlagship || ownsForge ? 'md:col-span-1' : ''}`}
                 >
                   <div className="space-y-1.5">
-                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
-                      {plan.badge}
-                    </p>
-                    <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
+                        {plan.badge}
+                      </p>
+                      <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                        {getDiscountPercent(plan.price, plan.originalPrice)}% OFF
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <h3 className="font-display text-2xl font-medium text-white">
                         {plan.name}
                       </h3>
-                      <span className="font-sans text-xl font-semibold tabular-nums text-white">
-                        {formatPrice(plan.price)}
-                        <span className="text-xs font-normal text-white/50">
-                          {plan.billingSuffix}
+                      <div className="flex items-baseline gap-1.5 tabular-nums">
+                        <span className="font-mono text-xs line-through text-rose-400/75">
+                          {formatPrice(plan.originalPrice)}
                         </span>
-                      </span>
+                        <span className="font-sans text-xl font-semibold text-emerald-400">
+                          {formatPrice(plan.price)}
+                          <span className="text-xs font-normal text-white/50">
+                            {plan.billingSuffix}
+                          </span>
+                        </span>
+                      </div>
                     </div>
                     <p className="text-xs leading-relaxed text-white/58">
                       {plan.includesForge
@@ -440,17 +507,21 @@ export function ProductWalkthroughPage({
                         : 'All 5 standalone apps together, excluding Maloxie Forge.'}
                     </p>
                   </div>
-                  <button
+                  <StarBorder
                     type="button"
                     onClick={() => (active ? onOpenLibrary() : onBuyNow(plan.id))}
-                    className={`inline-flex min-h-[42px] items-center justify-center rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    color="rgba(255, 255, 255, 0.94)"
+                    speed={plan.isFeatured ? '4.8s' : '5.8s'}
+                    thickness={plan.isFeatured ? 1.5 : 1}
+                    className="w-full"
+                    innerClassName={
                       plan.isFeatured
-                        ? 'bg-white text-[#08080a] shadow-[0_0_24px_rgba(255,255,255,0.18)] hover:bg-white/90'
-                        : 'border border-white/[0.16] bg-white/[0.06] text-white hover:bg-white/[0.14]'
-                    }`}
+                        ? 'min-h-[42px] !border-transparent !bg-white px-4 py-2 text-xs font-semibold !text-[#08080a] hover:!bg-white/92'
+                        : 'min-h-[42px] px-4 py-2 text-xs font-semibold text-white'
+                    }
                   >
                     {active ? 'Active plan' : `Subscribe · ${formatPrice(plan.price)}/mo`}
-                  </button>
+                  </StarBorder>
                 </div>
               );
             })}

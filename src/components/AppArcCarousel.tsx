@@ -11,7 +11,8 @@ import {
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { EnamelBadge, useEnamelBadgeCache, type BadgeFinish } from './enamel-badge';
-import { formatPrice, type MaloxieProduct } from '../data/content';
+import { StarBorder } from './StarBorder';
+import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
 
 interface AppArcCarouselProps {
   products: MaloxieProduct[];
@@ -214,8 +215,10 @@ export const AppArcCarousel = memo(function AppArcCarousel({
 
       const w = stageWidthRef.current;
       const isNarrow = w < 640;
-      const rx = (isNarrow ? Math.max(116, w * 0.36) : Math.min(390, w * 0.37)) * introEase;
-      const ry = (isNarrow ? 34 : 50) * introEase;
+      // Keep side orbiting icons fully within narrow phone viewports
+      const maxNarrowRx = Math.max(76, w * 0.5 - 52);
+      const rx = (isNarrow ? Math.min(118, Math.max(76, Math.min(maxNarrowRx, w * 0.34))) : Math.min(390, w * 0.37)) * introEase;
+      const ry = (isNarrow ? 30 : 50) * introEase;
 
       let bestIdx = 0;
       let bestCos = -2;
@@ -414,14 +417,14 @@ export const AppArcCarousel = memo(function AppArcCarousel({
             }
           }
         }}
-        className={`relative mx-auto flex h-[300px] w-full max-w-5xl items-end justify-center overflow-visible pb-12 outline-none select-none touch-pan-y sm:h-[360px] sm:pb-14 ${
+        className={`relative mx-auto flex h-[286px] w-full max-w-5xl items-end justify-center overflow-x-clip pb-12 outline-none select-none touch-pan-y sm:h-[360px] sm:pb-14 ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
         {/* Crisp orbital horizon ring */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 bottom-10 h-24 rounded-[100%] border border-white/[0.11] sm:inset-x-20 sm:h-28"
+          className="pointer-events-none absolute inset-x-4 bottom-10 h-20 rounded-[100%] border border-white/[0.11] sm:inset-x-20 sm:h-28"
         />
 
         {/* Pure radial-gradient stage floor glow (zero GPU blur cost!) */}
@@ -490,7 +493,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
                   glowRefs.current[index] = el;
                 }}
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-12 rounded-full will-change-[opacity]"
+                className="pointer-events-none absolute -inset-6 rounded-full will-change-[opacity] sm:-inset-12"
                 style={{
                   background: `radial-gradient(circle at 50% 44%, rgba(${glow.rgb}, 0.56) 0%, rgba(${glow.rgb}, 0.24) 30%, rgba(${glow.secondaryRgb}, 0.10) 52%, transparent 72%)`,
                 }}
@@ -569,15 +572,26 @@ export const AppArcCarousel = memo(function AppArcCarousel({
       {focusedProduct && (
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 text-center">
           <div className="space-y-1.5">
-            <p className="font-mono text-[11px] tracking-[0.12em] uppercase tabular-nums text-white/55">
-              {focusedProduct.categoryLabel}
-              {focusedProduct.isFlagship ? ' · 5 apps in 1' : ' · In Forge'}
-              {' · '}
-              {formatPrice(focusedProduct.price)}
-              {focusedProduct.media && focusedProduct.media.length > 0
-                ? ' · Live walkthrough'
-                : ''}
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-[11px] tracking-[0.12em] uppercase tabular-nums text-white/55">
+              <span>
+                {focusedProduct.categoryLabel}
+                {focusedProduct.isFlagship ? ' · 5 apps in 1' : ' · In Forge'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-rose-400/75 line-through">
+                  {formatPrice(focusedProduct.originalPrice)}
+                </span>
+                <span className="font-semibold text-emerald-400">
+                  {formatPrice(focusedProduct.price)}
+                </span>
+                <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-medium tracking-[0.06em] text-emerald-300">
+                  {getDiscountPercent(focusedProduct.price, focusedProduct.originalPrice)}% OFF
+                </span>
+              </span>
+              {focusedProduct.media && focusedProduct.media.length > 0 && (
+                <span>· Live walkthrough</span>
+              )}
+            </div>
             <p className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-3xl">
               {focusedProduct.name}
             </p>
@@ -601,28 +615,36 @@ export const AppArcCarousel = memo(function AppArcCarousel({
               onClick={() => onSelectProduct(focusedProduct)}
               {...SUBTLE_DARK_BUBBLE}
               tint="rgba(255, 255, 255, 0.09)"
-              className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-white"
-              style={{ color: '#ffffff', padding: '6px 8px 6px 24px' }}
+              className="group min-h-[44px] max-w-full gap-2.5 whitespace-nowrap text-[11px] font-semibold tracking-[0.07em] uppercase text-white sm:min-h-[46px] sm:gap-3 sm:text-xs sm:tracking-[0.08em]"
+              style={{ color: '#ffffff', padding: '5px 7px 5px 18px' }}
             >
-              <span>
-                {focusedProduct.media && focusedProduct.media.length > 0
-                  ? `Explore ${focusedProduct.shortName} walkthrough`
-                  : `View ${focusedProduct.shortName}`}
+              <span className="truncate">
+                {focusedProduct.media && focusedProduct.media.length > 0 ? (
+                  <>
+                    Explore {focusedProduct.shortName}
+                    <span className="hidden sm:inline"> walkthrough</span>
+                  </>
+                ) : (
+                  `View ${focusedProduct.shortName}`
+                )}
               </span>
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </SoapBubbleButton>
 
             {onAddToBag && onOpenBag && onOpenLibrary && (
-              <button
+              <StarBorder
                 type="button"
                 onClick={() => {
                   if (focusedOwned) onOpenLibrary();
                   else if (focusedInBag) onOpenBag();
                   else onAddToBag(focusedProduct.id);
                 }}
-                className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
+                color={`rgb(${focusedGlow.rgb})`}
+                speed="5s"
+                thickness={1}
+                innerClassName="min-h-[44px] px-4 text-xs font-medium"
               >
                 {focusedOwned ? (
                   <>
@@ -639,7 +661,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
                     </span>
                   </>
                 )}
-              </button>
+              </StarBorder>
             )}
 
             {!prefersReducedMotion && (
@@ -700,8 +722,8 @@ export const AppArcCarousel = memo(function AppArcCarousel({
             })}
           </div>
 
-          <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/40">
-            Drag to orbit · Hover pills to rotate · Click any icon to open its walkthrough
+          <p className="px-2 font-mono text-[10px] tracking-[0.1em] uppercase text-white/40 sm:tracking-[0.12em]">
+            Drag to orbit · Tap any icon to open its walkthrough
           </p>
         </div>
       )}

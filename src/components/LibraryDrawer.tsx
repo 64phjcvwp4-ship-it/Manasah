@@ -2,12 +2,15 @@ import { useEffect } from 'react';
 import { ArrowUpRight, Check, LogOut, X } from 'lucide-react';
 import { MALOXIE_PRODUCTS, formatPrice, type MaloxieProduct } from '../data/content';
 import { hasAccessToProduct, type OrderRecord, type UserAccount } from '../lib/store';
+import { PeekRating } from './PeekRating';
 
 interface LibraryDrawerProps {
   open: boolean;
   account: UserAccount | null;
   orders: OrderRecord[];
   ownedIds: Set<string>;
+  userRatings: Record<string, number>;
+  onRateProduct: (productId: string, rating: number) => void;
   onClose: () => void;
   onSignOut: () => void;
   onInspectProduct: (product: MaloxieProduct) => void;
@@ -30,6 +33,8 @@ export function LibraryDrawer({
   account,
   orders,
   ownedIds,
+  userRatings,
+  onRateProduct,
   onClose,
   onSignOut,
   onInspectProduct,
@@ -71,12 +76,12 @@ export function LibraryDrawer({
       />
 
       <aside className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-line bg-surface text-ink shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-6 sm:px-8">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-8 sm:py-6">
           <div className="space-y-1 min-w-0">
             <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
               My library
             </p>
-            <h2 className="truncate font-display text-3xl font-medium tracking-tight text-forest">
+            <h2 className="truncate font-display text-2xl font-medium tracking-tight text-forest sm:text-3xl">
               {account.name}
             </h2>
             <p className="truncate text-xs text-muted">{account.email}</p>
@@ -92,7 +97,7 @@ export function LibraryDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8 space-y-8">
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6 space-y-8">
           {/* Owned Apps */}
           <div className="space-y-4">
             <div className="flex items-baseline justify-between">
@@ -150,33 +155,48 @@ export function LibraryDrawer({
                         ? 'Included with Forge'
                         : 'Owned';
                   return (
-                    <button
-                      key={product.id}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onInspectProduct(product);
-                      }}
-                      className="group flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-canvas/70 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <img
-                          src={product.icon}
-                          alt={product.name}
-                          className="h-11 w-11 shrink-0 object-contain"
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate font-display text-xl font-medium text-forest">
-                            {product.name}
-                          </p>
-                          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-                            <Check className="h-3 w-3 text-forest" />
-                            <span>{statusLabel}</span>
-                          </p>
+                    <div key={product.id} className="py-3.5 space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onInspectProduct(product);
+                        }}
+                        className="group flex w-full items-center justify-between gap-4 text-left transition-colors hover:bg-canvas/70 rounded-xl cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <img
+                            src={product.icon}
+                            alt={product.name}
+                            className="h-11 w-11 shrink-0 object-contain"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-display text-xl font-medium text-forest">
+                              {product.name}
+                            </p>
+                            <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+                              <Check className="h-3 w-3 text-forest" />
+                              <span>{statusLabel}</span>
+                            </p>
+                          </div>
                         </div>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-forest" />
+                      </button>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 sm:pl-[58px]">
+                        <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-muted">
+                          Your rating
+                        </span>
+                        <PeekRating
+                          value={userRatings[product.id] ?? 0}
+                          onChange={(next) => onRateProduct(product.id, next)}
+                          color={product.isFlagship ? '#141916' : product.theme.primary}
+                          size="sm"
+                          tone="light"
+                          label={`Rate ${product.name}`}
+                        />
                       </div>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-forest" />
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -211,9 +231,16 @@ export function LibraryDrawer({
                         <Check className="h-3.5 w-3.5 text-forest" />
                         <span>{order.status}</span>
                       </span>
-                      <span className="font-mono text-sm font-medium tabular-nums text-forest">
-                        {formatPrice(order.total)}
-                      </span>
+                      <div className="flex items-baseline gap-1.5 font-mono text-sm tabular-nums">
+                        {order.originalTotal && order.originalTotal > order.total && (
+                          <span className="text-xs line-through text-rose-600/75">
+                            {formatPrice(order.originalTotal)}
+                          </span>
+                        )}
+                        <span className="font-semibold text-emerald-700">
+                          {formatPrice(order.total)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -222,7 +249,7 @@ export function LibraryDrawer({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-line bg-canvas/70 px-6 py-5 sm:px-8">
+        <div className="flex items-center justify-between border-t border-line bg-canvas/70 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-5">
           <button
             type="button"
             onClick={onSignOut}

@@ -15,6 +15,7 @@ export interface OrderItem {
   productId: string;
   name: string;
   price: number;
+  originalPrice?: number;
   billingSuffix?: string;
 }
 
@@ -23,6 +24,7 @@ export interface OrderRecord {
   userEmail: string;
   items: OrderItem[];
   total: number;
+  originalTotal?: number;
   createdAt: string;
   status: 'Confirmed';
 }
@@ -33,6 +35,7 @@ export interface CatalogEntry {
   shortName: string;
   subtitle: string;
   price: number;
+  originalPrice?: number;
   priceLabel: string;
   billingSuffix: string;
   icon: string;
@@ -51,6 +54,7 @@ export function getCatalogItem(id: string): CatalogEntry | undefined {
       shortName: product.shortName,
       subtitle: `${product.categoryLabel} · ${product.priceLabel}`,
       price: product.price,
+      originalPrice: product.originalPrice,
       priceLabel: product.priceLabel,
       billingSuffix: '',
       icon: product.icon,
@@ -67,6 +71,7 @@ export function getCatalogItem(id: string): CatalogEntry | undefined {
       shortName: plan.shortName,
       subtitle: plan.includesForge ? 'All apps + Forge · Monthly' : '5 standalone apps · Monthly',
       price: plan.price,
+      originalPrice: plan.originalPrice,
       priceLabel: plan.priceLabel,
       billingSuffix: plan.billingSuffix,
       icon: plan.icon,
@@ -197,3 +202,56 @@ export function generateOrderId(): string {
   const suffix = Math.floor(1000 + Math.random() * 9000);
   return `MLX-${suffix}`;
 }
+
+export interface AppRatingRecord {
+  userEmail: string;
+  productId: string;
+  rating: number;
+  updatedAt: string;
+}
+
+const RATINGS_KEY = 'maloxie_ratings_v1';
+
+export function loadRatings(): AppRatingRecord[] {
+  if (typeof window === 'undefined') return [];
+  const parsed = safeParse<AppRatingRecord[]>(
+    window.localStorage.getItem(RATINGS_KEY),
+    []
+  );
+  return Array.isArray(parsed)
+    ? parsed.filter(
+        (r) =>
+          r &&
+          typeof r.userEmail === 'string' &&
+          typeof r.productId === 'string' &&
+          typeof r.rating === 'number' &&
+          r.rating >= 1 &&
+          r.rating <= 5
+      )
+    : [];
+}
+
+export function saveRatings(ratings: AppRatingRecord[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings));
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
+}
+
+export function getUserRatingsMap(
+  ratings: AppRatingRecord[],
+  userEmail: string | null | undefined
+): Record<string, number> {
+  const map: Record<string, number> = {};
+  if (!userEmail) return map;
+  const normalized = userEmail.trim().toLowerCase();
+  for (const record of ratings) {
+    if (record.userEmail.trim().toLowerCase() === normalized) {
+      map[record.productId] = record.rating;
+    }
+  }
+  return map;
+}
+

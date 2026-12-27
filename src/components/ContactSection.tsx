@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
+import { AnimatedContent } from './AnimatedContent';
 import { MALOXIE_PRODUCTS, SUPPORT_EMAIL } from '../data/content';
 
 interface FormErrors {
@@ -73,14 +74,14 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-28"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-16 sm:px-10 sm:py-28"
     >
-      <div className="grid grid-cols-1 gap-12 border-t border-white/[0.09] pt-16 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-5 space-y-5">
+      <div className="grid grid-cols-1 gap-10 border-t border-white/[0.09] pt-14 sm:gap-12 sm:pt-16 lg:grid-cols-12 lg:gap-16">
+        <AnimatedContent distance={30} duration={0.75} className="lg:col-span-5 space-y-5">
           <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
             Concierge & support
           </p>
-          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance leading-[1.12]">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance leading-[1.12]">
             Questions before you buy
           </h2>
           <p className="max-w-md text-[15px] leading-relaxed text-white/60">
@@ -89,15 +90,15 @@ export function ContactSection({
           <div className="pt-4 space-y-2 text-sm text-white/55">
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="inline-block font-medium text-white underline underline-offset-4 decoration-white/30 transition-colors hover:decoration-white"
+              className="inline-block break-all font-medium text-white underline underline-offset-4 decoration-white/30 transition-colors hover:decoration-white"
             >
               {SUPPORT_EMAIL}
             </a>
             <p>Direct replies for licensing, bundles, and app questions.</p>
           </div>
-        </div>
+        </AnimatedContent>
 
-        <div className="lg:col-span-7">
+        <AnimatedContent distance={36} duration={0.8} delay={0.1} className="lg:col-span-7">
           {submittedInfo ? (
             <div
               className="rounded-[26px] border border-white/[0.12] p-8 sm:p-10 space-y-4 backdrop-blur-2xl"
@@ -130,7 +131,7 @@ export function ContactSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-[26px] border border-white/[0.11] p-6 backdrop-blur-2xl sm:p-10 space-y-6"
+              className="rounded-[24px] border border-white/[0.11] p-5 backdrop-blur-2xl sm:rounded-[26px] sm:p-10 space-y-6"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
@@ -249,8 +250,8 @@ export function ContactSection({
                   type="submit"
                   {...SUBTLE_DARK_BUBBLE}
                   tint="rgba(255, 255, 255, 0.1)"
-                  className="group min-h-[46px] gap-3 whitespace-nowrap text-xs font-semibold tracking-wide uppercase text-white"
-                  style={{ color: '#ffffff', padding: '6px 8px 6px 24px' }}
+                  className="group min-h-[46px] max-w-full gap-2.5 whitespace-nowrap text-[11px] font-semibold tracking-wide uppercase text-white sm:gap-3 sm:text-xs"
+                  style={{ color: '#ffffff', padding: '6px 8px 6px 20px' }}
                 >
                   <span>Ask about {selectedProduct.shortName}</span>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
@@ -263,7 +264,7 @@ export function ContactSection({
               </div>
             </form>
           )}
-        </div>
+        </AnimatedContent>
       </div>
     </section>
   );

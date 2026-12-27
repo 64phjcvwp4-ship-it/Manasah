@@ -81,14 +81,14 @@ export function AuthModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-line bg-surface p-7 text-ink shadow-[0_32px_90px_rgba(7,9,8,0.35)] sm:p-9">
+      <div className="relative z-10 max-h-[90svh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-surface p-5 text-ink shadow-[0_32px_90px_rgba(7,9,8,0.35)] sm:p-9">
         <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
-              <Lock className="h-3 w-3" />
+              <Lock className="h-3 w-3 shrink-0" />
               <span>{isCheckout ? 'Checkout sign in' : 'Maloxie account'}</span>
             </p>
-            <h2 className="font-display text-3xl font-medium tracking-tight text-forest text-balance leading-[1.08]">
+            <h2 className="font-display text-2xl font-medium tracking-tight text-forest text-balance leading-[1.1] sm:text-3xl">
               {isCheckout ? 'Sign in to buy' : 'Access your library'}
             </h2>
           </div>

@@ -4,6 +4,8 @@ import { Navbar } from './components/Navbar';
 import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
 import { AppArcCarousel } from './components/AppArcCarousel';
+import { AnimatedContent } from './components/AnimatedContent';
+import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
 
 const ProductWalkthroughPage = lazy(() =>
@@ -25,14 +27,22 @@ import { EnamelBadge } from './components/enamel-badge';
 import { SUBTLE_DARK_BUBBLE } from './components/soap-bubble/subtle-preset';
 import {
   COMPARISON_POINTS,
+  FORGE_BUNDLE_DISCOUNT_PERCENT,
+  FORGE_ORIGINAL_SAVINGS,
+  FORGE_PER_APP_PRICE,
   FORGE_PRODUCT,
   FORGE_SAVINGS,
   MALOXIE_PRODUCTS,
   PRODUCT_FILTERS,
+  SALE_EXPIRES_LABEL,
+  SALE_EXPIRES_SHORT,
+  SALE_LABEL,
+  STANDALONE_ORIGINAL_TOTAL,
   STANDALONE_PRODUCTS,
-  STANDALONE_TOTAL_VALUE,
   SUBSCRIPTION_PLANS,
   formatPrice,
+  getDiscountPercent,
+  getSavings,
   type MaloxieProduct,
   type ProductCategory,
 } from './data/content';
@@ -40,13 +50,17 @@ import {
   generateOrderId,
   getCatalogItem,
   getOwnedProductIds,
+  getUserRatingsMap,
   hasAccessToProduct,
   loadAccount,
   loadBag,
   loadOrders,
+  loadRatings,
   saveAccount,
   saveBag,
   saveOrders,
+  saveRatings,
+  type AppRatingRecord,
   type CatalogEntry,
   type OrderRecord,
   type UserAccount,
@@ -78,6 +92,7 @@ export default function App() {
   // Storefront state: visitors browse freely and sign in only when purchasing or opening their library.
   const [account, setAccount] = useState<UserAccount | null>(() => loadAccount());
   const [orders, setOrders] = useState<OrderRecord[]>(() => loadOrders());
+  const [ratings, setRatings] = useState<AppRatingRecord[]>(() => loadRatings());
   const [bagIds, setBagIds] = useState<string[]>(() => loadBag());
   const [bagOpen, setBagOpen] = useState(false);
   const [bagStep, setBagStep] = useState<BagStep>('bag');
@@ -129,6 +144,11 @@ export default function App() {
   );
   const ownsForge = ownedIds.has('forge') || ownedIds.has('sub-all');
 
+  const userRatings = useMemo(
+    () => getUserRatingsMap(ratings, account?.email),
+    [ratings, account?.email]
+  );
+
   useEffect(() => {
     saveAccount(account);
   }, [account]);
@@ -136,6 +156,10 @@ export default function App() {
   useEffect(() => {
     saveOrders(orders);
   }, [orders]);
+
+  useEffect(() => {
+    saveRatings(ratings);
+  }, [ratings]);
 
   useEffect(() => {
     saveBag(bagIds);
@@ -150,6 +174,38 @@ export default function App() {
       setToastMessage(null);
     }, 3200);
   }, []);
+
+  const handleRateProduct = useCallback(
+    (productId: string, rating: number) => {
+      if (!account) return;
+      const normalizedEmail = account.email.trim().toLowerCase();
+      setRatings((prev) => {
+        const filtered = prev.filter(
+          (r) =>
+            !(
+              r.userEmail.trim().toLowerCase() === normalizedEmail &&
+              r.productId === productId
+            )
+        );
+        return [
+          {
+            userEmail: account.email,
+            productId,
+            rating,
+            updatedAt: new Date().toISOString(),
+          },
+          ...filtered,
+        ];
+      });
+      const entry = getCatalogItem(productId);
+      showToast(
+        entry
+          ? `Rated ${entry.shortName} ${rating}/5`
+          : `Saved your ${rating}/5 rating`
+      );
+    },
+    [account, showToast]
+  );
 
   useEffect(() => {
     return () => {
@@ -343,17 +399,23 @@ export default function App() {
         productId: entry.id,
         name: entry.name,
         price: entry.price,
+        originalPrice: entry.originalPrice,
         billingSuffix: entry.billingSuffix || undefined,
       }));
 
     if (items.length === 0) return;
 
     const total = items.reduce((sum, item) => sum + item.price, 0);
+    const originalTotal = items.reduce(
+      (sum, item) => sum + (item.originalPrice ?? item.price),
+      0
+    );
     const newOrder: OrderRecord = {
       id: generateOrderId(),
       userEmail: account.email,
       items,
       total,
+      originalTotal,
       createdAt: new Date().toISOString(),
       status: 'Confirmed',
     };
@@ -397,7 +459,7 @@ export default function App() {
   const forgeInBag = bagIds.includes('forge');
 
   return (
-    <div id="top" className="relative min-h-screen bg-obsidian text-ink">
+    <div id="top" className="relative min-h-screen overflow-x-clip bg-obsidian text-ink">
       {activeProduct ? (
         <Suspense fallback={<div className="min-h-screen bg-[#050506]" />}>
           <ProductWalkthroughPage
@@ -408,6 +470,8 @@ export default function App() {
             ownsForge={ownsForge}
             bagCount={bagIds.length}
             ownedIds={ownedIds}
+            userRating={userRatings[activeProduct.id] ?? 0}
+            onRateProduct={account ? handleRateProduct : undefined}
             onBack={closeWalkthrough}
             onSelectProduct={openWalkthrough}
             onBuyNow={handleBuyNow}
@@ -452,10 +516,10 @@ export default function App() {
             aria-label="Maloxie scenic opening"
             className="relative flex min-h-[100svh] w-full flex-col justify-end"
           >
-            <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-4 px-6 pb-8 sm:px-10 sm:pb-10">
+            <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-3 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-10">
               <a
                 href="#explore"
-                className="inline-flex min-h-[40px] items-center gap-2.5 font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] transition-colors hover:text-white whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center gap-2 font-mono text-[10px] font-medium tracking-[0.1em] uppercase text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] transition-colors hover:text-white whitespace-nowrap sm:gap-2.5 sm:text-[11px] sm:tracking-[0.14em]"
               >
                 <span>Scroll to discover</span>
                 <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
@@ -466,7 +530,7 @@ export default function App() {
           </section>
 
           {/* Main seamless obsidian editorial canvas revealed on scroll */}
-          <div className="relative bg-[#050506] text-white">
+          <div className="relative overflow-x-clip bg-[#050506] text-white">
             {/* Subtle radial top glow illuminating the monumental masthead & 3D orbit */}
             <div
               aria-hidden="true"
@@ -476,22 +540,27 @@ export default function App() {
             {/* Monumental Editorial Masthead Band */}
             <section
               id="explore"
-              className="relative scroll-mt-20 mx-auto w-full max-w-7xl px-6 pb-16 pt-24 sm:px-10 sm:pb-20 sm:pt-32"
+              className="relative scroll-mt-20 mx-auto w-full max-w-7xl px-4 pb-14 pt-20 sm:px-10 sm:pb-20 sm:pt-32"
             >
-              {/* Full-width serif masthead */}
-              <div className="space-y-2 pb-12 sm:pb-16">
-                <p className="font-display text-[clamp(2.5rem,9vw,8.25rem)] font-medium leading-[0.94] tracking-[-0.02em] text-white uppercase select-none">
+              {/* Full-width display masthead */}
+              <AnimatedContent distance={32} duration={0.85} className="space-y-2 pb-10 sm:pb-16">
+                <p className="font-display text-[clamp(2rem,9vw,8.25rem)] font-medium leading-[0.94] tracking-[-0.02em] text-white uppercase select-none break-words">
                   Maloxie
                 </p>
-                <p className="pl-1 font-sans text-xs font-medium tracking-[0.42em] uppercase text-white/50 sm:text-sm">
+                <p className="pl-0.5 font-sans text-[11px] font-medium tracking-[0.28em] uppercase text-white/50 sm:pl-1 sm:text-sm sm:tracking-[0.42em]">
                   Personal Suite
                 </p>
-              </div>
+              </AnimatedContent>
 
-              <div className="grid grid-cols-1 gap-8 border-t border-white/[0.10] pt-12 lg:grid-cols-12 lg:items-end lg:gap-10">
+              <AnimatedContent
+                distance={28}
+                duration={0.75}
+                delay={0.08}
+                className="grid grid-cols-1 gap-8 border-t border-white/[0.10] pt-10 sm:pt-12 lg:grid-cols-12 lg:items-end lg:gap-10"
+              >
                 {/* Left: Editorial headline */}
-                <div className="lg:col-span-7 space-y-6">
-                  <h1 className="font-display text-[clamp(1.85rem,3.5vw,3.1rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white uppercase text-balance">
+                <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+                  <h1 className="font-display text-[clamp(1.38rem,4.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.025em] text-white uppercase text-balance">
                     Build a calmer tomorrow
                   </h1>
                   <p className="max-w-lg text-[15px] leading-relaxed text-white/60 sm:text-base">
@@ -526,16 +595,25 @@ export default function App() {
                     </SoapBubbleButton>
                     <a
                       href="#forge"
-                      className="inline-flex min-h-[44px] items-center whitespace-nowrap text-xs font-medium tracking-[0.08em] uppercase text-white/80 underline underline-offset-8 decoration-white/25 transition-colors hover:text-white hover:decoration-white tabular-nums"
+                      className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.08em] uppercase text-white/80 underline underline-offset-8 decoration-white/25 transition-colors hover:text-white hover:decoration-white tabular-nums"
                     >
-                      Forge bundle · {formatPrice(FORGE_PRODUCT.price)}
+                      <span>Forge</span>
+                      <span className="text-rose-400/75 line-through">
+                        {formatPrice(FORGE_PRODUCT.originalPrice)}
+                      </span>
+                      <span className="font-semibold text-emerald-400">
+                        {formatPrice(FORGE_PRODUCT.price)}
+                      </span>
+                      <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300 no-underline">
+                        50% OFF
+                      </span>
                     </a>
                   </div>
                 </div>
-              </div>
+              </AnimatedContent>
 
               {/* Full-width sweeping 3D curved arc of the 6 real Maloxie app icons */}
-              <div className="mt-14 pt-6 sm:mt-16">
+              <AnimatedContent distance={30} scale={0.97} duration={0.85} delay={0.1} className="mt-14 pt-6 sm:mt-16">
                 <AppArcCarousel
                   products={MALOXIE_PRODUCTS}
                   ownedIds={ownedIds}
@@ -545,7 +623,7 @@ export default function App() {
                   onOpenBag={handleOpenBag}
                   onOpenLibrary={() => setLibraryOpen(true)}
                 />
-              </div>
+              </AnimatedContent>
             </section>
 
             {/* Dark obsidian editorial band housing #about, #forge, and #apps matching reference aesthetic */}
@@ -559,13 +637,16 @@ export default function App() {
               {/* 3-Column Frosted Obsidian Pillar Boards */}
               <section
                 id="about"
-                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 pb-16 pt-20 sm:px-10 sm:pt-24"
+                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 pb-14 pt-16 sm:px-10 sm:pb-16 sm:pt-24"
               >
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  {COMPARISON_POINTS.map((point) => (
-                    <div
+                  {COMPARISON_POINTS.map((point, idx) => (
+                    <AnimatedContent
                       key={point.index}
-                      className="flex flex-col justify-between gap-6 rounded-[24px] border border-white/[0.11] p-7 sm:p-8 backdrop-blur-2xl"
+                      distance={34}
+                      duration={0.7}
+                      delay={idx * 0.08}
+                      className="flex h-full flex-col justify-between gap-6 rounded-[24px] border border-white/[0.11] p-5 sm:p-8 backdrop-blur-2xl"
                       style={{
                         background:
                           'linear-gradient(180deg, rgba(255,255,255,0.065) 0%, rgba(16,16,18,0.86) 44%, rgba(9,9,11,0.97) 100%)',
@@ -583,7 +664,7 @@ export default function App() {
                           {point.summary}
                         </p>
                       </div>
-                    </div>
+                    </AnimatedContent>
                   ))}
                 </div>
               </section>
@@ -591,10 +672,13 @@ export default function App() {
               {/* Featured Flagship Spotlight: Maloxie Forge (Frosted obsidian glass board) */}
               <section
                 id="forge"
-                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-12 sm:px-10 sm:py-16"
+                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-10 sm:px-10 sm:py-16"
               >
-                <div
-                  className="rounded-[28px] border border-white/[0.12] p-7 text-white backdrop-blur-2xl shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:p-10 lg:p-14"
+                <AnimatedContent
+                  distance={42}
+                  scale={0.98}
+                  duration={0.85}
+                  className="rounded-[24px] border border-white/[0.12] p-5 text-white backdrop-blur-2xl shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:rounded-[28px] sm:p-10 lg:p-14"
                   style={{
                     background:
                       'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.88) 38%, rgba(8,8,10,0.98) 100%)',
@@ -632,26 +716,30 @@ export default function App() {
                           </span>
                         </div>
                         <div className="space-y-1.5">
-                          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/55">
-                            Flagship · All 5 apps in one
-                          </p>
-                          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-white uppercase sm:text-4xl text-balance">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/55">
+                              Flagship · All 5 apps in one
+                            </p>
+                            <span className="rounded border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] uppercase text-emerald-300">
+                              {FORGE_BUNDLE_DISCOUNT_PERCENT}% off value · ${FORGE_PER_APP_PRICE}/app
+                            </span>
+                            <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/48">
+                              {SALE_EXPIRES_SHORT}
+                            </span>
+                          </div>
+                          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white uppercase sm:text-4xl text-balance">
                             {FORGE_PRODUCT.name}
                           </h2>
                           <div className="flex flex-wrap items-baseline gap-3 pt-1">
-                            <span className="font-sans text-3xl font-semibold tracking-tight tabular-nums text-white sm:text-4xl">
+                            <span className="font-sans text-3xl font-semibold tracking-tight tabular-nums text-emerald-400 sm:text-4xl">
                               {formatPrice(FORGE_PRODUCT.price)}
                             </span>
-                            {FORGE_SAVINGS > 0 && (
-                              <>
-                                <span className="font-mono text-sm line-through tabular-nums text-white/40">
-                                  {formatPrice(STANDALONE_TOTAL_VALUE)}
-                                </span>
-                                <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-white/70">
-                                  Save {formatPrice(FORGE_SAVINGS)}
-                                </span>
-                              </>
-                            )}
+                            <span className="font-mono text-base line-through tabular-nums text-rose-400/75">
+                              {formatPrice(FORGE_PRODUCT.originalPrice)}
+                            </span>
+                            <span className="font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-emerald-300 tabular-nums">
+                              Save {formatPrice(FORGE_ORIGINAL_SAVINGS)} vs {formatPrice(STANDALONE_ORIGINAL_TOTAL)} separately
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -702,16 +790,19 @@ export default function App() {
                               </span>
                             </SoapBubbleButton>
 
-                            <button
+                            <StarBorder
                               type="button"
                               onClick={() =>
                                 forgeInBag ? handleOpenBag() : handleAddToBag(FORGE_PRODUCT.id)
                               }
-                              className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.05] px-5 py-2 text-xs font-medium tracking-[0.08em] uppercase text-white transition-colors hover:border-white/35 hover:bg-white/[0.12] cursor-pointer"
+                              color="rgba(255, 255, 255, 0.92)"
+                              speed="5.5s"
+                              thickness={1}
+                              innerClassName="min-h-[46px] px-5 text-xs font-medium tracking-[0.08em] uppercase"
                             >
                               <ShoppingBag className="h-3.5 w-3.5" />
                               <span>{forgeInBag ? 'View bag' : 'Add to bag'}</span>
-                            </button>
+                            </StarBorder>
                           </>
                         )}
 
@@ -732,8 +823,8 @@ export default function App() {
                         <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/55">
                           Included inside Forge
                         </p>
-                        <span className="font-mono text-[11px] tabular-nums text-white/50">
-                          {formatPrice(STANDALONE_TOTAL_VALUE)} value
+                        <span className="font-mono text-[11px] tabular-nums text-rose-400/80 line-through">
+                          {formatPrice(STANDALONE_ORIGINAL_TOTAL)} regular
                         </span>
                       </div>
                       <div className="divide-y divide-white/[0.08]">
@@ -753,7 +844,7 @@ export default function App() {
                                 className="h-10 w-10 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
                               />
                               <div className="min-w-0">
-                                <p className="font-display text-lg font-medium text-white truncate">
+                                <p className="font-display text-base font-medium text-white truncate sm:text-lg">
                                   {app.name}
                                 </p>
                                 <p className="text-xs text-white/55 truncate">
@@ -761,10 +852,15 @@ export default function App() {
                                 </p>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2.5 shrink-0">
-                              <span className="font-mono text-xs tabular-nums text-white/60">
-                                {formatPrice(app.price)}
-                              </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <div className="flex items-baseline gap-1.5 font-mono text-xs tabular-nums">
+                                <span className="text-rose-400/70 line-through">
+                                  {formatPrice(app.originalPrice)}
+                                </span>
+                                <span className="font-medium text-emerald-400">
+                                  {formatPrice(app.price)}
+                                </span>
+                              </div>
                               <ArrowUpRight className="h-4 w-4 text-white/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
                             </div>
                           </button>
@@ -772,21 +868,21 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </AnimatedContent>
               </section>
 
               {/* Overlapping Frosted Obsidian Glass Boards Grid (echoing IMG_4450 reference) */}
               <section
                 id="apps"
-                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 sm:py-28"
+                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-16 sm:px-10 sm:py-28"
               >
                 {/* Floating dark glass billing toggle & category filters above headline */}
                 <div className="mb-10 flex flex-col items-center gap-4 text-center">
-                  <div className="flex flex-wrap items-center justify-center gap-3">
+                  <div className="flex w-full flex-wrap items-center justify-center gap-3">
                     <div
                       role="tablist"
                       aria-label="Choose billing option"
-                      className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.06] p-1.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+                      className="inline-flex max-w-full items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.06] p-1.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
                     >
                       <button
                         type="button"
@@ -820,7 +916,7 @@ export default function App() {
                       <div
                         role="tablist"
                         aria-label="Filter Maloxie products"
-                        className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/[0.12] bg-white/[0.04] p-1.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+                        className="inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-1.5 backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.45)] sm:rounded-full"
                       >
                         {PRODUCT_FILTERS.map((filter) => {
                           const isActive = selectedCategory === filter.id;
@@ -831,7 +927,7 @@ export default function App() {
                               role="tab"
                               aria-selected={isActive}
                               onClick={() => setSelectedCategory(filter.id)}
-                              className={`min-h-[34px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                              className={`min-h-[34px] whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer sm:px-4 ${
                                 isActive
                                   ? 'bg-white text-[#070709] shadow-[0_2px_12px_rgba(255,255,255,0.22)]'
                                   : 'text-white/65 hover:text-white'
@@ -845,10 +941,15 @@ export default function App() {
                     )}
                   </div>
 
+                  <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-2xl border border-emerald-400/30 bg-emerald-500/12 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-emerald-300 sm:rounded-full">
+                    <span>{SALE_LABEL}</span>
+                    <span className="text-emerald-200/70">·</span>
+                    <span className="text-emerald-200/90">{SALE_EXPIRES_LABEL}</span>
+                  </p>
                   <p className="max-w-xl text-sm leading-relaxed text-white/55">
                     {billingMode === 'onetime'
-                      ? 'Buy any single app for $14, grab Maloxie Forge for $30 one-time, or switch to Monthly Plans for all-in flexibility.'
-                      : 'Choose all 5 standalone apps for $13/month (excluding Maloxie Forge), or unlock everything including Maloxie Forge for $20/month.'}
+                      ? 'Every single app is $14 (was $28). Grab Maloxie Forge for $30 (was $60)—just $6 per app, saving $110 vs regular pricing.'
+                      : 'All 5 standalone apps are $13/mo (was $26/mo), or unlock everything including Maloxie Forge for $20/mo (was $40/mo).'}
                   </p>
                 </div>
 
@@ -858,7 +959,7 @@ export default function App() {
                     aria-hidden="true"
                     className="pointer-events-none relative z-0 flex justify-center overflow-hidden select-none"
                   >
-                    <h2 className="font-sans text-[clamp(3.8rem,13.5vw,10.5rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white whitespace-nowrap">
+                    <h2 className="font-sans text-[clamp(2.9rem,15vw,10.5rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white whitespace-nowrap">
                       Pricing
                     </h2>
                   </div>
@@ -867,16 +968,23 @@ export default function App() {
                     <>
                       {/* Overlapping 3-column frosted obsidian glass boards */}
                       <div className="relative z-10 -mt-10 grid grid-cols-1 gap-5 sm:-mt-16 md:grid-cols-2 lg:-mt-20 lg:grid-cols-3">
-                        {filteredProducts.map((product) => {
+                        {filteredProducts.map((product, idx) => {
                           const { theme } = product;
                           const isOwned = hasAccessToProduct(product.id, ownedIds);
                           const inBag = bagIds.includes(product.id);
                           const isFeatured = Boolean(product.isFlagship);
 
                           return (
-                            <article
+                            <AnimatedContent
                               key={product.id}
-                              className={`group flex h-full flex-col justify-between rounded-[26px] border p-7 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:p-8 ${
+                              distance={34}
+                              duration={0.7}
+                              delay={(idx % 3) * 0.07}
+                              threshold={0.05}
+                              className="h-full"
+                            >
+                            <article
+                              className={`group flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:rounded-[26px] sm:p-8 ${
                                 isFeatured
                                   ? 'border-white/[0.18]'
                                   : 'border-white/[0.11] hover:border-white/[0.20]'
@@ -916,21 +1024,33 @@ export default function App() {
                                     />
                                   </div>
 
-                                  <div className="mt-6 flex items-baseline gap-2.5">
-                                    <span className="font-sans text-4xl font-semibold tracking-tight tabular-nums text-white sm:text-[44px]">
-                                      {formatPrice(product.price)}
-                                    </span>
-                                    <span className="font-mono text-[11px] tracking-[0.06em] uppercase text-white/48">
-                                      {product.priceLabel}
-                                    </span>
-                                    {isOwned && (
-                                      <span
-                                        className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-white"
-                                      >
-                                        <Check className="h-3 w-3" />
-                                        Owned
+                                  <div className="mt-6 space-y-1.5">
+                                    <div className="flex flex-wrap items-baseline gap-2.5">
+                                      <span className="font-sans text-4xl font-semibold tracking-tight tabular-nums text-emerald-400 sm:text-[44px]">
+                                        {formatPrice(product.price)}
                                       </span>
-                                    )}
+                                      <span className="font-mono text-lg line-through tabular-nums text-rose-400/75">
+                                        {formatPrice(product.originalPrice)}
+                                      </span>
+                                      <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                                        {getDiscountPercent(product.price, product.originalPrice)}% OFF
+                                      </span>
+                                      {isOwned && (
+                                        <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-white">
+                                          <Check className="h-3 w-3" />
+                                          Owned
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-white/48 tabular-nums">
+                                      <span className="text-emerald-300/90">
+                                        {isFeatured
+                                          ? `Save ${formatPrice(FORGE_SAVINGS)} vs bundle · $${FORGE_PER_APP_PRICE}/app`
+                                          : `Save ${formatPrice(getSavings(product.price, product.originalPrice))}`}
+                                      </span>
+                                      {' · '}
+                                      {product.priceLabel}
+                                    </p>
                                   </div>
                                 </button>
 
@@ -970,18 +1090,22 @@ export default function App() {
                                     <span>Open in library</span>
                                   </button>
                                 ) : (
-                                  <button
+                                  <StarBorder
                                     type="button"
                                     onClick={() =>
                                       inBag ? handleOpenBag() : handleAddToBag(product.id)
                                     }
-                                    className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-[0.02em] transition-all cursor-pointer ${
+                                    color={isFeatured ? 'rgba(255, 255, 255, 0.95)' : theme.primary}
+                                    speed={isFeatured ? '4.8s' : '5.5s'}
+                                    thickness={isFeatured ? 1.5 : 1}
+                                    className="w-full"
+                                    innerClassName={
                                       isFeatured
-                                        ? 'bg-white text-[#08080a] shadow-[0_0_28px_rgba(255,255,255,0.22)] hover:bg-white/90'
+                                        ? 'min-h-[46px] !border-transparent !bg-white px-5 py-2.5 text-xs font-semibold tracking-[0.02em] !text-[#08080a] hover:!bg-white/92'
                                         : inBag
-                                          ? 'border border-white/35 bg-white/[0.14] text-white hover:bg-white/[0.20]'
-                                          : 'border border-white/[0.14] bg-white/[0.04] text-white hover:border-white/30 hover:bg-white/[0.10]'
-                                    }`}
+                                          ? 'min-h-[46px] !border-white/30 !bg-[#1b1b22] px-5 py-2.5 text-xs font-semibold tracking-[0.02em] text-white hover:!bg-[#24242c]'
+                                          : 'min-h-[46px] px-5 py-2.5 text-xs font-semibold tracking-[0.02em] text-white'
+                                    }
                                   >
                                     <span>
                                       {inBag
@@ -990,7 +1114,7 @@ export default function App() {
                                           ? 'Get Forge Suite'
                                           : `Add ${product.shortName}`}
                                     </span>
-                                  </button>
+                                  </StarBorder>
                                 )}
 
                                 <div className="flex items-center justify-between px-1 text-[11px]">
@@ -1019,6 +1143,7 @@ export default function App() {
                                 </div>
                               </div>
                             </article>
+                            </AnimatedContent>
                           );
                         })}
                       </div>
@@ -1031,7 +1156,7 @@ export default function App() {
                           return (
                             <div
                               key={plan.id}
-                              className={`flex flex-col justify-between gap-6 rounded-[24px] border p-6 backdrop-blur-2xl sm:flex-row sm:items-center sm:p-7 ${
+                              className={`flex flex-col justify-between gap-5 rounded-[24px] border p-5 backdrop-blur-2xl sm:flex-row sm:items-center sm:gap-6 sm:p-7 ${
                                 plan.isFeatured
                                   ? 'border-white/[0.18]'
                                   : 'border-white/[0.11]'
@@ -1044,19 +1169,29 @@ export default function App() {
                               }}
                             >
                               <div className="space-y-1.5 min-w-0">
-                                <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/50">
-                                  {plan.badge}
-                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/50">
+                                    {plan.badge}
+                                  </p>
+                                  <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                                    {getDiscountPercent(plan.price, plan.originalPrice)}% OFF
+                                  </span>
+                                </div>
                                 <div className="flex flex-wrap items-baseline gap-2.5">
                                   <h3 className="font-display text-2xl font-medium text-white">
                                     {plan.name}
                                   </h3>
-                                  <span className="font-sans text-xl font-semibold tabular-nums text-white">
-                                    {formatPrice(plan.price)}
-                                    <span className="text-xs font-normal text-white/50">
-                                      {plan.billingSuffix}
+                                  <div className="flex items-baseline gap-1.5 tabular-nums">
+                                    <span className="font-mono text-xs line-through text-rose-400/75">
+                                      {formatPrice(plan.originalPrice)}
                                     </span>
-                                  </span>
+                                    <span className="font-sans text-xl font-semibold text-emerald-400">
+                                      {formatPrice(plan.price)}
+                                      <span className="text-xs font-normal text-white/50">
+                                        {plan.billingSuffix}
+                                      </span>
+                                    </span>
+                                  </div>
                                 </div>
                                 <p className="text-xs leading-relaxed text-white/58">
                                   {plan.includesForge
@@ -1065,7 +1200,7 @@ export default function App() {
                                 </p>
                               </div>
 
-                              <button
+                              <StarBorder
                                 type="button"
                                 onClick={() =>
                                   isSubscribed
@@ -1074,18 +1209,22 @@ export default function App() {
                                       ? handleOpenBag()
                                       : handleBuyNow(plan.id)
                                 }
-                                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold tracking-[0.02em] transition-all cursor-pointer ${
+                                color="rgba(255, 255, 255, 0.92)"
+                                speed={plan.isFeatured ? '4.8s' : '6s'}
+                                thickness={plan.isFeatured ? 1.5 : 1}
+                                className="shrink-0"
+                                innerClassName={
                                   plan.isFeatured
-                                    ? 'bg-white text-[#08080a] shadow-[0_0_24px_rgba(255,255,255,0.18)] hover:bg-white/90'
-                                    : 'border border-white/[0.16] bg-white/[0.06] text-white hover:border-white/35 hover:bg-white/[0.12]'
-                                }`}
+                                    ? 'min-h-[44px] !border-transparent !bg-white px-5 py-2 text-xs font-semibold tracking-[0.02em] !text-[#08080a] hover:!bg-white/92'
+                                    : 'min-h-[44px] px-5 py-2 text-xs font-semibold tracking-[0.02em] text-white'
+                                }
                               >
                                 {isSubscribed
                                   ? 'Active'
                                   : inBag
                                     ? 'View in bag'
                                     : `Start ${formatPrice(plan.price)}/mo`}
-                              </button>
+                              </StarBorder>
                             </div>
                           );
                         })}
@@ -1094,15 +1233,22 @@ export default function App() {
                   ) : (
                     /* Dramatic 2-column frosted obsidian Monthly Subscription boards overlapping Pricing */
                     <div className="relative z-10 mx-auto -mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:-mt-16 md:grid-cols-2 lg:-mt-20">
-                      {SUBSCRIPTION_PLANS.map((plan) => {
+                      {SUBSCRIPTION_PLANS.map((plan, idx) => {
                         const isSubscribed = ownedIds.has(plan.id);
                         const inBag = bagIds.includes(plan.id);
                         const isFeatured = Boolean(plan.isFeatured);
 
                         return (
-                          <article
+                          <AnimatedContent
                             key={plan.id}
-                            className={`flex h-full flex-col justify-between rounded-[26px] border p-7 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:p-9 ${
+                            distance={34}
+                            duration={0.7}
+                            delay={idx * 0.09}
+                            threshold={0.05}
+                            className="h-full"
+                          >
+                          <article
+                            className={`flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:rounded-[26px] sm:p-9 ${
                               isFeatured
                                 ? 'border-white/[0.20]'
                                 : 'border-white/[0.11] hover:border-white/[0.20]'
@@ -1134,13 +1280,24 @@ export default function App() {
                                 )}
                               </div>
 
-                              <div className="mt-6 flex items-baseline gap-1.5">
-                                <span className="font-sans text-5xl font-semibold tracking-tight tabular-nums text-white">
-                                  {formatPrice(plan.price)}
-                                </span>
-                                <span className="font-mono text-sm text-white/50">
-                                  {plan.billingSuffix}
-                                </span>
+                              <div className="mt-6 space-y-1.5">
+                                <div className="flex flex-wrap items-baseline gap-2.5">
+                                  <span className="font-sans text-5xl font-semibold tracking-tight tabular-nums text-emerald-400">
+                                    {formatPrice(plan.price)}
+                                  </span>
+                                  <span className="font-mono text-lg line-through tabular-nums text-rose-400/75">
+                                    {formatPrice(plan.originalPrice)}
+                                  </span>
+                                  <span className="font-mono text-sm text-white/50">
+                                    {plan.billingSuffix}
+                                  </span>
+                                  <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+                                    {getDiscountPercent(plan.price, plan.originalPrice)}% OFF
+                                  </span>
+                                </div>
+                                <p className="font-mono text-[10px] font-medium tracking-[0.08em] uppercase text-emerald-300/90 tabular-nums">
+                                  Save {formatPrice(getSavings(plan.price, plan.originalPrice))}/mo while on launch sale
+                                </p>
                               </div>
                               <p className="mt-2.5 text-[13px] leading-relaxed text-white/60">
                                 {plan.description}
@@ -1164,7 +1321,7 @@ export default function App() {
                             </div>
 
                             <div className="mt-9 space-y-3">
-                              <button
+                              <StarBorder
                                 type="button"
                                 onClick={() =>
                                   isSubscribed
@@ -1173,11 +1330,15 @@ export default function App() {
                                       ? handleOpenBag()
                                       : handleBuyNow(plan.id)
                                 }
-                                className={`flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-[0.02em] transition-all cursor-pointer ${
+                                color="rgba(255, 255, 255, 0.95)"
+                                speed={isFeatured ? '4.8s' : '5.8s'}
+                                thickness={isFeatured ? 1.5 : 1}
+                                className="w-full"
+                                innerClassName={
                                   isFeatured
-                                    ? 'bg-white text-[#08080a] shadow-[0_0_28px_rgba(255,255,255,0.22)] hover:bg-white/90'
-                                    : 'border border-white/[0.14] bg-white/[0.04] text-white hover:border-white/30 hover:bg-white/[0.10]'
-                                }`}
+                                    ? 'min-h-[46px] !border-transparent !bg-white px-5 py-2.5 text-xs font-semibold tracking-[0.02em] !text-[#08080a] hover:!bg-white/92'
+                                    : 'min-h-[46px] px-5 py-2.5 text-xs font-semibold tracking-[0.02em] text-white'
+                                }
                               >
                                 {isSubscribed
                                   ? 'Manage in library'
@@ -1186,12 +1347,13 @@ export default function App() {
                                     : isFeatured
                                       ? `Subscribe All-Access · ${formatPrice(plan.price)}/mo`
                                       : `Subscribe 5 Apps · ${formatPrice(plan.price)}/mo`}
-                              </button>
+                              </StarBorder>
                               <p className="text-center font-mono text-[10px] tracking-[0.06em] uppercase text-white/45">
                                 {plan.priceNote}
                               </p>
                             </div>
                           </article>
+                          </AnimatedContent>
                         );
                       })}
                     </div>
@@ -1209,7 +1371,7 @@ export default function App() {
 
         {/* Quiet Obsidian Footer */}
         <footer className="border-t border-white/[0.09] bg-[#050506] text-white">
-          <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-10">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-10">
             <div className="flex flex-wrap items-center gap-5">
               <a
                 href="#top"
@@ -1254,9 +1416,9 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-full bg-forest px-5 py-3 text-xs font-medium text-surface shadow-[0_18px_40px_rgba(7,9,8,0.28)]"
+          className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-fit max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-forest px-4 py-2.5 text-center text-xs font-medium text-surface shadow-[0_18px_40px_rgba(7,9,8,0.28)] sm:flex-nowrap sm:rounded-full sm:px-5 sm:py-3"
         >
-          <span className="whitespace-nowrap">{toastMessage}</span>
+          <span>{toastMessage}</span>
           {bagIds.length > 0 && (
             <button
               type="button"
@@ -1278,6 +1440,8 @@ export default function App() {
             account={account}
             ownedIds={ownedIds}
             lastOrder={lastOrder}
+            userRatings={userRatings}
+            onRateProduct={handleRateProduct}
             onClose={() => setBagOpen(false)}
             onStepChange={setBagStep}
             onRemoveItem={handleRemoveFromBag}
@@ -1298,6 +1462,8 @@ export default function App() {
             account={account}
             orders={orders}
             ownedIds={ownedIds}
+            userRatings={userRatings}
+            onRateProduct={handleRateProduct}
             onClose={() => setLibraryOpen(false)}
             onSignOut={handleSignOut}
             onInspectProduct={openWalkthrough}

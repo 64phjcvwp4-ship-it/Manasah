@@ -24,6 +24,7 @@
     color: #161b18;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -31,7 +32,7 @@
   body {
     background-color: #070908;
     color: #161b18;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -110,6 +111,38 @@
   animation: maloxie-still-settle 24s ease-in-out infinite;
 }
 
+@keyframes maloxie-star-movement-bottom {
+  0% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-100%, 0%, 0);
+    opacity: 0.12;
+  }
+}
+
+@keyframes maloxie-star-movement-top {
+  0% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(100%, 0%, 0);
+    opacity: 0.12;
+  }
+}
+
+.maloxie-star-border-bottom {
+  animation: maloxie-star-movement-bottom 6s linear infinite alternate;
+  will-change: transform, opacity;
+}
+
+.maloxie-star-border-top {
+  animation: maloxie-star-movement-top 6s linear infinite alternate;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -118,7 +151,9 @@
   .maloxie-sun-breathe,
   .maloxie-crest-glow,
   .maloxie-mist-drift,
-  .maloxie-still-settle {
+  .maloxie-still-settle,
+  .maloxie-star-border-bottom,
+  .maloxie-star-border-top {
     animation: none;
   }
 }

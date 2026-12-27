@@ -36,6 +36,7 @@ export interface MaloxieProduct {
   features: string[];
   highlights: { label: string; value: string }[];
   price: number;
+  originalPrice: number;
   priceLabel: string;
   priceNote: string;
   isFlagship?: boolean;
@@ -52,6 +53,7 @@ export interface SubscriptionPlan {
   tagline: string;
   description: string;
   price: number;
+  originalPrice: number;
   priceLabel: string;
   billingSuffix: string;
   priceNote: string;
@@ -62,6 +64,20 @@ export interface SubscriptionPlan {
 }
 
 export const SUPPORT_EMAIL = 'maloxieforge@gmail.com';
+export const SALE_DISCOUNT_PERCENT = 50;
+export const SALE_LABEL = 'Launch Sale · 50% Off';
+export const SALE_EXPIRES_SHORT = 'Ends in 1 month · Jan 27';
+export const SALE_EXPIRES_LABEL = 'Ends in 1 month (Jan 27, 2027)';
+
+export function getDiscountPercent(price: number, originalPrice?: number): number {
+  if (!originalPrice || originalPrice <= price) return 0;
+  return Math.round(((originalPrice - price) / originalPrice) * 100);
+}
+
+export function getSavings(price: number, originalPrice?: number): number {
+  if (!originalPrice || originalPrice <= price) return 0;
+  return originalPrice - price;
+}
 
 export function formatPrice(amount: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -107,6 +123,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     },
     isFlagship: true,
     price: 30,
+    originalPrice: 60,
     priceLabel: 'One-time',
     priceNote: 'Includes all 5 apps & future updates',
     features: [
@@ -142,6 +159,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#ffffff',
     },
     price: 14,
+    originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Sync & Coach included',
     previewImage: '/assets/showcase/habit/habit-heatmap-16w.jpg',
@@ -358,6 +376,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#ffffff',
     },
     price: 14,
+    originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Private photo timeline',
     features: [
@@ -393,6 +412,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#ffffff',
     },
     price: 14,
+    originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Unlimited subjects',
     features: [
@@ -428,6 +448,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#ffffff',
     },
     price: 14,
+    originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Macros & grocery lists',
     previewImage: '/assets/showcase/meal/meal-overview.jpg',
@@ -768,6 +789,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       onPrimary: '#ffffff',
     },
     price: 14,
+    originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Unlimited splits & PRs',
     features: [
@@ -794,6 +816,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     description:
       'Get full access to Habit Tracker, Study Planner, Meal Planner, Workout Log, and Body Progress for one simple monthly fee—without Maloxie Forge.',
     price: 13,
+    originalPrice: 26,
     priceLabel: 'Monthly',
     billingSuffix: '/mo',
     priceNote: 'Cancel anytime · Excludes Maloxie Forge',
@@ -815,6 +838,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     description:
       'Unlock the entire Maloxie lineup—all five standalone apps together with the unified Maloxie Forge flagship workspace—billed monthly.',
     price: 20,
+    originalPrice: 40,
     priceLabel: 'Monthly',
     billingSuffix: '/mo',
     priceNote: 'Cancel anytime · Includes Maloxie Forge',
@@ -835,9 +859,25 @@ export const HABIT_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'habit')!;
 export const MEAL_PRODUCT = MALOXIE_PRODUCTS.find((p) => p.id === 'meal')!;
 export const STANDALONE_PRODUCTS = MALOXIE_PRODUCTS.filter((p) => !p.isFlagship);
 export const STANDALONE_TOTAL_VALUE = STANDALONE_PRODUCTS.reduce((sum, p) => sum + p.price, 0);
+export const STANDALONE_ORIGINAL_TOTAL = STANDALONE_PRODUCTS.reduce(
+  (sum, p) => sum + p.originalPrice,
+  0
+);
 export const FORGE_SAVINGS = Math.max(0, STANDALONE_TOTAL_VALUE - FORGE_PRODUCT.price);
+export const FORGE_ORIGINAL_SAVINGS = Math.max(
+  0,
+  STANDALONE_ORIGINAL_TOTAL - FORGE_PRODUCT.price
+);
+export const FORGE_BUNDLE_DISCOUNT_PERCENT = getDiscountPercent(
+  FORGE_PRODUCT.price,
+  STANDALONE_ORIGINAL_TOTAL
+);
+export const FORGE_PER_APP_PRICE = Math.round(FORGE_PRODUCT.price / STANDALONE_PRODUCTS.length);
 
 const MIN_STANDALONE_PRICE = Math.min(...STANDALONE_PRODUCTS.map((p) => p.price));
+const MIN_STANDALONE_ORIGINAL_PRICE = Math.min(
+  ...STANDALONE_PRODUCTS.map((p) => p.originalPrice)
+);
 
 export const COMPARISON_POINTS = [
   {
@@ -848,8 +888,8 @@ export const COMPARISON_POINTS = [
   },
   {
     index: '02',
-    title: 'Buy once—or subscribe monthly',
-    summary: `Own any single app for ${formatPrice(MIN_STANDALONE_PRICE)}, unlock Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} (instead of ${formatPrice(STANDALONE_TOTAL_VALUE)}), or pay monthly at $13/mo (5 apps) or $20/mo (everything incl. Forge).`,
+    title: '50% off launch sale—ends Jan 27',
+    summary: `Own any single app for ${formatPrice(MIN_STANDALONE_PRICE)} (was ${formatPrice(MIN_STANDALONE_ORIGINAL_PRICE)}), unlock Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} (was ${formatPrice(FORGE_PRODUCT.originalPrice)} · ${formatPrice(STANDALONE_ORIGINAL_TOTAL)} regular value), or subscribe at $13/mo (was $26) or $20/mo (was $40). Offer expires in 1 month.`,
   },
   {
     index: '03',

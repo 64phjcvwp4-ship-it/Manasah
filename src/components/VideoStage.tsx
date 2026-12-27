@@ -185,10 +185,12 @@ export function VideoStage({
     <>
       {/* Persistent full-bleed intro video + enhanced final-frame photograph */}
       <div
-        className="fixed inset-0 z-0 overflow-hidden bg-[#050506] pointer-events-none"
+        className={`fixed inset-0 z-0 overflow-hidden pointer-events-none transition-colors duration-700 ${
+          mode === 'intro' ? 'bg-black' : 'bg-[#050506]'
+        }`}
         aria-hidden="true"
       >
-        {/* Intro video (plays once and rests cleanly on its final frame) */}
+        {/* Intro video (plays full-width uncropped on portrait phones, full-bleed in landscape) */}
         {!videoError && (
           <video
             ref={videoRef}
@@ -198,7 +200,9 @@ export function VideoStage({
             autoPlay={mode === 'intro'}
             onLoadedMetadata={handleLoadedMetadata}
             onEnded={handleEnded}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className={`absolute inset-0 h-full w-full object-center portrait:object-contain landscape:object-cover transition-opacity duration-700 ${
+              showStill ? 'opacity-0' : 'opacity-100'
+            }`}
           >
             <source src={VIDEO_HD_SRC} type="video/mp4" />
             <source
@@ -301,7 +305,7 @@ export function VideoStage({
         }`}
         aria-hidden={mode !== 'intro'}
       >
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-6 pb-8 sm:px-10">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-8">
           <button
             type="button"
             onClick={onToggleMute}
@@ -342,7 +346,7 @@ export function ReplayIntroControl({ onReplayIntro }: ReplayIntroControlProps) {
       type="button"
       onClick={onReplayIntro}
       aria-label="Replay intro video"
-      className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-black/35 px-4 py-2 text-xs font-medium text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/55 hover:text-white cursor-pointer"
+      className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-black/35 px-3 py-2 text-[11px] font-medium text-white/85 backdrop-blur-md transition-colors hover:border-white/35 hover:bg-black/55 hover:text-white cursor-pointer sm:gap-2 sm:px-4 sm:text-xs"
     >
       <RotateCcw className="h-3.5 w-3.5" />
       <span>Replay intro</span>

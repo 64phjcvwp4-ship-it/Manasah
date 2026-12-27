@@ -142,8 +142,8 @@ export function Navbar({
       </div>
 
       {/* Mobile: Compact glass header bar + slide-down menu */}
-      <div className="border-b border-white/[0.09] bg-[#050506]/84 backdrop-blur-xl md:hidden">
-        <div className="mx-auto flex h-[68px] w-full items-center justify-between gap-4 px-5">
+      <div className="border-b border-white/[0.09] bg-[#050506]/84 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
+        <div className="mx-auto flex h-[64px] w-full items-center justify-between gap-3 px-4 sm:px-5">
           <a
             href="#top"
             className="font-display text-base font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0"
@@ -196,16 +196,16 @@ export function Navbar({
                   </a>
                 );
               })}
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-4">
+              <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/[0.09] pt-4">
                 <button
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     onOpenAccount();
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-semibold tracking-wider uppercase text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-[#08080a] transition-opacity hover:opacity-90 cursor-pointer sm:gap-2 sm:px-4 sm:text-xs"
                 >
-                  <User className="h-3.5 w-3.5" />
+                  <User className="h-3.5 w-3.5 shrink-0" />
                   <span>{account ? 'Library' : 'Sign in'}</span>
                 </button>
                 <button
@@ -214,9 +214,9 @@ export function Navbar({
                     setMenuOpen(false);
                     onReplayIntro();
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-4 py-2 text-xs font-medium tracking-wider uppercase text-white transition-colors hover:bg-white/[0.12] cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.16] bg-white/[0.06] px-3 py-2 text-[11px] font-medium tracking-wider uppercase text-white transition-colors hover:bg-white/[0.12] cursor-pointer sm:gap-2 sm:px-4 sm:text-xs"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                   <span>Replay intro</span>
                 </button>
               </div>

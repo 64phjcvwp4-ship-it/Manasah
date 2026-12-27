@@ -9,10 +9,14 @@ import {
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import { PeekRating } from './PeekRating';
 import {
+  FORGE_ORIGINAL_SAVINGS,
   FORGE_PRODUCT,
   MALOXIE_PRODUCTS,
+  SALE_EXPIRES_LABEL,
   formatPrice,
+  getDiscountPercent,
   type MaloxieProduct,
 } from '../data/content';
 import {
@@ -31,6 +35,8 @@ interface BagDrawerProps {
   account: UserAccount | null;
   ownedIds: Set<string>;
   lastOrder: OrderRecord | null;
+  userRatings: Record<string, number>;
+  onRateProduct: (productId: string, rating: number) => void;
   onClose: () => void;
   onStepChange: (step: BagStep) => void;
   onRemoveItem: (productId: string) => void;
@@ -48,6 +54,8 @@ export function BagDrawer({
   account,
   ownedIds,
   lastOrder,
+  userRatings,
+  onRateProduct,
   onClose,
   onStepChange,
   onRemoveItem,
@@ -78,6 +86,12 @@ export function BagDrawer({
     .filter((entry): entry is CatalogEntry => Boolean(entry));
 
   const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+  const originalSubtotal = items.reduce(
+    (sum, item) => sum + (item.originalPrice ?? item.price),
+    0
+  );
+  const totalSavings = Math.max(0, originalSubtotal - subtotal);
+  const savingsPercent = getDiscountPercent(subtotal, originalSubtotal);
   const hasSubscription = items.some((item) => item.isSubscription);
   const allSubscriptions = items.length > 0 && items.every((item) => item.isSubscription);
   const standaloneCount = items.filter((item) => !item.isFlagship && !item.isSubscription).length;
@@ -105,8 +119,8 @@ export function BagDrawer({
 
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-surface text-ink shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-6 sm:px-8">
-          <div className="space-y-0.5">
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-5 sm:px-8 sm:py-6">
+          <div className="space-y-0.5 min-w-0">
             <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
               {step === 'bag'
                 ? 'Your bag'
@@ -114,7 +128,7 @@ export function BagDrawer({
                   ? 'Confirm order'
                   : 'Receipt'}
             </p>
-            <h2 className="font-display text-3xl font-medium tracking-tight text-forest">
+            <h2 className="font-display text-2xl font-medium tracking-tight text-forest sm:text-3xl">
               {step === 'bag'
                 ? `Bag${items.length > 0 ? ` (${items.length})` : ''}`
                 : step === 'review'
@@ -134,7 +148,7 @@ export function BagDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
           {step === 'confirmed' && lastOrder ? (
             <div className="space-y-6">
               <div className="rounded-2xl border border-line bg-canvas p-6 space-y-4">
@@ -162,38 +176,80 @@ export function BagDrawer({
                 <div className="divide-y divide-line">
                   {lastOrder.items.map((item) => {
                     const entry = getCatalogItem(item.productId);
+                    const ratingColor = entry?.product?.theme.primary ?? '#d97706';
                     return (
                       <div
                         key={item.productId}
-                        className="flex items-center justify-between gap-4 py-3"
+                        className="space-y-2.5 py-3.5"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          {entry && (
-                            <img
-                              src={entry.icon}
-                              alt={entry.name}
-                              className="h-10 w-10 shrink-0 object-contain"
-                            />
-                          )}
-                          <span className="truncate text-sm font-medium text-forest">
-                            {item.name}
-                          </span>
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-3 min-w-0">
+                            {entry && (
+                              <img
+                                src={entry.icon}
+                                alt={entry.name}
+                                className="h-10 w-10 shrink-0 object-contain"
+                              />
+                            )}
+                            <span className="truncate text-sm font-medium text-forest">
+                              {item.name}
+                            </span>
+                          </div>
+                          <div className="flex items-baseline gap-1.5 font-mono text-sm tabular-nums shrink-0">
+                            {item.originalPrice && item.originalPrice > item.price && (
+                              <span className="text-xs line-through text-rose-600/75">
+                                {formatPrice(item.originalPrice)}
+                              </span>
+                            )}
+                            <span className="font-semibold text-emerald-700">
+                              {formatPrice(item.price)}
+                              {item.billingSuffix ?? ''}
+                            </span>
+                          </div>
                         </div>
-                        <span className="font-mono text-sm tabular-nums text-ink">
-                          {formatPrice(item.price)}
-                          {item.billingSuffix ?? ''}
-                        </span>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/80 bg-canvas/80 px-3 py-2">
+                          <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-muted">
+                            Rate your experience
+                          </span>
+                          <PeekRating
+                            value={userRatings[item.productId] ?? 0}
+                            onChange={(next) => onRateProduct(item.productId, next)}
+                            color={ratingColor}
+                            size="sm"
+                            tone="light"
+                            label={`Rate ${item.name}`}
+                          />
+                        </div>
                       </div>
                     );
                   })}
                 </div>
-                <div className="flex items-center justify-between border-t border-line pt-3">
-                  <span className="text-xs font-medium uppercase tracking-wider text-muted">
-                    Total paid
-                  </span>
-                  <span className="font-display text-2xl font-medium tabular-nums text-forest">
-                    {formatPrice(lastOrder.total)}
-                  </span>
+                <div className="space-y-1.5 border-t border-line pt-3">
+                  {lastOrder.originalTotal && lastOrder.originalTotal > lastOrder.total && (
+                    <div className="flex items-center justify-between text-xs font-medium text-emerald-700">
+                      <span>Launch sale savings</span>
+                      <span className="tabular-nums">
+                        −{formatPrice(lastOrder.originalTotal - lastOrder.total)} (
+                        {getDiscountPercent(lastOrder.total, lastOrder.originalTotal)}% off)
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted">
+                      Total paid
+                    </span>
+                    <div className="flex items-baseline gap-2">
+                      {lastOrder.originalTotal && lastOrder.originalTotal > lastOrder.total && (
+                        <span className="font-mono text-sm line-through tabular-nums text-rose-600/75">
+                          {formatPrice(lastOrder.originalTotal)}
+                        </span>
+                      )}
+                      <span className="font-display text-2xl font-medium tabular-nums text-emerald-700">
+                        {formatPrice(lastOrder.total)}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -241,10 +297,17 @@ export function BagDrawer({
                           <p className="text-xs text-muted">{item.priceLabel}</p>
                         </div>
                       </div>
-                      <span className="font-mono text-sm tabular-nums text-ink">
-                        {formatPrice(item.price)}
-                        {item.billingSuffix}
-                      </span>
+                      <div className="flex items-baseline gap-1.5 font-mono text-sm tabular-nums shrink-0">
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className="text-xs line-through text-rose-600/75">
+                            {formatPrice(item.originalPrice)}
+                          </span>
+                        )}
+                        <span className="font-semibold text-emerald-700">
+                          {formatPrice(item.price)}
+                          {item.billingSuffix}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -316,10 +379,18 @@ export function BagDrawer({
                     </button>
 
                     <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className="font-mono text-sm font-medium tabular-nums text-forest">
-                        {formatPrice(item.price)}
-                        {item.billingSuffix}
-                      </span>
+                      <div className="flex flex-col items-end">
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className="font-mono text-[11px] line-through tabular-nums text-rose-600/75">
+                            {formatPrice(item.originalPrice)}
+                            {item.billingSuffix}
+                          </span>
+                        )}
+                        <span className="font-mono text-sm font-semibold tabular-nums text-emerald-700">
+                          {formatPrice(item.price)}
+                          {item.billingSuffix}
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => onRemoveItem(item.id)}
@@ -345,14 +416,14 @@ export function BagDrawer({
                     </p>
                     <p className="text-xs leading-relaxed text-white/75">
                       {forgeDiff > 0
-                        ? `For just ${formatPrice(forgeDiff)} more than your current bag, unlock every standalone app together.`
-                        : `Swap your bag for Maloxie Forge at ${formatPrice(FORGE_PRODUCT.price)} and unlock all 5 apps while saving ${formatPrice(Math.abs(forgeDiff))}.`}
+                        ? `For just ${formatPrice(forgeDiff)} more than your current bag, unlock all 5 apps (${formatPrice(FORGE_ORIGINAL_SAVINGS)} off regular value).`
+                        : `Swap your bag for Maloxie Forge at ${formatPrice(FORGE_PRODUCT.price)} (was ${formatPrice(FORGE_PRODUCT.originalPrice)}) and save ${formatPrice(Math.abs(forgeDiff))} extra.`}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={onSwapToForge}
-                    className="inline-flex min-h-[38px] items-center gap-2 whitespace-nowrap rounded-full bg-surface px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-forest transition-opacity hover:opacity-90 cursor-pointer"
+                    className="inline-flex min-h-[38px] max-w-full items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-forest transition-opacity hover:opacity-90 cursor-pointer"
                   >
                     <span>Switch to Forge · {formatPrice(FORGE_PRODUCT.price)}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -365,7 +436,7 @@ export function BagDrawer({
 
         {/* Footer */}
         {(step === 'confirmed' || items.length > 0) && (
-          <div className="border-t border-line bg-canvas/70 px-6 py-6 sm:px-8 space-y-4">
+          <div className="border-t border-line bg-canvas/70 px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-6 space-y-4">
             {step === 'confirmed' ? (
               <SoapBubbleButton
                 type="button"
@@ -382,20 +453,49 @@ export function BagDrawer({
               </SoapBubbleButton>
             ) : (
               <>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-medium tracking-wider uppercase text-muted">
-                    {allSubscriptions
-                      ? 'Monthly total'
-                      : hasSubscription
-                        ? 'Due today'
-                        : 'Total'}
-                  </span>
-                  <span className="font-display text-3xl font-medium tabular-nums text-forest">
-                    {formatPrice(subtotal)}
-                    {allSubscriptions ? (
-                      <span className="ml-1 font-mono text-xs text-muted">/mo</span>
-                    ) : null}
-                  </span>
+                <div className="space-y-1.5">
+                  {totalSavings > 0 && (
+                    <div className="space-y-0.5">
+                      <div className="flex items-center justify-between text-xs font-medium text-emerald-700">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
+                            {savingsPercent}% OFF
+                          </span>
+                          <span>You save</span>
+                        </span>
+                        <span className="font-mono font-semibold tabular-nums">
+                          −{formatPrice(totalSavings)}
+                          {allSubscriptions ? '/mo' : ''}
+                        </span>
+                      </div>
+                      <p className="font-mono text-[10px] tracking-[0.06em] uppercase text-muted">
+                        Launch sale · {SALE_EXPIRES_LABEL}
+                      </p>
+                    </div>
+                  )}
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs font-medium tracking-wider uppercase text-muted">
+                      {allSubscriptions
+                        ? 'Monthly total'
+                        : hasSubscription
+                          ? 'Due today'
+                          : 'Total'}
+                    </span>
+                    <div className="flex items-baseline gap-2">
+                      {totalSavings > 0 && (
+                        <span className="font-mono text-sm line-through tabular-nums text-rose-600/75">
+                          {formatPrice(originalSubtotal)}
+                          {allSubscriptions ? '/mo' : ''}
+                        </span>
+                      )}
+                      <span className="font-display text-3xl font-medium tabular-nums text-emerald-700">
+                        {formatPrice(subtotal)}
+                        {allSubscriptions ? (
+                          <span className="ml-1 font-mono text-xs text-muted">/mo</span>
+                        ) : null}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {step === 'bag' ? (
@@ -425,10 +525,10 @@ export function BagDrawer({
                     onClick={onConfirmOrder}
                     {...SUBTLE_LIGHT_BUBBLE}
                     tint="rgba(20, 25, 22, 0.06)"
-                    className="group min-h-[48px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
-                    style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
+                    className="group min-h-[48px] w-full justify-between gap-2 whitespace-nowrap text-[11px] font-semibold tracking-[0.06em] uppercase text-forest sm:gap-3 sm:text-xs sm:tracking-[0.08em]"
+                    style={{ padding: '6px 8px 6px 18px', color: '#141916' }}
                   >
-                    <span>
+                    <span className="truncate">
                       Confirm {allSubscriptions ? 'subscription' : 'purchase'} ·{' '}
                       {formatPrice(subtotal)}
                       {allSubscriptions ? '/mo' : ''}
