@@ -92,7 +92,7 @@ export function Navbar({
         </a>
 
         <PillNav
-          logo="/assets/icons/maloxie-forge.png"
+          logo="/assets/icons/maloxie-forge.webp"
           logoAlt="Maloxie Forge"
           logoHref="#top"
           items={NAV_ITEMS}

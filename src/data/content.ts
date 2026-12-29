@@ -178,8 +178,8 @@ export function buildOrderInquiryMailto(itemNames: string[], email?: string): st
 
 export const VIDEO_HD_SRC = '/assets/aistudio/maloxie_intro_1080p.mp4';
 export const VIDEO_SRC = '/assets/aistudio/2eee1475-83c0-4368-926e-ce9cf09ca8c2_47aef5f8.mov';
-export const VIDEO_POSTER_SRC = '/assets/aistudio/maloxie_bg_poster_1080p.jpg';
-export const VIDEO_FINAL_FRAME_SRC = '/assets/aistudio/maloxie_final_frame.jpg';
+export const VIDEO_POSTER_SRC = '/assets/aistudio/maloxie_bg_poster_1080p.webp';
+export const VIDEO_FINAL_FRAME_SRC = '/assets/aistudio/maloxie_final_frame.webp';
 
 export const PRODUCT_FILTERS: { id: ProductCategory; label: string }[] = [
   { id: 'all', label: 'All 6' },
@@ -200,7 +200,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       'Combine habit tracking, body progress, study planning, meal planning, and workouts under a single daily timeline—without switching apps.',
     description:
       'Maloxie Forge brings the entire Maloxie lineup together into one calm, connected app. Your morning habits inform your training plan, meals align automatically with workout days, study blocks stay protected on your schedule, and body progress sits alongside your consistency streaks.',
-    icon: '/assets/icons/maloxie-forge.png',
+    icon: '/assets/icons/maloxie-forge.webp',
     accentHex: '#141916',
     theme: {
       primary: '#141916',
@@ -240,7 +240,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       'Track daily or weekly goals with freeze tokens, a 16-week heatmap, monthly calendar, focus timer, reminders, and the built-in Maloxie Coach.',
     description:
       'Maloxie Habit Tracker turns consistency into a daily ritual. Create 1–7 day/week goals organized by category and custom tags, shield streaks on rest days with Freeze Tokens, monitor progress across 16-week and monthly calendars, and ask Maloxie Coach for guidance grounded directly in your live history.',
-    icon: '/assets/icons/maloxie-habit.png',
+    icon: '/assets/icons/maloxie-habit.webp',
     accentHex: '#5b37c4',
     theme: {
       primary: '#5b37c4',
@@ -253,7 +253,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Sync & Coach included',
-    previewImage: '/assets/showcase/habit/habit-heatmap-16w.jpg',
+    previewImage: '/assets/showcase/habit/habit-heatmap-16w.webp',
     languages: ['English', 'Español', 'Português', 'Italiano', '日本語', 'Français'],
     media: [
       {
@@ -261,7 +261,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Daily habits',
         caption: 'Habit cards with Freeze Tokens, built-in Focus Timer, reminders, custom tags, and daily logs.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-cards.jpg',
+        src: '/assets/showcase/habit/habit-cards.webp',
         aspect: 'wide',
         title: 'Every habit control lives directly on the card',
         description:
@@ -286,7 +286,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: '16-week view',
         caption: 'Long-term consistency heatmap tracking active days and check-in intensity across months.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-heatmap-16w.jpg',
+        src: '/assets/showcase/habit/habit-heatmap-16w.webp',
         aspect: 'wide',
         title: 'See sixteen weeks of real consistency at a glance',
         description:
@@ -311,7 +311,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Monthly calendar',
         caption: 'Month-by-month breakdown showing exact daily completion ratios such as 3/4 and 4/4.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-calendar-month.jpg',
+        src: '/assets/showcase/habit/habit-calendar-month.webp',
         aspect: 'wide',
         title: 'Exact daily completion ratios, month by month',
         description:
@@ -336,7 +336,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: '7-day & orb',
         caption: 'Per-habit 7-day consistency bars paired with the luminous Maloxie Coach crystal orb.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-activity-orb.jpg',
+        src: '/assets/showcase/habit/habit-activity-orb.webp',
         aspect: 'wide',
         title: 'Per-habit 7-day bars beside your personal coach orb',
         description:
@@ -361,7 +361,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Habit coach',
         caption: 'Maloxie Habit Coach delivers live weekly snapshots and one-tap coaching prompts.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-coach.jpg',
+        src: '/assets/showcase/habit/habit-coach.webp',
         aspect: 'wide',
         title: 'Live habit coaching grounded in your actual history',
         description:
@@ -386,7 +386,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: '6 languages',
         caption: 'Built-in 6-language switcher supporting English, Spanish, Portuguese, Italian, Japanese, and French.',
         type: 'image',
-        src: '/assets/showcase/habit/habit-languages.jpg',
+        src: '/assets/showcase/habit/habit-languages.webp',
         aspect: 'wide',
         title: 'Designed for daily routines in six languages',
         description:
@@ -434,7 +434,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       'Log measurements, bodyweight trends, and private progress photos in a structured visual timeline.',
     description:
       'Short-term fluctuations hide real momentum. Maloxie Body Progress smooths daily noise into readable trendlines and pairs them with organized check-in measurements and side-by-side photo comparisons.',
-    icon: '/assets/icons/maloxie-body.png',
+    icon: '/assets/icons/maloxie-body.webp',
     accentHex: '#1b3b82',
     theme: {
       primary: '#1b3b82',
@@ -473,7 +473,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       'Organize coursework, revision topics, and timed study sessions with zero clutter around upcoming exams.',
     description:
       'Maloxie Study Planner keeps every module, assignment, and exam window on a clean horizontal horizon. Break heavy syllabi into calm daily blocks and track actual focused hours per subject.',
-    icon: '/assets/icons/maloxie-study.png',
+    icon: '/assets/icons/maloxie-study.webp',
     accentHex: '#8a1c30',
     theme: {
       primary: '#8a1c30',
@@ -512,7 +512,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       'Map out repeatable breakfasts, lunches, and dinners with clean macro visibility and instant grocery lists.',
     description:
       'Eating well gets easier when decisions happen once a week instead of three times a day. Maloxie Meal Planner helps you save favorite meals, assemble balanced weekly plans, and auto-generate concise shopping lists.',
-    icon: '/assets/icons/maloxie-meal.png',
+    icon: '/assets/icons/maloxie-meal.webp',
     accentHex: '#7a4b2a',
     theme: {
       primary: '#7a4b2a',
@@ -525,7 +525,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     originalPrice: 28,
     priceLabel: 'One-time',
     priceNote: 'Personal license · Macros & grocery lists',
-    previewImage: '/assets/showcase/meal/meal-overview.jpg',
+    previewImage: '/assets/showcase/meal/meal-overview.webp',
     media: [
       {
         id: 'meal-recipes-tour',
@@ -533,7 +533,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         caption: 'Curved Recipe Showcase flowing directly into the 18-recipe visual masonry gallery.',
         type: 'video',
         src: '/assets/showcase/meal/meal-recipes-tour.mp4',
-        poster: '/assets/showcase/meal/meal-recipes-poster.jpg',
+        poster: '/assets/showcase/meal/meal-recipes-poster.webp',
         aspect: 'wide',
         title: 'A visual recipe library designed to actually cook from',
         description:
@@ -558,7 +558,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Welcome',
         caption: 'Warm espresso studio opening with the sculpted liquid-chrome M emblem.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-welcome.jpg',
+        src: '/assets/showcase/meal/meal-welcome.webp',
         aspect: 'wide',
         title: 'Plan meals that actually stick',
         description:
@@ -583,7 +583,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Calendar home',
         caption: 'Multi-week planning header with weekly budget readout and starter workspace.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-overview.jpg',
+        src: '/assets/showcase/meal/meal-overview.webp',
         aspect: 'wide',
         title: 'Every planning tool aligned in one calm workspace',
         description:
@@ -608,7 +608,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: '7-day board',
         caption: 'Full Mon–Sun weekly board with Breakfast, Lunch, Dinner, Snacks, and daily prep notes.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-calendar.jpg',
+        src: '/assets/showcase/meal/meal-calendar.webp',
         aspect: 'wide',
         title: 'A full seven-day board built for real weeks',
         description:
@@ -633,7 +633,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Recipe focus',
         caption: 'Curved Recipe Showcase spotlighting Miso-Glazed Salmon Rice Bowl with full macros.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-showcase.jpg',
+        src: '/assets/showcase/meal/meal-showcase.webp',
         aspect: 'wide',
         title: 'Full dish detail inside a sculptural carousel',
         description:
@@ -658,7 +658,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Drag tray',
         caption: 'Docked Recipe Drag Tray with All, Favorites, and ≤ 20m quick filters.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-drag-tray.jpg',
+        src: '/assets/showcase/meal/meal-drag-tray.webp',
         aspect: 'wide',
         title: 'Build an entire week in under two minutes',
         description:
@@ -683,7 +683,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Templates',
         caption: 'One-tap Weekly Meal Templates scored against your calorie and protein target.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-templates.jpg',
+        src: '/assets/showcase/meal/meal-templates.webp',
         aspect: 'wide',
         title: 'Apply a goal-matched week in a single click',
         description:
@@ -708,7 +708,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Import recipe',
         caption: 'Three-step web recipe importer turning pasted text into structured recipe cards.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-import.jpg',
+        src: '/assets/showcase/meal/meal-import.webp',
         aspect: 'wide',
         title: 'Turn any pasted recipe into a structured card',
         description:
@@ -733,7 +733,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Grocery list',
         caption: 'Auto-generated grocery list with household scaling, regional pricing, and budget tracking.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-grocery.jpg',
+        src: '/assets/showcase/meal/meal-grocery.webp',
         aspect: 'wide',
         title: 'Smart grocery lists built straight from your menu',
         description:
@@ -758,7 +758,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'TDEE & macros',
         caption: 'Built-in BMR and TDEE estimator calculating personalized calorie and macro goals.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-nutrition.jpg',
+        src: '/assets/showcase/meal/meal-nutrition.webp',
         aspect: 'wide',
         title: 'Dial in calories and macros without leaving the app',
         description:
@@ -783,7 +783,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Prep & timers',
         caption: 'Dedicated kitchen timers, prep reminders, and Apple/Google Calendar (.ICS) export.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-prep.jpg',
+        src: '/assets/showcase/meal/meal-prep.webp',
         aspect: 'wide',
         title: 'Stay on schedule when it is time to actually cook',
         description:
@@ -808,7 +808,7 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
         label: 'Maloxie AI',
         caption: 'Built-in Maloxie AI drawer with glowing orb reading your live Week 1 menu.',
         type: 'image',
-        src: '/assets/showcase/meal/meal-ai.jpg',
+        src: '/assets/showcase/meal/meal-ai.webp',
         aspect: 'wide',
         title: 'A built-in meal assistant reading your live week',
         description:
@@ -851,12 +851,12 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     shortName: 'Workout',
     category: 'fitness',
     categoryLabel: 'Fitness & Nutrition',
-    tagline: 'Fast, disciplined logging for every training session.',
+    tagline: 'Heavy iron, measured daily.',
     summary:
-      'Build training splits, log sets and reps cleanly, and track progressive overload from session to session.',
+      'Log sets, reps, weight, RPE 1–10, rest timers, sleep, and body measurements—backed by auto PRs, Epley 1RM curves, and the Maloxie AI Crystal Ball.',
     description:
-      'Maloxie Workout Log is designed to stay out of the way between sets. Create custom routines, see last session numbers immediately, time rests cleanly, and review strength progression without bloated social feeds.',
-    icon: '/assets/icons/maloxie-workout.png',
+      'Maloxie Workout Log turns disciplined strength training into one calm studio. Launch Push, Pull, Legs, or Full Body splits in a tap, calculate exact volume and estimated 1RM live, track fatigue and deload weeks alongside sleep and body measurements, browse 26 illustrated exercises, and consult the Maloxie AI Crystal Ball to build periodized blocks.',
+    icon: '/assets/icons/maloxie-workout.webp',
     accentHex: '#b8440e',
     theme: {
       primary: '#b8440e',
@@ -868,16 +868,370 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     price: 14,
     originalPrice: 28,
     priceLabel: 'One-time',
-    priceNote: 'Personal license · Unlimited splits & PRs',
+    priceNote: 'Personal license · 26 exercises & Crystal Ball AI',
+    previewImage: '/assets/showcase/workout/workout-dashboard-hero.webp',
+    media: [
+      {
+        id: 'workout-dashboard-hero',
+        label: 'Dashboard',
+        caption: 'Strength studio hero with molten emblem, quick actions, and four core telemetry pillars.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-dashboard-hero.webp',
+        aspect: 'wide',
+        title: 'Every set measured. Every overload earned.',
+        description:
+          'Open directly into a crisp frosted-glass strength workspace featuring one-tap Log Workout and Ask Maloxie AI actions, paired with the sculptural molten M emblem and your active training phase.',
+        details: [
+          {
+            heading: 'Four core telemetry pillars',
+            text: 'Jump cleanly across Set-by-Set Telemetry, Auto PR & Overload, Readiness & Metrics, and the Maloxie AI Crystal Ball.',
+          },
+          {
+            heading: 'Top-bar studio navigation',
+            text: 'Switch effortlessly between Dashboard, Workout Log, Progress, Library, and Maloxie AI without losing your active session.',
+          },
+          {
+            heading: 'Ready for accumulation & deloads',
+            text: 'Displays your live phase header directly beside quick-entry KPI cards for weekly volume, monthly sessions, and readiness.',
+          },
+        ],
+      },
+      {
+        id: 'workout-welcome',
+        label: 'Welcome',
+        caption: 'Liquid indigo studio opening with Google cloud sync, local Guest mode, and license manager.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-welcome.webp',
+        aspect: 'wide',
+        title: 'Heavy iron, measured daily.',
+        description:
+          'Start inside a high-contrast glass entrance with the animated indigo M emblem, language selector, built-in license switcher, fullscreen toggle, and choice between Google cloud sync or local Guest mode.',
+        details: [
+          {
+            heading: 'Cloud sync or local Guest mode',
+            text: 'Sign in with Google once to stay signed in across devices—or continue immediately as a guest saving sets locally.',
+          },
+          {
+            heading: 'Built-in license & language bar',
+            text: 'Manage or switch your Gumroad license key, pick your interface language (EN), or enter fullscreen straight from the header.',
+          },
+          {
+            heading: 'Replayable emblem motion',
+            text: 'Tap the sculpted liquid emblem anytime to replay its pour reveal before entering your training dashboard.',
+          },
+        ],
+      },
+      {
+        id: 'workout-dashboard-kpis',
+        label: 'Overview KPIs',
+        caption: 'Compact dashboard bento showing 7-day volume, monthly tonnage, readiness, PRs, goal, and Crystal Ball.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-dashboard-kpis.webp',
+        aspect: 'wide',
+        title: 'Your entire training week summarized in one calm grid',
+        description:
+          'Every essential number sits in its own clean frosted card—7-Day Volume Summary, Monthly Progress, Readiness & Deload, Top Tracked Lifts, Primary Goal, and a quick-ask Maloxie AI Crystal Ball widget.',
+        details: [
+          {
+            heading: 'Live volume & session rollups',
+            text: 'Track weekly tonnage, working sets, monthly sessions, and readiness state (Ready to Push) directly from the home view.',
+          },
+          {
+            heading: 'Primary goal & bodyweight anchor',
+            text: 'Keep targets like “Bench 100kg by March” pinned alongside your latest logged bodyweight for constant focus.',
+          },
+          {
+            heading: 'Inline Crystal Ball prompt bar',
+            text: 'Ask quick progression questions right from the dashboard without navigating away from your metrics.',
+          },
+        ],
+      },
+      {
+        id: 'workout-logger-top',
+        label: 'Active logger',
+        caption: 'Active Workout Logger with Rest Timer presets, quick split selector, readiness, sleep, and warm-ups.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-logger-top.webp',
+        aspect: 'wide',
+        title: 'Fast session setup with rest timers and readiness built in',
+        description:
+          'Pick Push, Pull, Legs, or Full Body from the quick split selector, launch 60s–180s rest timers with alert notifications, and log energy (1–10), sleep hours & quality, joint pain notes, and warm-up items.',
+        details: [
+          {
+            heading: 'One-tap Rest Timer & alerts',
+            text: 'Start 60s, 90s, 120s, or 180s countdowns with background alert support right inside the sticky logger header.',
+          },
+          {
+            heading: 'Readiness & deload flag',
+            text: 'Pair each workout date and title with energy level, previous-night sleep hours/quality, injury notes, and a Deload toggle.',
+          },
+          {
+            heading: 'Starter warm-up checklist',
+            text: 'Load starter warm-ups in one tap or add custom mobility drills before stepping under the bar.',
+          },
+        ],
+      },
+      {
+        id: 'workout-volume-builder',
+        label: 'Volume builder',
+        caption: 'Live Sets × Reps × Weight calculator, library quick-picker, Est. 1RM visual guide, and Save & Update PRs.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-volume-builder.webp',
+        aspect: 'wide',
+        title: 'Live volume math and rapid exercise picking between sets',
+        description:
+          'Calculate total volume and estimated 1RM automatically as you enter weight, sets, reps, RPE (1–10), and rest seconds—then tap movements from the filterable exercise grid or add any custom lift inline.',
+        details: [
+          {
+            heading: 'Built-in Volume & 1RM Calculator',
+            text: 'See exact working volume (kg) and estimated 1RM live, backed by a toggleable visual formula guide right underneath.',
+          },
+          {
+            heading: 'Filterable quick-add movement grid',
+            text: 'Search or filter by All, Chest, Back, Legs, Shoulders, Arms, Core, and Full Body to add exercises in one tap.',
+          },
+          {
+            heading: 'One-tap Save & Update PRs',
+            text: 'Commit total session volume and working sets to update your progressive overload charts and PR records automatically.',
+          },
+        ],
+      },
+      {
+        id: 'workout-progress-chart',
+        label: 'Strength curve',
+        caption: 'Strength Progress Over Time chart with Est. 1RM, Top Weight, and Volume toggles plus Deload Week Tracker.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-progress-chart.webp',
+        aspect: 'wide',
+        title: 'Progressive overload curves and deload tracking at a glance',
+        description:
+          'Inspect every lift’s progression across Est. 1RM (kg), Top Weight (kg), and Volume (kg) while the top-right Deload Week Tracker monitors your 14-day average RPE and offers a one-tap Start Deload switch.',
+        details: [
+          {
+            heading: 'Three switchable chart metrics',
+            text: 'Toggle effortlessly between Epley Est. 1RM, Top Weight, and total Volume for any logged exercise.',
+          },
+          {
+            heading: 'Fatigue & deload awareness',
+            text: 'Track 14-day average RPE with a dedicated visual guide explaining when to trigger a structured recovery week.',
+          },
+          {
+            heading: 'Multi-session overload table',
+            text: 'Compare lift rows below the chart and tap any movement to spotlight its strength curve instantly.',
+          },
+        ],
+      },
+      {
+        id: 'workout-volume-calendar',
+        label: 'Volume & calendar',
+        caption: '6-Week Weekly Training Volume Summary, 30-day muscle group split bars, and December monthly calendar.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-volume-calendar.webp',
+        aspect: 'wide',
+        title: 'Balance six-week tonnage with a full monthly training calendar',
+        description:
+          'Pair a 6-week rolling volume chart and 30-day volume breakdown by muscle group (Chest, Back, Legs, Shoulders, Arms) alongside a clear monthly calendar counting sessions, volume, PRs hit, and deload days.',
+        details: [
+          {
+            heading: '6-week rolling tonnage trend',
+            text: 'Spot training ramp-ups and light weeks immediately across dated weekly bars.',
+          },
+          {
+            heading: '30-day muscle group split',
+            text: 'Verify sets, total kg, and share percentage across Chest, Back, Legs, and more so no weak link goes unnoticed.',
+          },
+          {
+            heading: 'Monthly progress overview',
+            text: 'Review completed sessions, monthly volume, PRs hit, and deload days directly on the color-coded day grid.',
+          },
+        ],
+      },
+      {
+        id: 'workout-analytics-orbit',
+        label: 'Analytics orbit',
+        caption: 'Stacked Analytics Orbit metric deck alongside the Recent Sessions training feed.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-analytics-orbit.webp',
+        aspect: 'wide',
+        title: 'Layered training analytics beside your recent session feed',
+        description:
+          'Glide straight from PR Milestones, 7-Day Volume, 6-Week Tonnage, Est. 1RM, and 30-Day Muscle Split inside the stacked Analytics Orbit card straight into your chronological Recent Sessions feed.',
+        details: [
+          {
+            heading: 'Five metrics in one compact orbit',
+            text: 'Preview PR count, weekly volume, tonnage bars, Epley 1RM, and muscle balance before diving into full Progress charts.',
+          },
+          {
+            heading: 'Fast launch to logger',
+            text: 'Jump straight into a Push, Pull, Legs, or Full Body workout via Open Logger or Log First Workout.',
+          },
+          {
+            heading: 'Clean local-first footer',
+            text: 'Direct support access to maloxieforge@gmail.com sits cleanly below the training feed.',
+          },
+        ],
+      },
+      {
+        id: 'workout-body-metrics',
+        label: 'PRs & metrics',
+        caption: 'Personal Records tracker, Weight & Body Measurements log, and chronological Injury & Pain Notes history.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-body-metrics.webp',
+        aspect: 'wide',
+        title: 'Pair every PR with body measurements and joint recovery logs',
+        description:
+          'Track automatic PR milestones alongside dated check-ins for bodyweight (kg), body fat %, waist, chest, arms, and thighs—plus a chronological Injury & Pain Notes log pulled directly from your workout sessions.',
+        details: [
+          {
+            heading: 'Auto-updated PR benchmarks',
+            text: 'New heaviest lifts, estimated 1RMs, and set volumes register automatically with zero manual spreadsheet upkeep.',
+          },
+          {
+            heading: 'Guided tape landmarks',
+            text: 'Built-in visual guide explains exact landmarks for chest (sternum), waist (navel), mid-bicep, and mid-thigh check-ins.',
+          },
+          {
+            heading: 'Recovery & joint monitoring',
+            text: 'Every tightness or pain flag entered during logging surfaces chronologically so you can spot recurring issues early.',
+          },
+        ],
+      },
+      {
+        id: 'workout-goals',
+        label: 'Training goals',
+        caption: 'Create Training Goal form paired with the Push / Pull / Legs target flow diagram.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-goals.webp',
+        aspect: 'wide',
+        title: 'Connect daily splits directly to measurable strength targets',
+        description:
+          'Set concrete strength goals by metric, exercise, starting weight, target weight, and deadline date—illustrated alongside how your Push, Pull, and Legs sessions converge on every PR target.',
+        details: [
+          {
+            heading: 'Structured goal builder',
+            text: 'Pick any tracked exercise, starting kg, goal kg, and target date to track real completion progress over time.',
+          },
+          {
+            heading: 'Clear split-to-target visual',
+            text: 'Toggleable diagram shows how balanced Push, Pull, and Legs sessions feed directly into your primary strength objective.',
+          },
+          {
+            heading: 'Unified Library hub',
+            text: 'Switch seamlessly between Goals, Templates (4), Exercise Library (26), and Reminders in the top pill bar.',
+          },
+        ],
+      },
+      {
+        id: 'workout-templates',
+        label: 'Split templates',
+        caption: 'Custom Template builder beside Push, Pull, Legs, and Full Body preset cards.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-templates.webp',
+        aspect: 'wide',
+        title: 'Four battle-tested splits plus unlimited custom templates',
+        description:
+          'Launch straight into Push, Pull, Legs, or the 3-Day Full Body Compound Split with pre-filled set and rep ranges—or assemble and save your own custom upper/lower and hypertrophy templates.',
+        details: [
+          {
+            heading: 'Four ready-to-run presets',
+            text: 'Includes Push (Chest, Shoulders & Triceps), Pull (Posterior Chain & Lats), Legs (Squat & Hinge), and Full Body.',
+          },
+          {
+            heading: 'Exact set & rep prescriptions',
+            text: 'Each preset card lists movements like Barbell Bench Press (4×5–6), Weighted Pull-Up (4×6–8), and Barbell Back Squat (4×5).',
+          },
+          {
+            heading: 'One-tap Start Workout',
+            text: 'Send any preset or saved custom routine straight into the Active Workout Logger with movements pre-loaded.',
+          },
+        ],
+      },
+      {
+        id: 'workout-exercise-library',
+        label: '26 exercises',
+        caption: 'Illustrated Exercise Library highlighting target muscles with form cues and custom movement creation.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-exercise-library.webp',
+        aspect: 'wide',
+        title: 'Twenty-six illustrated movements with exact muscle highlights',
+        description:
+          'Browse clean anatomical diagrams for Barbell Bench Press, Incline Dumbbell Press, Seated Cable Fly, Weighted Chest Dip, Deadlift, Pull-Up, and more—complete with concise form cues and a custom exercise creator.',
+        details: [
+          {
+            heading: 'Muscle-highlighted illustrations',
+            text: 'High-contrast indigo and amber diagrams clearly mark target muscle groups and bar or dumbbell movement paths.',
+          },
+          {
+            heading: 'Concise form cues & How to Perform',
+            text: 'Every card pairs crisp coaching reminders (like “Retract scapulae, leg drive”) with a full How to Perform breakdown.',
+          },
+          {
+            heading: 'Add custom exercises anytime',
+            text: 'Register specialty gym machines or variations with muscle group, equipment tag, and personal form cues.',
+          },
+        ],
+      },
+      {
+        id: 'workout-reminders',
+        label: 'Alerts & push',
+        caption: 'Training & Habit Alerts with background Web Push, repeat-day scheduling, and AI alert diagram.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-reminders.webp',
+        aspect: 'wide',
+        title: 'Scheduled workout reminders with background web push alerts',
+        description:
+          'Enable background Web Push notifications so rest timers and scheduled training reminders arrive even when the browser is closed—complete with custom reminder titles, prompt notes, time, and repeat days.',
+        details: [
+          {
+            heading: 'One-tap background push & Test Alert',
+            text: 'Verify device delivery instantly before scheduling afternoon pulls, warm-up cues, or mobility sessions.',
+          },
+          {
+            heading: 'Custom repeat-day scheduling',
+            text: 'Pick Mon–Sun days, time of day, and motivating prompt notes like “Warm up shoulders and beat last week’s row volume.”',
+          },
+          {
+            heading: 'Visual AI & push workflow',
+            text: 'Includes a clear guide showing how logged sessions flow through Maloxie AI into timely mobile alerts.',
+          },
+        ],
+      },
+      {
+        id: 'workout-ai-oracle',
+        label: 'Maloxie AI',
+        caption: 'Maloxie AI Oracle featuring the interactive Crystal Ball and Multi-Week & Deload Builder.',
+        type: 'image',
+        src: '/assets/showcase/workout/workout-ai-oracle.webp',
+        aspect: 'wide',
+        title: 'Consult the Crystal Ball or build a multi-week block',
+        description:
+          'Tap the glowing Maloxie AI Crystal Ball to analyze recent progressive overload, assess RPE and sleep recovery for deload timing, spot volume imbalances, or generate full multi-week periodized training blocks.',
+        details: [
+          {
+            heading: 'Live history awareness',
+            text: 'Displays your live sessions, PRs, and goal summary directly beneath the headline so guidance stays grounded in real logs.',
+          },
+          {
+            heading: 'Four one-tap coaching prompts',
+            text: 'Ask instantly about recent overload, deload readiness, hitting goals without burning out, or muscle-group imbalances.',
+          },
+          {
+            heading: 'Multi-Week & Deload Builder',
+            text: 'Toggle straight from chat coaching into generating structured progression and recovery blocks.',
+          },
+        ],
+      },
+    ],
     features: [
-      'Custom training splits with instant previous-session reference numbers',
-      'Clean set, rep, weight, and rest timer logging built for gym use',
-      'Automatic personal record detection and volume progression charts',
-      'Feeds directly into Body Progress and Meal Planner inside Maloxie Forge',
+      'Active Workout Logger with quick Push/Pull/Legs/Full Body splits, 60s–180s rest timers, RPE 1–10, sleep & energy logs',
+      'Live Sets × Reps × Weight volume calculator, Epley Est. 1RM curves, auto PR detection, and Deload Week Tracker',
+      '26 illustrated exercises with muscle-highlight diagrams, form cues, custom movements, and 4 preset split templates',
+      '6-week volume charts, 30-day muscle-group splits, monthly calendar, body measurements, and joint/pain notes log',
+      'Maloxie AI Crystal Ball for overload analysis and multi-week block building, plus background Web Push reminders',
     ],
     highlights: [
-      { label: 'Logging', value: 'Fast sets' },
-      { label: 'Progress', value: 'Strength PRs' },
+      { label: 'Exercises', value: '26 illustrated' },
+      { label: 'AI Coach', value: 'Crystal Ball' },
       { label: 'In Forge', value: 'Included' },
     ],
     gumroadUrl:
@@ -901,7 +1255,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     billingSuffix: '/mo',
     priceNote: 'Cancel anytime · Excludes Maloxie Forge',
     includesForge: false,
-    icon: '/assets/icons/maloxie-habit.png',
+    icon: '/assets/icons/maloxie-habit.webp',
     features: [
       'Includes Habit Tracker, Study Planner, Meal Planner, Workout Log, and Body Progress',
       'Flexible month-to-month billing with instant access across all 5 standalone apps',
@@ -927,7 +1281,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     priceNote: 'Cancel anytime · Includes Maloxie Forge',
     includesForge: true,
     isFeatured: true,
-    icon: '/assets/icons/maloxie-forge.png',
+    icon: '/assets/icons/maloxie-forge.webp',
     features: [
       'Everything in All 5 Apps Monthly (Habit, Study, Meal, Workout Log, Body Progress)',
       'Full access to Maloxie Forge unified 5-in-1 workspace',

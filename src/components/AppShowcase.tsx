@@ -451,7 +451,9 @@ export function AppShowcase({
 
           <div
             className={`flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:overflow-visible lg:pb-0 ${
-              media.length > 7 ? 'lg:grid-cols-6' : 'lg:grid-cols-7'
+              media.length <= 7 || media.length % 7 === 0
+                ? 'lg:grid-cols-7'
+                : 'lg:grid-cols-6'
             }`}
           >
             {media.map((item, idx) => {
