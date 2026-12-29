@@ -41,6 +41,7 @@ export interface CatalogEntry {
   icon: string;
   isFlagship: boolean;
   isSubscription: boolean;
+  gumroadUrl?: string;
   product?: MaloxieProduct;
   plan?: SubscriptionPlan;
 }
@@ -60,6 +61,7 @@ export function getCatalogItem(id: string): CatalogEntry | undefined {
       icon: product.icon,
       isFlagship: Boolean(product.isFlagship),
       isSubscription: false,
+      gumroadUrl: product.gumroadUrl,
       product,
     };
   }
@@ -77,6 +79,7 @@ export function getCatalogItem(id: string): CatalogEntry | undefined {
       icon: plan.icon,
       isFlagship: Boolean(plan.includesForge),
       isSubscription: true,
+      gumroadUrl: plan.gumroadUrl,
       plan,
     };
   }

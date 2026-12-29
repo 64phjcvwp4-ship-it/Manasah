@@ -83,7 +83,7 @@ export function ProductWalkthroughPage({
   return (
     <div className="min-h-screen overflow-x-clip bg-[#050506] text-white">
       {/* Sticky Minimal Walkthrough Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/82 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/88 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-10 sm:py-3.5">
           <button
             type="button"
@@ -193,7 +193,7 @@ export function ProductWalkthroughPage({
           /* Dedicated dark frosted product spotlight for apps awaiting screenshot packs */
           <section className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-10 sm:pt-20">
             <div
-              className="rounded-[24px] border border-white/[0.12] p-5 backdrop-blur-2xl sm:rounded-[28px] sm:p-10 lg:p-14"
+              className="rounded-[24px] border border-white/[0.12] p-5 sm:rounded-[28px] sm:p-10 lg:p-14"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.88) 40%, rgba(8,8,10,0.98) 100%)',
@@ -423,7 +423,7 @@ export function ProductWalkthroughPage({
         <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-10">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {!product.isFlagship && !ownsForge && (
-              <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6 backdrop-blur-xl">
+              <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
@@ -470,7 +470,7 @@ export function ProductWalkthroughPage({
               return (
                 <div
                   key={plan.id}
-                  className={`flex flex-col justify-between gap-5 rounded-[24px] border p-6 backdrop-blur-xl ${
+                  className={`flex flex-col justify-between gap-5 rounded-[24px] border p-6 ${
                     plan.isFeatured
                       ? 'border-white/[0.20] bg-white/[0.09]'
                       : 'border-white/[0.11] bg-white/[0.04]'

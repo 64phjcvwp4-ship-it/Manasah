@@ -43,6 +43,7 @@ export function StarBorder<T extends ElementType = 'button'>({
       className={`relative inline-block overflow-hidden rounded-full bg-transparent text-left align-middle cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 ${className}`}
       style={{
         padding: `${thickness}px`,
+        contain: 'paint',
         ...style,
       }}
       {...rest}

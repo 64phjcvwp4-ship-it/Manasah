@@ -79,6 +79,42 @@ export function AppShowcase({
   };
 
   useEffect(() => {
+    const el = videoRef.current;
+    if (!el || activeItem?.type !== 'video') return;
+
+    let isVisible = true;
+
+    const syncPlayback = () => {
+      if (!el) return;
+      if (document.hidden || !isVisible || isVideoPaused) {
+        el.pause();
+      } else {
+        el.play().catch(() => {});
+      }
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              syncPlayback();
+            },
+            { rootMargin: '80px 0px' }
+          )
+        : null;
+    observer?.observe(el);
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
+  }, [activeItem?.src, activeItem?.type, isVideoPaused]);
+
+  useEffect(() => {
     if (!lightboxOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLightboxOpen(false);
@@ -230,6 +266,7 @@ export function AppShowcase({
                     key={activeItem.src}
                     src={activeItem.src}
                     alt={activeItem.caption}
+                    decoding="async"
                     onClick={() => setLightboxOpen(true)}
                     className="h-full w-full cursor-zoom-in object-contain transition-transform duration-500 ease-out hover:scale-[1.01]"
                   />
@@ -258,7 +295,7 @@ export function AppShowcase({
 
           {/* Right: Frosted Obsidian Walkthrough Board */}
           <div
-            className="flex flex-col justify-between rounded-[22px] border border-white/[0.11] p-5 backdrop-blur-2xl sm:rounded-[26px] sm:p-8 lg:col-span-4"
+            className="flex flex-col justify-between rounded-[22px] border border-white/[0.11] p-5 sm:rounded-[26px] sm:p-8 lg:col-span-4"
             style={{
               background:
                 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',

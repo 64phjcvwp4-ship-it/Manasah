@@ -45,6 +45,7 @@ export function Navbar({
     let rafId = 0;
     const updateActive = () => {
       rafId = 0;
+      if (window.scrollY < window.innerHeight * 0.3) return;
       const probe = window.innerHeight * 0.35;
       let current: string = '#forge';
       for (const id of SECTION_IDS) {

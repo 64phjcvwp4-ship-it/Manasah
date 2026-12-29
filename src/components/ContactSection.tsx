@@ -101,7 +101,7 @@ export function ContactSection({
         <AnimatedContent distance={36} duration={0.8} delay={0.1} className="lg:col-span-7">
           {submittedInfo ? (
             <div
-              className="rounded-[26px] border border-white/[0.12] p-8 sm:p-10 space-y-4 backdrop-blur-2xl"
+              className="rounded-[26px] border border-white/[0.12] p-8 sm:p-10 space-y-4"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.84) 40%, rgba(9,9,11,0.98) 100%)',
@@ -131,7 +131,7 @@ export function ContactSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-[24px] border border-white/[0.11] p-5 backdrop-blur-2xl sm:rounded-[26px] sm:p-10 space-y-6"
+              className="rounded-[24px] border border-white/[0.11] p-5 sm:rounded-[26px] sm:p-10 space-y-6"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',

@@ -118,13 +118,16 @@ export const AppArcCarousel = memo(function AppArcCarousel({
   const introProgressRef = useRef(prefersReducedMotion ? 1 : 0);
   // Smoothed per-icon hover lift (eliminates snapping when entering/leaving)
   const hoverLiftRef = useRef<number[]>(Array(6).fill(0));
+  const wakeLoopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     hoveredIdxRef.current = hoveredIndex;
+    wakeLoopRef.current?.();
   }, [hoveredIndex]);
 
   useEffect(() => {
     autoOrbitRef.current = isAutoOrbit;
+    if (isAutoOrbit) wakeLoopRef.current?.();
   }, [isAutoOrbit]);
 
   useEffect(() => {
@@ -132,6 +135,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
     if (!el) return;
     const measure = () => {
       stageWidthRef.current = el.clientWidth || 960;
+      wakeLoopRef.current?.();
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -145,6 +149,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
       const diff = normalizeAngle(desired - angleRef.current);
       targetAngleRef.current = angleRef.current + diff;
       velocityRef.current = 0;
+      wakeLoopRef.current?.();
     },
     [stepRad]
   );
@@ -169,6 +174,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
       lastTime = performance.now();
       rafId = window.requestAnimationFrame(tick);
     };
+    wakeLoopRef.current = startLoop;
 
     const stopLoop = () => {
       if (rafId) {
@@ -265,13 +271,13 @@ export const AppArcCarousel = memo(function AppArcCarousel({
           glowEl.style.opacity = glowOpacity.toFixed(3);
         }
 
-        // Gently turn each 3D enamel badge along the orbit arc (throttled for zero stutter)
-        if (!prefersReducedMotion) {
+        // Gently turn visible 3D enamel badges along the orbit arc (throttled for zero stutter)
+        if (!prefersReducedMotion && depth >= 0.2) {
           const setYaw = yawSettersRef.current[i];
           if (setYaw) {
             const targetYaw = hoveredIdxRef.current === i ? 0 : s * 24;
             const prevYaw = lastYawRef.current[i] ?? 0;
-            if (Math.abs(targetYaw - prevYaw) >= 0.75) {
+            if (Math.abs(targetYaw - prevYaw) >= 2.2) {
               lastYawRef.current[i] = targetYaw;
               setYaw(targetYaw);
             }
@@ -286,6 +292,17 @@ export const AppArcCarousel = memo(function AppArcCarousel({
           activeIdxRef.current = bestIdx;
           setActiveIndex(bestIdx);
         }
+      }
+
+      // Under reduced motion, stop spinning the loop once settled until user interacts again
+      const isSettled =
+        introProgressRef.current >= 1 &&
+        !draggingRef.current &&
+        targetAngleRef.current === null &&
+        Math.abs(velocityRef.current) <= 0.008 &&
+        hoverLiftRef.current.every((v) => Math.abs(v) < 0.002);
+      if (prefersReducedMotion && isSettled) {
+        return;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -314,6 +331,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
     startLoop();
     return () => {
       isDisposed = true;
+      wakeLoopRef.current = null;
       stopLoop();
       observer?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
@@ -330,6 +348,7 @@ export const AppArcCarousel = memo(function AppArcCarousel({
     dragLastXRef.current = event.clientX;
     dragLastTimeRef.current = performance.now();
     suppressClickRef.current = false;
+    wakeLoopRef.current?.();
   };
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {

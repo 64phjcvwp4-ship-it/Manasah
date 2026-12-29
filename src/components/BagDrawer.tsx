@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
   ShoppingBag,
   Trash2,
@@ -15,6 +16,7 @@ import {
   FORGE_PRODUCT,
   MALOXIE_PRODUCTS,
   SALE_EXPIRES_LABEL,
+  buildGumroadCheckoutUrl,
   formatPrice,
   getDiscountPercent,
   type MaloxieProduct,
@@ -104,6 +106,12 @@ export function BagDrawer({
     !hasSubscription &&
     !alreadyOwnsForge;
   const forgeDiff = FORGE_PRODUCT.price - subtotal;
+  const checkoutItems = items.map((item) => ({
+    item,
+    checkoutUrl: buildGumroadCheckoutUrl(item.gumroadUrl, account?.email),
+  }));
+  const singleCheckoutUrl =
+    checkoutItems.length === 1 ? checkoutItems[0].checkoutUrl : null;
 
   return (
     <div
@@ -279,42 +287,82 @@ export function BagDrawer({
                   Order summary
                 </p>
                 <div className="divide-y divide-line border-y border-line">
-                  {items.map((item) => (
+                  {checkoutItems.map(({ item, checkoutUrl }) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-4 py-3.5"
+                      className="flex flex-col gap-3 py-3.5"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <img
-                          src={item.icon}
-                          alt={item.name}
-                          className="h-10 w-10 shrink-0 object-contain"
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-forest">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-muted">{item.priceLabel}</p>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={item.icon}
+                            alt={item.name}
+                            className="h-10 w-10 shrink-0 object-contain"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-forest">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-muted">{item.priceLabel}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-baseline gap-1.5 font-mono text-sm tabular-nums shrink-0">
+                          {item.originalPrice && item.originalPrice > item.price && (
+                            <span className="text-xs line-through text-rose-600/75">
+                              {formatPrice(item.originalPrice)}
+                            </span>
+                          )}
+                          <span className="font-semibold text-emerald-700">
+                            {formatPrice(item.price)}
+                            {item.billingSuffix}
+                          </span>
                         </div>
                       </div>
-                      <div className="flex items-baseline gap-1.5 font-mono text-sm tabular-nums shrink-0">
-                        {item.originalPrice && item.originalPrice > item.price && (
-                          <span className="text-xs line-through text-rose-600/75">
-                            {formatPrice(item.originalPrice)}
+                      {checkoutItems.length > 1 && checkoutUrl && (
+                        <a
+                          href={checkoutUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[38px] w-full items-center justify-between rounded-full border border-forest/20 bg-canvas px-4 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase text-forest transition-colors hover:border-forest hover:bg-forest hover:text-surface"
+                        >
+                          <span>
+                            Pay {item.shortName} on Gumroad · {formatPrice(item.price)}
+                            {item.billingSuffix}
                           </span>
-                        )}
-                        <span className="font-semibold text-emerald-700">
-                          {formatPrice(item.price)}
-                          {item.billingSuffix}
-                        </span>
-                      </div>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                        </a>
+                      )}
                     </div>
                   ))}
                 </div>
               </div>
 
+              {checkoutItems.length > 1 && !hasForgeInBag && !hasSubscription && (
+                <div className="rounded-2xl bg-forest p-5 text-surface space-y-3">
+                  <div className="space-y-1">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/65">
+                      One checkout
+                    </p>
+                    <p className="font-display text-lg font-medium text-white leading-snug">
+                      Check out all 5 apps once with Maloxie Forge
+                    </p>
+                    <p className="text-xs leading-relaxed text-white/75">
+                      Gumroad processes one product per link—switch to Forge for {formatPrice(FORGE_PRODUCT.price)} (was {formatPrice(FORGE_PRODUCT.originalPrice)}) to get one link and one license key.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onSwapToForge}
+                    className="inline-flex min-h-[38px] max-w-full items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-forest transition-opacity hover:opacity-90 cursor-pointer"
+                  >
+                    <span>Switch to Forge · {formatPrice(FORGE_PRODUCT.price)}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               <div className="rounded-xl border border-line bg-canvas px-4 py-3 text-xs leading-relaxed text-muted">
-                Preview checkout: no card is charged and your purchase is saved to this browser for your signed-in account.
+                Secure checkout on Gumroad. No card details are entered on this site—after paying, Gumroad emails your live app link and license key.
               </div>
             </div>
           ) : items.length === 0 ? (
@@ -520,23 +568,35 @@ export function BagDrawer({
                     )}
                   </div>
                 ) : (
-                  <SoapBubbleButton
-                    type="button"
-                    onClick={onConfirmOrder}
-                    {...SUBTLE_LIGHT_BUBBLE}
-                    tint="rgba(20, 25, 22, 0.06)"
-                    className="group min-h-[48px] w-full justify-between gap-2 whitespace-nowrap text-[11px] font-semibold tracking-[0.06em] uppercase text-forest sm:gap-3 sm:text-xs sm:tracking-[0.08em]"
-                    style={{ padding: '6px 8px 6px 18px', color: '#141916' }}
-                  >
-                    <span className="truncate">
-                      Confirm {allSubscriptions ? 'subscription' : 'purchase'} ·{' '}
-                      {formatPrice(subtotal)}
-                      {allSubscriptions ? '/mo' : ''}
-                    </span>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
-                  </SoapBubbleButton>
+                  <div className="space-y-2.5">
+                    {singleCheckoutUrl ? (
+                      <a
+                        href={singleCheckoutUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex min-h-[48px] w-full items-center justify-between gap-3 whitespace-nowrap rounded-full bg-forest px-5 py-2 text-[11px] font-semibold tracking-[0.06em] uppercase text-surface transition-colors hover:bg-forest/90 sm:text-xs sm:tracking-[0.08em]"
+                      >
+                        <span className="truncate">
+                          Pay on Gumroad · {formatPrice(subtotal)}
+                          {allSubscriptions ? '/mo' : ''}
+                        </span>
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      </a>
+                    ) : (
+                      <p className="text-center text-xs font-medium text-forest">
+                        Use each Gumroad checkout button above to complete your purchase.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onConfirmOrder}
+                      className="block w-full py-1 text-center text-[11px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-forest hover:decoration-forest cursor-pointer"
+                    >
+                      Already paid on Gumroad? Save receipt & rate in browser library
+                    </button>
+                  </div>
                 )}
               </>
             )}

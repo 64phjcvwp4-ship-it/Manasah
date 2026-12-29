@@ -43,6 +43,7 @@ export interface MaloxieProduct {
   previewImage?: string;
   media?: ProductMediaItem[];
   languages?: string[];
+  gumroadUrl?: string;
 }
 
 export interface SubscriptionPlan {
@@ -61,13 +62,50 @@ export interface SubscriptionPlan {
   isFeatured?: boolean;
   icon: string;
   features: string[];
+  gumroadUrl?: string;
 }
 
 export const SUPPORT_EMAIL = 'maloxieforge@gmail.com';
 export const SALE_DISCOUNT_PERCENT = 50;
 export const SALE_LABEL = 'Launch Sale · 50% Off';
-export const SALE_EXPIRES_SHORT = 'Ends in 1 month · Jan 27';
-export const SALE_EXPIRES_LABEL = 'Ends in 1 month (Jan 27, 2027)';
+
+function getMonthlySaleExpiry(referenceDate: Date = new Date()): {
+  shortDate: string;
+  fullDate: string;
+  shortLabel: string;
+  fullLabel: string;
+} {
+  const endOfMonth = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth() + 1,
+    0
+  );
+  const shortDate = endOfMonth.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+  const fullDate = endOfMonth.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const isFinalDay =
+    referenceDate.getFullYear() === endOfMonth.getFullYear() &&
+    referenceDate.getMonth() === endOfMonth.getMonth() &&
+    referenceDate.getDate() === endOfMonth.getDate();
+
+  return {
+    shortDate,
+    fullDate,
+    shortLabel: isFinalDay ? `Ends tonight · ${shortDate}` : `Ends ${shortDate}`,
+    fullLabel: isFinalDay ? `Ends tonight (${fullDate})` : `Ends ${fullDate}`,
+  };
+}
+
+const MONTHLY_SALE_EXPIRY = getMonthlySaleExpiry();
+export const SALE_EXPIRES_SHORT_DATE = MONTHLY_SALE_EXPIRY.shortDate;
+export const SALE_EXPIRES_SHORT = MONTHLY_SALE_EXPIRY.shortLabel;
+export const SALE_EXPIRES_LABEL = MONTHLY_SALE_EXPIRY.fullLabel;
 
 export function getDiscountPercent(price: number, originalPrice?: number): number {
   if (!originalPrice || originalPrice <= price) return 0;
@@ -86,6 +124,56 @@ export function formatPrice(amount: number): string {
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount);
+}
+
+function readEnvUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export function buildGumroadCheckoutUrl(rawUrl?: string, email?: string): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+
+  // Strictly enforce HTTPS and official Gumroad hostnames only.
+  if (parsed.protocol !== 'https:') return null;
+  const host = parsed.hostname.toLowerCase();
+  if (host !== 'gumroad.com' && !host.endsWith('.gumroad.com')) return null;
+
+  parsed.searchParams.set('wanted', 'true');
+
+  if (typeof email === 'string') {
+    const cleanEmail = email.trim();
+    if (cleanEmail.includes('@') && cleanEmail.length <= 254) {
+      parsed.searchParams.set('email', cleanEmail);
+    }
+  }
+
+  return parsed.toString();
+}
+
+export function buildOrderInquiryMailto(itemNames: string[], email?: string): string {
+  const list = itemNames.length > 0 ? itemNames.join(', ') : 'Maloxie app';
+  const subject = encodeURIComponent(`Order inquiry: ${list}`);
+  const lines = [
+    'Hi Maloxie team,',
+    '',
+    `I would like to purchase: ${list}.`,
+    ...(email ? [`Account email: ${email.trim()}`] : []),
+    '',
+    'Please share the live Gumroad checkout link.',
+  ];
+  const body = encodeURIComponent(lines.join('\n'));
+  return `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
 export const VIDEO_HD_SRC = '/assets/aistudio/maloxie_intro_1080p.mp4';
@@ -137,6 +225,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Workspace', value: 'Unified' },
       { label: 'Tracking', value: 'Connected' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_FORGE_URL) ??
+      'https://mullerman4.gumroad.com/l/tuoodht',
   },
   {
     id: 'habit',
@@ -165,32 +256,6 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
     previewImage: '/assets/showcase/habit/habit-heatmap-16w.jpg',
     languages: ['English', 'Español', 'Português', 'Italiano', '日本語', 'Français'],
     media: [
-      {
-        id: 'habit-launch',
-        label: 'App intro',
-        caption: 'Liquid-chrome M launch reveal opening straight into your daily habit tracker.',
-        type: 'video',
-        src: '/assets/showcase/habit/habit-launch.mp4',
-        poster: '/assets/showcase/habit/habit-launch-poster.jpg',
-        aspect: 'wide',
-        title: 'A calm opening built for daily momentum',
-        description:
-          'Every session begins with the sculpted liquid-chrome M reveal fading straight into your habit workspace—no ads, feeds, or distracting setup screens standing between you and today’s routine.',
-        details: [
-          {
-            heading: 'Cloud sync or instant local demo',
-            text: 'Sign in with Google to keep routines synced across devices, or press Use demo to explore locally inside your browser first.',
-          },
-          {
-            heading: 'Remastered high-clarity launch',
-            text: 'Recut directly from the live iPad app recording at higher resolution and cleaner framing with zero status-bar clutter.',
-          },
-          {
-            heading: 'Clear daily promise upfront',
-            text: 'Check in daily, protect streaks with freeze tokens, inspect 7-day completion trends, and keep every device aligned.',
-          },
-        ],
-      },
       {
         id: 'habit-cards',
         label: 'Daily habits',
@@ -354,6 +419,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'History', value: '16 weeks' },
       { label: 'In Forge', value: 'Included' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_HABIT_URL) ??
+      'https://mullerman4.gumroad.com/l/yylmqb',
   },
   {
     id: 'body',
@@ -390,6 +458,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Photos', value: 'Private' },
       { label: 'In Forge', value: 'Included' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_BODY_URL) ??
+      'https://mullerman4.gumroad.com/l/hyekdv',
   },
   {
     id: 'study',
@@ -426,6 +497,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Sessions', value: 'Timed focus' },
       { label: 'In Forge', value: 'Included' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_STUDY_URL) ??
+      'https://mullerman4.gumroad.com/l/iurxyz',
   },
   {
     id: 'meal',
@@ -767,6 +841,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Groceries', value: 'Auto-scaled' },
       { label: 'In Forge', value: 'Included' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_MEAL_URL) ??
+      'https://mullerman4.gumroad.com/l/anflim',
   },
   {
     id: 'workout',
@@ -803,6 +880,9 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Progress', value: 'Strength PRs' },
       { label: 'In Forge', value: 'Included' },
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_WORKOUT_URL) ??
+      'https://mullerman4.gumroad.com/l/zcckzg',
   },
 ];
 
@@ -828,6 +908,9 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       'Ongoing improvements, sync features, and updates while subscribed',
       'Does not include Maloxie Forge unified workspace',
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_SUB_APPS_URL) ??
+      'https://mullerman4.gumroad.com/l/nigvod',
   },
   {
     id: 'sub-all',
@@ -851,6 +934,9 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       'Cross-app history linking habits, nutrition, training, and study blocks',
       'Cancel or switch anytime from your Maloxie account',
     ],
+    gumroadUrl:
+      readEnvUrl(import.meta.env.VITE_GUMROAD_SUB_ALL_URL) ??
+      'https://mullerman4.gumroad.com/l/ggelx',
   },
 ];
 
@@ -888,13 +974,13 @@ export const COMPARISON_POINTS = [
   },
   {
     index: '02',
-    title: '50% off launch sale—ends Jan 27',
-    summary: `Own any single app for ${formatPrice(MIN_STANDALONE_PRICE)} (was ${formatPrice(MIN_STANDALONE_ORIGINAL_PRICE)}), unlock Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} (was ${formatPrice(FORGE_PRODUCT.originalPrice)} · ${formatPrice(STANDALONE_ORIGINAL_TOTAL)} regular value), or subscribe at $13/mo (was $26) or $20/mo (was $40). Offer expires in 1 month.`,
+    title: `50% off launch sale—ends ${SALE_EXPIRES_SHORT_DATE}`,
+    summary: `Own any single app for ${formatPrice(MIN_STANDALONE_PRICE)} (was ${formatPrice(MIN_STANDALONE_ORIGINAL_PRICE)}), unlock Maloxie Forge for ${formatPrice(FORGE_PRODUCT.price)} (was ${formatPrice(FORGE_PRODUCT.originalPrice)} · ${formatPrice(STANDALONE_ORIGINAL_TOTAL)} regular value), or subscribe at $13/mo (was $26) or $20/mo (was $40). Offer ${SALE_EXPIRES_LABEL.replace(/^Ends/, 'ends')}.`,
   },
   {
     index: '03',
-    title: 'One calm account, complete library',
+    title: 'Secure checkout via Gumroad',
     summary:
-      'Every purchase and monthly membership stays linked to your Maloxie account with instant access, clean order receipts, and one cohesive design language.',
+      'Every purchase and monthly plan checks out directly on Gumroad—so no card details are ever entered or stored on this site.',
   },
 ];

@@ -87,6 +87,8 @@ export default function App() {
     return MALOXIE_PRODUCTS.find((p) => p.id === match[1]) ?? null;
   });
   const savedScrollRef = useRef(0);
+  const activeProductRef = useRef(activeProduct);
+  activeProductRef.current = activeProduct;
   const [contactProductId, setContactProductId] = useState<string>('forge');
 
   // Storefront state: visitors browse freely and sign in only when purchasing or opening their library.
@@ -104,14 +106,14 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
 
   const openWalkthrough = useCallback((product: MaloxieProduct) => {
-    if (!activeProduct) {
+    if (!activeProductRef.current) {
       savedScrollRef.current = window.scrollY;
     }
     setActiveProduct(product);
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#app/${product.id}`);
     }
-  }, [activeProduct]);
+  }, []);
 
   const closeWalkthrough = useCallback(() => {
     setActiveProduct(null);
@@ -646,7 +648,7 @@ export default function App() {
                       distance={34}
                       duration={0.7}
                       delay={idx * 0.08}
-                      className="flex h-full flex-col justify-between gap-6 rounded-[24px] border border-white/[0.11] p-5 sm:p-8 backdrop-blur-2xl"
+                      className="flex h-full flex-col justify-between gap-6 rounded-[24px] border border-white/[0.11] p-5 sm:p-8"
                       style={{
                         background:
                           'linear-gradient(180deg, rgba(255,255,255,0.065) 0%, rgba(16,16,18,0.86) 44%, rgba(9,9,11,0.97) 100%)',
@@ -678,7 +680,7 @@ export default function App() {
                   distance={42}
                   scale={0.98}
                   duration={0.85}
-                  className="rounded-[24px] border border-white/[0.12] p-5 text-white backdrop-blur-2xl shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:rounded-[28px] sm:p-10 lg:p-14"
+                  className="rounded-[24px] border border-white/[0.12] p-5 text-white shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:rounded-[28px] sm:p-10 lg:p-14"
                   style={{
                     background:
                       'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.88) 38%, rgba(8,8,10,0.98) 100%)',
@@ -984,7 +986,7 @@ export default function App() {
                               className="h-full"
                             >
                             <article
-                              className={`group flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:rounded-[26px] sm:p-8 ${
+                              className={`group flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-md hover:-translate-y-1 sm:rounded-[26px] sm:p-8 ${
                                 isFeatured
                                   ? 'border-white/[0.18]'
                                   : 'border-white/[0.11] hover:border-white/[0.20]'
@@ -1156,7 +1158,7 @@ export default function App() {
                           return (
                             <div
                               key={plan.id}
-                              className={`flex flex-col justify-between gap-5 rounded-[24px] border p-5 backdrop-blur-2xl sm:flex-row sm:items-center sm:gap-6 sm:p-7 ${
+                              className={`flex flex-col justify-between gap-5 rounded-[24px] border p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-7 ${
                                 plan.isFeatured
                                   ? 'border-white/[0.18]'
                                   : 'border-white/[0.11]'
@@ -1248,7 +1250,7 @@ export default function App() {
                             className="h-full"
                           >
                           <article
-                            className={`flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-[28px] hover:-translate-y-1 sm:rounded-[26px] sm:p-9 ${
+                            className={`flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-md hover:-translate-y-1 sm:rounded-[26px] sm:p-9 ${
                               isFeatured
                                 ? 'border-white/[0.20]'
                                 : 'border-white/[0.11] hover:border-white/[0.20]'

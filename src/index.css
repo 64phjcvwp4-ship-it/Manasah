@@ -135,12 +135,16 @@
 
 .maloxie-star-border-bottom {
   animation: maloxie-star-movement-bottom 6s linear infinite alternate;
-  will-change: transform, opacity;
 }
 
 .maloxie-star-border-top {
   animation: maloxie-star-movement-top 6s linear infinite alternate;
-  will-change: transform, opacity;
+}
+
+/* Pause ambient hero backdrop animations when occluded by the obsidian page or hidden tab */
+[data-bg-paused='true'],
+[data-bg-paused='true'] * {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,17 +28,24 @@ export function VideoStage({
 }: VideoStageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stillLayerRef = useRef<HTMLDivElement | null>(null);
+  const ambientWrapRef = useRef<HTMLDivElement | null>(null);
   const scrimRef = useRef<HTMLDivElement | null>(null);
   const veilRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const completedIntroRef = useRef(false);
   const modeRef = useRef(mode);
   const mutedRef = useRef(isMuted);
 
-  const [introProgress, setIntroProgress] = useState(0);
   const [videoError, setVideoError] = useState(false);
 
   modeRef.current = mode;
   mutedRef.current = isMuted;
+
+  const setProgressScale = (progress: number) => {
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress)).toFixed(4)})`;
+    }
+  };
 
   // Sync mute state on the intro video immediately.
   useEffect(() => {
@@ -53,7 +60,7 @@ export function VideoStage({
     if (mode !== 'intro') return;
     const el = videoRef.current;
     completedIntroRef.current = false;
-    setIntroProgress(0);
+    setProgressScale(0);
 
     if (el) {
       try {
@@ -86,12 +93,16 @@ export function VideoStage({
     }
   }, [mode]);
 
-  // Smooth progress bar update during the intro sequence.
+  // Smooth progress bar update during the intro sequence (direct DOM transform, zero React re-renders).
   useEffect(() => {
     if (mode !== 'intro') return;
     let rafId = 0;
 
     const tick = () => {
+      if (document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       const el = videoRef.current;
       if (el && !videoError) {
         const duration =
@@ -99,7 +110,7 @@ export function VideoStage({
             ? el.duration
             : INTRO_FALLBACK_DURATION;
         const progress = Math.min(1, Math.max(0, el.currentTime / duration));
-        setIntroProgress(progress);
+        setProgressScale(progress);
 
         if (
           !completedIntroRef.current &&
@@ -108,8 +119,9 @@ export function VideoStage({
         ) {
           completedIntroRef.current = true;
           el.pause();
-          setIntroProgress(1);
+          setProgressScale(1);
           onIntroComplete();
+          return;
         }
       }
       rafId = window.requestAnimationFrame(tick);
@@ -122,7 +134,7 @@ export function VideoStage({
   const handleEnded = () => {
     if (modeRef.current === 'intro' && !completedIntroRef.current) {
       completedIntroRef.current = true;
-      setIntroProgress(1);
+      setProgressScale(1);
       onIntroComplete();
     }
   };
@@ -142,7 +154,7 @@ export function VideoStage({
 
   const showStill = mode === 'ambient' || videoError;
 
-  // Drive scroll-linked scale, scrim, and obsidian veil directly on DOM nodes (zero React re-renders on scroll).
+  // Drive scroll-linked scale, scrim, obsidian veil, and animation pause state directly on DOM nodes.
   useEffect(() => {
     let rafId = 0;
 
@@ -162,8 +174,12 @@ export function VideoStage({
         scrimRef.current.style.opacity = scrim.toFixed(3);
       }
       if (veilRef.current) {
-        const veil = inIntro ? 0 : Math.min(0.94, Math.max(0, (progress - 0.14) * 1.28));
+        const veil = inIntro ? 0 : Math.min(0.96, Math.max(0, (progress - 0.14) * 1.28));
         veilRef.current.style.opacity = veil.toFixed(3);
+      }
+      if (ambientWrapRef.current) {
+        const shouldPause = inIntro || document.hidden || progress >= 0.98;
+        ambientWrapRef.current.dataset.bgPaused = shouldPause ? 'true' : 'false';
       }
     };
 
@@ -174,9 +190,11 @@ export function VideoStage({
     applyScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', applyScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      document.removeEventListener('visibilitychange', applyScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [mode]);
@@ -196,45 +214,47 @@ export function VideoStage({
             ref={videoRef}
             muted={isMuted || mode !== 'intro'}
             playsInline
-            preload="auto"
+            preload={mode === 'intro' ? 'auto' : 'metadata'}
             autoPlay={mode === 'intro'}
             onLoadedMetadata={handleLoadedMetadata}
             onEnded={handleEnded}
+            onError={() => setVideoError(true)}
             className={`absolute inset-0 h-full w-full object-center portrait:object-contain landscape:object-cover transition-opacity duration-700 ${
               showStill ? 'opacity-0' : 'opacity-100'
             }`}
           >
             <source src={VIDEO_HD_SRC} type="video/mp4" />
-            <source
-              src={VIDEO_SRC}
-              type="video/quicktime"
-              onError={() => setVideoError(true)}
-            />
+            <source src={VIDEO_SRC} type="video/quicktime" />
           </video>
         )}
 
         {/* Enhanced, color-graded final-frame photograph fading in smoothly after the intro */}
         <div
           ref={stillLayerRef}
-          className={`absolute inset-0 will-change-transform transition-opacity duration-[1100ms] ease-out ${
+          className={`absolute inset-0 transition-opacity duration-[1100ms] ease-out ${
             showStill ? 'opacity-100' : 'opacity-0'
           }`}
           style={{ transform: 'scale(1)' }}
         >
-          {/* Living-photograph slow breathing wrapper so picture + light layers stay locked together */}
-          <div className="relative h-full w-full maloxie-still-settle will-change-transform">
+          {/* Living-photograph slow breathing wrapper (paused automatically when scrolled under obsidian) */}
+          <div
+            ref={ambientWrapRef}
+            data-bg-paused={showStill ? 'false' : 'true'}
+            className="relative h-full w-full maloxie-still-settle"
+          >
             <img
               src={VIDEO_FINAL_FRAME_SRC}
               onError={(e) => {
                 e.currentTarget.src = VIDEO_POSTER_SRC;
               }}
               alt=""
+              decoding="async"
               className="h-full w-full object-cover object-center"
             />
 
             {/* Soft alabaster atmospheric halo tucked behind the sculpted white M */}
             <div
-              className="absolute inset-0 maloxie-crest-glow will-change-transform mix-blend-screen"
+              className="absolute inset-0 maloxie-crest-glow mix-blend-screen"
               style={{
                 background:
                   'radial-gradient(ellipse 18% 16% at 50% 25.5%, rgba(242,248,244,0.34) 0%, rgba(210,230,218,0.12) 45%, transparent 78%)',
@@ -243,7 +263,7 @@ export function VideoStage({
 
             {/* Warm emerald-gold sunlight radiance pooling softly around the hiker */}
             <div
-              className="absolute inset-0 maloxie-sun-breathe will-change-transform mix-blend-screen"
+              className="absolute inset-0 maloxie-sun-breathe mix-blend-screen"
               style={{
                 background:
                   'radial-gradient(ellipse 36% 20% at 51% 78%, rgba(196,238,118,0.32) 0%, rgba(118,182,74,0.14) 44%, transparent 78%)',
@@ -252,7 +272,7 @@ export function VideoStage({
 
             {/* Delicate alpine mist drifting quietly along the diagonal pine ridge */}
             <div
-              className="absolute -inset-x-[12%] top-[28%] h-[42%] maloxie-mist-drift will-change-transform mix-blend-screen"
+              className="absolute -inset-x-[12%] top-[28%] h-[42%] maloxie-mist-drift mix-blend-screen"
               style={{
                 background:
                   'radial-gradient(ellipse 52% 40% at 44% 52%, rgba(215,232,222,0.22) 0%, rgba(164,196,178,0.08) 46%, transparent 76%)',
@@ -327,8 +347,9 @@ export function VideoStage({
         {/* Hairline progress indicator along bottom edge */}
         <div className="h-[2px] w-full bg-white/15">
           <div
-            className="h-full w-full origin-left bg-white/90 will-change-transform"
-            style={{ transform: `scaleX(${introProgress})` }}
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-white/90"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
       </div>
