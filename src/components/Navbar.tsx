@@ -15,10 +15,11 @@ const NAV_ITEMS = [
   { label: 'Forge', href: '#forge' },
   { label: 'Apps', href: '#apps' },
   { label: 'About', href: '#about' },
+  { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ] as const;
 
-const SECTION_IDS = ['forge', 'apps', 'about', 'contact'] as const;
+const SECTION_IDS = ['forge', 'apps', 'about', 'faq', 'contact'] as const;
 
 export function Navbar({
   scrolled,

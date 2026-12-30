@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
+  Copy,
+  KeyRound,
   ShoppingBag,
   Trash2,
   X,
@@ -14,7 +16,6 @@ import { PeekRating } from './PeekRating';
 import {
   FORGE_ORIGINAL_SAVINGS,
   FORGE_PRODUCT,
-  MALOXIE_PRODUCTS,
   SALE_EXPIRES_LABEL,
   buildGumroadCheckoutUrl,
   formatPrice,
@@ -22,6 +23,7 @@ import {
   type MaloxieProduct,
 } from '../data/content';
 import {
+  LICENSE_REF_MAX_LENGTH,
   getCatalogItem,
   type CatalogEntry,
   type OrderRecord,
@@ -38,13 +40,14 @@ interface BagDrawerProps {
   ownedIds: Set<string>;
   lastOrder: OrderRecord | null;
   userRatings: Record<string, number>;
+  isSavingOrder?: boolean;
   onRateProduct: (productId: string, rating: number) => void;
   onClose: () => void;
   onStepChange: (step: BagStep) => void;
   onRemoveItem: (productId: string) => void;
   onSwapToForge: () => void;
   onRequestCheckout: () => void;
-  onConfirmOrder: () => void;
+  onConfirmOrder: (licenseRef?: string) => void;
   onOpenLibrary: () => void;
   onInspectProduct: (product: MaloxieProduct) => void;
 }
@@ -57,6 +60,7 @@ export function BagDrawer({
   ownedIds,
   lastOrder,
   userRatings,
+  isSavingOrder = false,
   onRateProduct,
   onClose,
   onStepChange,
@@ -67,6 +71,9 @@ export function BagDrawer({
   onOpenLibrary,
   onInspectProduct,
 }: BagDrawerProps) {
+  const [licenseInput, setLicenseInput] = useState('');
+  const [copiedKey, setCopiedKey] = useState(false);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -80,6 +87,12 @@ export function BagDrawer({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (step === 'confirmed') {
+      setLicenseInput('');
+    }
+  }, [step]);
 
   if (!open) return null;
 
@@ -113,6 +126,16 @@ export function BagDrawer({
   const singleCheckoutUrl =
     checkoutItems.length === 1 ? checkoutItems[0].checkoutUrl : null;
 
+  const handleCopyLicense = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(true);
+      window.setTimeout(() => setCopiedKey(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted browsers.
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end"
@@ -138,7 +161,7 @@ export function BagDrawer({
                 ? 'Your bag'
                 : step === 'review'
                   ? 'Confirm order'
-                  : 'Receipt'}
+                  : 'Receipt saved'}
             </p>
             <h2 className="font-display text-2xl font-medium tracking-tight text-forest sm:text-3xl">
               {step === 'bag'
@@ -169,16 +192,37 @@ export function BagDrawer({
                 </div>
                 <div className="space-y-1.5">
                   <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-muted tabular-nums">
-                    Order #{lastOrder.id} · Confirmed
+                    Order #{lastOrder.id} · Synced
                   </p>
                   <h3 className="font-display text-2xl font-medium text-forest">
                     Thank you, {account?.name ?? 'friend'}.
                   </h3>
                   <p className="text-sm leading-relaxed text-muted">
-                    Your apps are now unlocked in your Maloxie library under{' '}
-                    <span className="font-medium text-ink">{lastOrder.userEmail}</span>.
+                    Your receipt is saved to your account under{' '}
+                    <span className="font-medium text-ink">{lastOrder.userEmail}</span> and available across devices.
                   </p>
                 </div>
+
+                {lastOrder.licenseRef && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                        Saved license key
+                      </p>
+                      <code className="block truncate font-mono text-xs text-forest">
+                        {lastOrder.licenseRef}
+                      </code>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyLicense(lastOrder.licenseRef!)}
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-line px-2.5 text-[10px] font-medium text-muted hover:border-forest hover:text-forest cursor-pointer"
+                    >
+                      {copiedKey ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
+                      <span>{copiedKey ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-3 border-t border-line pt-5">
@@ -190,10 +234,7 @@ export function BagDrawer({
                     const entry = getCatalogItem(item.productId);
                     const ratingColor = entry?.product?.theme.primary ?? '#d97706';
                     return (
-                      <div
-                        key={item.productId}
-                        className="space-y-2.5 py-3.5"
-                      >
+                      <div key={item.productId} className="space-y-2.5 py-3.5">
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3 min-w-0">
                             {entry && (
@@ -222,7 +263,7 @@ export function BagDrawer({
 
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/80 bg-canvas/80 px-3 py-2">
                           <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-muted">
-                            Rate your experience
+                            Rate publicly
                           </span>
                           <PeekRating
                             value={userRatings[item.productId] ?? 0}
@@ -279,7 +320,7 @@ export function BagDrawer({
               {account && (
                 <div className="rounded-2xl border border-line bg-canvas p-5 space-y-1">
                   <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-muted">
-                    Account
+                    Synced account
                   </p>
                   <p className="text-sm font-semibold text-forest">{account.name}</p>
                   <p className="text-xs text-muted">{account.email}</p>
@@ -292,10 +333,7 @@ export function BagDrawer({
                 </p>
                 <div className="divide-y divide-line border-y border-line">
                   {checkoutItems.map(({ item, checkoutUrl }) => (
-                    <div
-                      key={item.id}
-                      className="flex flex-col gap-3 py-3.5"
-                    >
+                    <div key={item.id} className="flex flex-col gap-3 py-3.5">
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
                           <img
@@ -364,6 +402,25 @@ export function BagDrawer({
                   </button>
                 </div>
               )}
+
+              <div className="space-y-2 rounded-xl border border-line bg-canvas p-4">
+                <label
+                  htmlFor="bag-license-ref"
+                  className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] uppercase text-muted"
+                >
+                  <KeyRound className="h-3 w-3" />
+                  <span>Optional: Gumroad license key</span>
+                </label>
+                <input
+                  id="bag-license-ref"
+                  type="text"
+                  maxLength={LICENSE_REF_MAX_LENGTH}
+                  value={licenseInput}
+                  onChange={(e) => setLicenseInput(e.target.value)}
+                  placeholder="Paste key to keep privately in your library"
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 font-mono text-xs text-ink placeholder:text-muted/55 focus:border-forest focus:outline-none"
+                />
+              </div>
 
               <div className="rounded-xl border border-line bg-canvas px-4 py-3 text-xs leading-relaxed text-muted">
                 Secure checkout on Gumroad. No card details are entered on this site—after paying, Gumroad emails your live app link and license key.
@@ -567,7 +624,7 @@ export function BagDrawer({
                     </SoapBubbleButton>
                     {!account && (
                       <p className="text-center text-[11px] text-muted">
-                        Sign in is only required right before completing your order.
+                        Sign in with Google only when you are ready to save your order.
                       </p>
                     )}
                   </div>
@@ -595,10 +652,13 @@ export function BagDrawer({
                     )}
                     <button
                       type="button"
-                      onClick={onConfirmOrder}
-                      className="block w-full py-1 text-center text-[11px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-forest hover:decoration-forest cursor-pointer"
+                      disabled={isSavingOrder}
+                      onClick={() => onConfirmOrder(licenseInput.trim() || undefined)}
+                      className="block w-full py-1 text-center text-[11px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-forest hover:decoration-forest disabled:opacity-50 cursor-pointer"
                     >
-                      Already paid on Gumroad? Save receipt & rate in browser library
+                      {isSavingOrder
+                        ? 'Saving receipt to your account...'
+                        : 'Already paid on Gumroad? Save receipt to my library'}
                     </button>
                   </div>
                 )}

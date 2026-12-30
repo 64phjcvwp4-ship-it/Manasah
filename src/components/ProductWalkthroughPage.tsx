@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Check,
   ShoppingBag,
+  Star,
 } from 'lucide-react';
 import { AppShowcase } from './AppShowcase';
 import { EnamelBadge } from './enamel-badge';
@@ -12,7 +13,9 @@ import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { StarBorder } from './StarBorder';
 import { PeekRating } from './PeekRating';
+import { ReviewsPanel } from './ReviewsPanel';
 import { productIdToAuraTone } from '../lib/luminousPress';
+import type { ProductRatingSummary, PublicReview, UserAccount } from '../lib/store';
 import {
   FORGE_ORIGINAL_SAVINGS,
   FORGE_PRODUCT,
@@ -36,8 +39,14 @@ interface ProductWalkthroughPageProps {
   ownsForge: boolean;
   bagCount: number;
   ownedIds: Set<string>;
+  account: UserAccount | null;
+  ratingSummary?: ProductRatingSummary;
+  userReview?: PublicReview;
   userRating?: number;
   onRateProduct?: (productId: string, rating: number) => void;
+  onSaveReview: (productId: string, rating: number, comment: string) => Promise<void>;
+  onDeleteReview: (productId: string) => Promise<void>;
+  onRequestSignIn: () => void;
   onBack: () => void;
   onSelectProduct: (product: MaloxieProduct) => void;
   onBuyNow: (id: string) => void;
@@ -58,8 +67,14 @@ export function ProductWalkthroughPage({
   ownsForge,
   bagCount,
   ownedIds,
+  account,
+  ratingSummary,
+  userReview,
   userRating = 0,
   onRateProduct,
+  onSaveReview,
+  onDeleteReview,
+  onRequestSignIn,
   onBack,
   onSelectProduct,
   onBuyNow,
@@ -181,6 +196,7 @@ export function ProductWalkthroughPage({
               product={product}
               isOwned={isOwned}
               inBag={inBag}
+              ratingSummary={ratingSummary}
               userRating={userRating}
               onRateProduct={onRateProduct}
               onOpenDetails={() => {}}
@@ -264,6 +280,14 @@ export function ProductWalkthroughPage({
                     <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
                       {product.categoryLabel}
                       {product.isFlagship ? ' · All 5 apps in one' : ' · Included in Forge'}
+                      {ratingSummary && ratingSummary.count > 0 && (
+                        <span className="ml-2 inline-flex items-center gap-1 align-middle text-amber-300">
+                          <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                          <span className="tabular-nums">
+                            {ratingSummary.average.toFixed(1)} ({ratingSummary.count})
+                          </span>
+                        </span>
+                      )}
                     </p>
                     <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                       {product.name}
@@ -427,6 +451,17 @@ export function ProductWalkthroughPage({
             </div>
           </section>
         )}
+
+        {/* Public Firestore ratings & short buyer reviews */}
+        <ReviewsPanel
+          product={product}
+          summary={ratingSummary}
+          account={account}
+          userReview={userReview}
+          onSaveReview={onSaveReview}
+          onDeleteReview={onDeleteReview}
+          onRequestSignIn={onRequestSignIn}
+        />
 
         {/* Bundle & Monthly Subscription Strip right below walkthrough to convert buyers */}
         <section className="maloxie-wt-bundle mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-10">

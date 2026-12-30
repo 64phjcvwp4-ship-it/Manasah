@@ -1,12 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Lock, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Lock, Loader2, ShieldCheck, X } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_LIGHT_BUBBLE } from './soap-bubble/subtle-preset';
+import { mapAuthErrorMessage, signInWithGoogle } from '../lib/firebase';
 import type { UserAccount } from '../lib/store';
 
 interface AuthModalProps {
   open: boolean;
-  reason: 'checkout' | 'library';
+  reason: 'checkout' | 'library' | 'review';
   pendingSummary?: string;
   onClose: () => void;
   onAuthenticated: (account: UserAccount) => void;
@@ -19,12 +20,12 @@ export function AuthModal({
   onClose,
   onAuthenticated,
 }: AuthModalProps) {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    setErrorMessage(null);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -39,42 +40,41 @@ export function AuthModal({
 
   if (!open) return null;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextErrors: { name?: string; email?: string } = {};
-    if (!name.trim()) {
-      nextErrors.name = 'Please enter your name.';
+  const handleGoogleSignIn = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const user = await signInWithGoogle();
+      onAuthenticated({
+        uid: user.uid,
+        name: user.displayName || user.email?.split('@')[0] || 'Maloxie Buyer',
+        email: (user.email || '').toLowerCase(),
+        photoURL: user.photoURL || undefined,
+        createdAt: user.metadata.creationTime || new Date().toISOString(),
+      });
+    } catch (error) {
+      setErrorMessage(mapAuthErrorMessage(error));
+    } finally {
+      setSubmitting(false);
     }
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email.trim()) {
-      nextErrors.email = 'Please enter your email address.';
-    } else if (!emailPattern.test(email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setErrors({});
-    onAuthenticated({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      createdAt: new Date().toISOString(),
-    });
-    setName('');
-    setEmail('');
   };
 
   const isCheckout = reason === 'checkout';
+  const isReview = reason === 'review';
 
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={isCheckout ? 'Sign in to complete purchase' : 'Sign in to Maloxie'}
+      aria-label={
+        isCheckout
+          ? 'Sign in to complete purchase'
+          : isReview
+            ? 'Sign in to post a review'
+            : 'Sign in to Maloxie'
+      }
     >
       <div
         className="absolute inset-0 bg-obsidian/60 backdrop-blur-sm"
@@ -86,10 +86,20 @@ export function AuthModal({
           <div className="space-y-1.5 min-w-0">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] uppercase text-muted">
               <Lock className="h-3 w-3 shrink-0" />
-              <span>{isCheckout ? 'Checkout sign in' : 'Maloxie account'}</span>
+              <span>
+                {isCheckout
+                  ? 'Checkout sign in'
+                  : isReview
+                    ? 'Verified review'
+                    : 'Maloxie account'}
+              </span>
             </p>
             <h2 className="font-display text-2xl font-medium tracking-tight text-forest text-balance leading-[1.1] sm:text-3xl">
-              {isCheckout ? 'Sign in to buy' : 'Access your library'}
+              {isCheckout
+                ? 'Sign in to buy'
+                : isReview
+                  ? 'Sign in to review'
+                  : 'Access your library'}
             </h2>
           </div>
 
@@ -106,8 +116,10 @@ export function AuthModal({
         <div className="space-y-5 pt-5">
           <p className="text-sm leading-relaxed text-muted">
             {isCheckout
-              ? 'You can browse every Maloxie app freely. Sign in here so your purchase and receipt stay linked to your account.'
-              : 'Enter your name and email to open your purchased apps and order history.'}
+              ? 'Sign in with Google so your receipts, Gumroad license keys, and ratings stay synced across every device.'
+              : isReview
+                ? 'Sign in with Google to leave a public rating and short review. Your email is never shown publicly.'
+                : 'Sign in with Google to open your purchased apps, saved license keys, and receipts from any device.'}
           </p>
 
           {isCheckout && pendingSummary && (
@@ -119,85 +131,66 @@ export function AuthModal({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="auth-name"
-                className="block text-xs font-medium tracking-wide uppercase text-muted"
-              >
-                Full name
-              </label>
-              <input
-                id="auth-name"
-                type="text"
-                autoComplete="name"
-                autoFocus
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                }}
-                placeholder="Jordan Ellis"
-                aria-invalid={Boolean(errors.name)}
-                className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
-                  errors.name ? 'border-red-600' : 'border-line'
-                }`}
-              />
-              {errors.name && (
-                <p className="text-xs text-red-700" role="alert">
-                  {errors.name}
-                </p>
-              )}
+          {errorMessage && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-800"
+            >
+              {errorMessage}
             </div>
+          )}
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="auth-email"
-                className="block text-xs font-medium tracking-wide uppercase text-muted"
-              >
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                }}
-                placeholder="jordan@example.com"
-                aria-invalid={Boolean(errors.email)}
-                className={`w-full rounded-xl border bg-canvas px-4 py-2.5 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-forest focus:outline-none ${
-                  errors.email ? 'border-red-600' : 'border-line'
-                }`}
-              />
-              {errors.email && (
-                <p className="text-xs text-red-700" role="alert">
-                  {errors.email}
-                </p>
-              )}
+          <div className="space-y-3.5 pt-1">
+            <SoapBubbleButton
+              type="button"
+              disabled={submitting}
+              onClick={handleGoogleSignIn}
+              {...SUBTLE_LIGHT_BUBBLE}
+              tint="rgba(20, 25, 22, 0.06)"
+              className="group min-h-[50px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.06em] uppercase text-forest disabled:opacity-65"
+              style={{ padding: '6px 8px 6px 18px', color: '#141916' }}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-forest" />
+                ) : (
+                  <svg
+                    className="h-4 w-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14A11.997 11.997 0 0 0 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.24a7.175 7.175 0 0 1 0-4.48V6.62H1.29a12.01 12.01 0 0 0 0 10.76l3.99-3.14Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0A11.997 11.997 0 0 0 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                    />
+                  </svg>
+                )}
+                <span>{submitting ? 'Signing in...' : 'Continue with Google'}</span>
+              </span>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </SoapBubbleButton>
+
+            <div className="flex items-start gap-2 rounded-xl bg-canvas px-3.5 py-2.5 text-[11px] leading-relaxed text-muted">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+              <span>
+                Your email and receipts are private to your account. Public reviews only show your first name and rating.
+              </span>
             </div>
-
-            <div className="pt-2 space-y-3">
-              <SoapBubbleButton
-                type="submit"
-                {...SUBTLE_LIGHT_BUBBLE}
-                tint="rgba(20, 25, 22, 0.06)"
-                className="group min-h-[46px] w-full justify-between gap-3 whitespace-nowrap text-xs font-semibold tracking-[0.08em] uppercase text-forest"
-                style={{ padding: '6px 8px 6px 22px', color: '#141916' }}
-              >
-                <span>{isCheckout ? 'Continue to checkout' : 'Sign in'}</span>
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-forest/25 bg-white/50">
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </SoapBubbleButton>
-
-              <p className="text-center text-[11px] leading-relaxed text-muted">
-                Saved locally in this browser for preview.
-              </p>
-            </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
   Pause,
   Play,
   ShoppingBag,
+  Star,
   X,
 } from 'lucide-react';
 import { SoapBubbleButton } from './soap-bubble';
@@ -17,11 +18,13 @@ import { StarBorder } from './StarBorder';
 import { PeekRating } from './PeekRating';
 import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
 import { productIdToAuraTone, triggerSurfaceAura } from '../lib/luminousPress';
+import type { ProductRatingSummary } from '../lib/store';
 
 interface AppShowcaseProps {
   product: MaloxieProduct;
   isOwned: boolean;
   inBag: boolean;
+  ratingSummary?: ProductRatingSummary;
   userRating?: number;
   onRateProduct?: (productId: string, rating: number) => void;
   onOpenDetails: (product: MaloxieProduct) => void;
@@ -36,6 +39,7 @@ export function AppShowcase({
   product,
   isOwned,
   inBag,
+  ratingSummary,
   userRating = 0,
   onRateProduct,
   onOpenDetails,
@@ -163,6 +167,14 @@ export function AppShowcase({
             <div className="space-y-1.5">
               <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/55">
                 Product walkthrough · Remastered live capture
+                {ratingSummary && ratingSummary.count > 0 && (
+                  <span className="ml-2 inline-flex items-center gap-1 align-middle text-amber-300">
+                    <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                    <span className="tabular-nums">
+                      {ratingSummary.average.toFixed(1)} ({ratingSummary.count})
+                    </span>
+                  </span>
+                )}
               </p>
               <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance">
                 {product.name}

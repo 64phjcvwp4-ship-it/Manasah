@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated buyer profile stored under the user's own document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document path userId."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Buyer display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified account email (strictly private to owner)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Optional profile avatar URL from Google Sign-In."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on initial creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on profile sync."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "OrderReceipt": {
+      "title": "OrderReceipt",
+      "description": "Private purchase receipt and optional Gumroad license key saved under the buyer's account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Receipt identifier (e.g. MLX-4821)."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the receipt owner."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 10) of purchased catalog item maps."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total amount paid in USD."
+        },
+        "originalTotal": {
+          "type": "number",
+          "description": "Optional pre-sale total in USD."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed"],
+          "description": "Receipt confirmation state."
+        },
+        "licenseRef": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional Gumroad license key stored privately for the buyer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on receipt creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated when the license key reference changes."
+        }
+      },
+      "required": ["id", "userId", "items", "total", "status", "createdAt", "updatedAt"]
+    },
+    "PublicReview": {
+      "title": "PublicReview",
+      "description": "Public star rating and optional short review for a Maloxie app or plan. Contains zero email/PII.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "enum": ["forge", "habit", "body", "study", "meal", "workout", "sub-apps", "sub-all"],
+          "description": "Catalog ID of the reviewed product or plan."
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the review author."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Public first/display name shown next to the review (never an email)."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional short public review text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on initial creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated when the author edits their review."
+        }
+      },
+      "required": ["productId", "authorUid", "authorName", "rating", "comment", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private buyer profile document accessible only by the matching authenticated user."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderReceipt" },
+      "description": "Private purchase receipts and optional Gumroad license keys accessible only by the matching user."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/PublicReview" },
+      "description": "Public product ratings and short reviews (no PII). Document ID format: {productId}_{authorUid}."
+    }
+  }
+}

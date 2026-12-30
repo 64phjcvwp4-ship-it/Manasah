@@ -1,13 +1,27 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ShoppingBag } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ShoppingBag, Star } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { Navbar } from './components/Navbar';
 import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
+import { PlanQuizSection } from './components/PlanQuizSection';
+import { FaqSection } from './components/FaqSection';
 import { AppArcCarousel } from './components/AppArcCarousel';
 import { AnimatedContent } from './components/AnimatedContent';
 import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
 import { installLuminousPress, productIdToAuraTone } from './lib/luminousPress';
+import {
+  auth,
+  createOrderReceipt,
+  deletePublicReview,
+  loadPublicReviews,
+  savePublicReview,
+  signOutAccount,
+  subscribeUserOrders,
+  syncUserProfile,
+  updateOrderLicenseRef,
+} from './lib/firebase';
 
 const loadWalkthroughModule = () =>
   import('./components/ProductWalkthroughPage').then((m) => ({
@@ -48,22 +62,18 @@ import {
   type ProductCategory,
 } from './data/content';
 import {
+  computeProductRatingMap,
   generateOrderId,
   getCatalogItem,
   getOwnedProductIds,
   getUserRatingsMap,
+  getUserReviewsMap,
   hasAccessToProduct,
-  loadAccount,
   loadBag,
-  loadOrders,
-  loadRatings,
-  saveAccount,
   saveBag,
-  saveOrders,
-  saveRatings,
-  type AppRatingRecord,
   type CatalogEntry,
   type OrderRecord,
+  type PublicReview,
   type UserAccount,
 } from './lib/store';
 
@@ -92,17 +102,20 @@ export default function App() {
   activeProductRef.current = activeProduct;
   const [contactProductId, setContactProductId] = useState<string>('forge');
 
-  // Storefront state: visitors browse freely and sign in only when purchasing or opening their library.
-  const [account, setAccount] = useState<UserAccount | null>(() => loadAccount());
-  const [orders, setOrders] = useState<OrderRecord[]>(() => loadOrders());
-  const [ratings, setRatings] = useState<AppRatingRecord[]>(() => loadRatings());
+  // Storefront state: visitors browse freely; Firebase Auth syncs accounts, receipts, and public reviews.
+  const [authReady, setAuthReady] = useState(false);
+  const [account, setAccount] = useState<UserAccount | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [publicReviews, setPublicReviews] = useState<PublicReview[]>([]);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [isSavingOrder, setIsSavingOrder] = useState(false);
   const [bagIds, setBagIds] = useState<string[]>(() => loadBag());
   const [bagOpen, setBagOpen] = useState(false);
   const [bagStep, setBagStep] = useState<BagStep>('bag');
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authReason, setAuthReason] = useState<'checkout' | 'library'>('checkout');
+  const [authReason, setAuthReason] = useState<'checkout' | 'library' | 'review'>('checkout');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const transitionTimersRef = useRef<number[]>([]);
@@ -225,28 +238,95 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // Subscribe to Firebase Auth state (gates Firestore reads/writes on authReady + uid).
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        const nextAccount: UserAccount = {
+          uid: firebaseUser.uid,
+          name:
+            firebaseUser.displayName ||
+            firebaseUser.email?.split('@')[0] ||
+            'Maloxie Buyer',
+          email: (firebaseUser.email || '').toLowerCase(),
+          photoURL: firebaseUser.photoURL || undefined,
+          createdAt: firebaseUser.metadata.creationTime || new Date().toISOString(),
+        };
+        setAccount(nextAccount);
+        setSyncError(null);
+        void syncUserProfile(firebaseUser).catch((error) => {
+          setSyncError(
+            error instanceof Error && error.message.includes('permission')
+              ? 'Firestore rules are not active yet for your project. Publish firestore.rules in Firebase Console to enable cloud sync.'
+              : 'Could not sync your profile right now.'
+          );
+        });
+      } else {
+        setAccount(null);
+        setOrders([]);
+        setSyncError(null);
+      }
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  // Load public reviews once on startup (no PII, bounded by limit(200)).
+  useEffect(() => {
+    let active = true;
+    void loadPublicReviews()
+      .then((rows) => {
+        if (active) setPublicReviews(rows);
+      })
+      .catch(() => {
+        // Public reviews silently remain empty if rules aren't published yet.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Live-sync private receipts & Gumroad license keys for signed-in buyer.
+  const accountUid = account?.uid;
+  useEffect(() => {
+    if (!authReady || !accountUid) return;
+    const unsubscribe = subscribeUserOrders(
+      accountUid,
+      (rows) => {
+        setOrders(rows);
+        setSyncError(null);
+      },
+      (error) => {
+        setSyncError(
+          error.message.includes('permission') || error.message.includes('Missing or insufficient')
+            ? 'Your library could not connect to Firestore. Publish firestore.rules in your Firebase Console to sync receipts across devices.'
+            : 'Unable to load synced receipts right now.'
+        );
+      }
+    );
+    return unsubscribe;
+  }, [authReady, accountUid]);
+
   const ownedIds = useMemo(
-    () => getOwnedProductIds(orders, account?.email),
-    [orders, account?.email]
+    () => getOwnedProductIds(orders, account?.uid || account?.email),
+    [orders, account?.uid, account?.email]
   );
   const ownsForge = ownedIds.has('forge') || ownedIds.has('sub-all');
 
-  const userRatings = useMemo(
-    () => getUserRatingsMap(ratings, account?.email),
-    [ratings, account?.email]
+  const productRatingsMap = useMemo(
+    () => computeProductRatingMap(publicReviews),
+    [publicReviews]
   );
 
-  useEffect(() => {
-    saveAccount(account);
-  }, [account]);
+  const userRatings = useMemo(
+    () => getUserRatingsMap(publicReviews, account?.uid),
+    [publicReviews, account?.uid]
+  );
 
-  useEffect(() => {
-    saveOrders(orders);
-  }, [orders]);
-
-  useEffect(() => {
-    saveRatings(ratings);
-  }, [ratings]);
+  const userReviewsMap = useMemo(
+    () => getUserReviewsMap(publicReviews, account?.uid),
+    [publicReviews, account?.uid]
+  );
 
   useEffect(() => {
     saveBag(bagIds);
@@ -262,34 +342,75 @@ export default function App() {
     }, 3200);
   }, []);
 
+  const handleSaveReview = useCallback(
+    async (productId: string, rating: number, comment: string) => {
+      if (!account) {
+        setAuthReason('review');
+        setAuthModalOpen(true);
+        return;
+      }
+      const existing = userReviewsMap[productId];
+      try {
+        const saved = await savePublicReview({
+          productId,
+          authorUid: account.uid,
+          authorName: account.name,
+          rating,
+          comment,
+          exists: Boolean(existing),
+        });
+        setPublicReviews((prev) => {
+          const rest = prev.filter((r) => r.id !== saved.id);
+          return [saved, ...rest];
+        });
+        const entry = getCatalogItem(productId);
+        showToast(
+          entry ? `Saved your ${rating}/5 review for ${entry.shortName}` : 'Review saved'
+        );
+      } catch (error) {
+        const message =
+          error instanceof Error && error.message.includes('permission')
+            ? 'Publish firestore.rules in Firebase Console to post reviews.'
+            : 'Could not save review right now.';
+        showToast(message);
+      }
+    },
+    [account, showToast, userReviewsMap]
+  );
+
+  const handleDeleteReview = useCallback(
+    async (productId: string) => {
+      if (!account) return;
+      const existing = userReviewsMap[productId];
+      if (!existing) return;
+      try {
+        await deletePublicReview(existing.id);
+        setPublicReviews((prev) => prev.filter((r) => r.id !== existing.id));
+        showToast('Review removed');
+      } catch {
+        showToast('Could not remove review right now.');
+      }
+    },
+    [account, showToast, userReviewsMap]
+  );
+
   const handleRateProduct = useCallback(
     (productId: string, rating: number) => {
+      const existingComment = userReviewsMap[productId]?.comment ?? '';
+      void handleSaveReview(productId, rating, existingComment);
+    },
+    [handleSaveReview, userReviewsMap]
+  );
+
+  const handleSaveLicenseRef = useCallback(
+    async (orderId: string, licenseRef: string) => {
       if (!account) return;
-      const normalizedEmail = account.email.trim().toLowerCase();
-      setRatings((prev) => {
-        const filtered = prev.filter(
-          (r) =>
-            !(
-              r.userEmail.trim().toLowerCase() === normalizedEmail &&
-              r.productId === productId
-            )
-        );
-        return [
-          {
-            userEmail: account.email,
-            productId,
-            rating,
-            updatedAt: new Date().toISOString(),
-          },
-          ...filtered,
-        ];
-      });
-      const entry = getCatalogItem(productId);
-      showToast(
-        entry
-          ? `Rated ${entry.shortName} ${rating}/5`
-          : `Saved your ${rating}/5 rating`
-      );
+      try {
+        await updateOrderLicenseRef(account.uid, orderId, licenseRef);
+        showToast('License key saved privately to your library');
+      } catch {
+        showToast('Could not save license key right now.');
+      }
     },
     [account, showToast]
   );
@@ -453,7 +574,7 @@ export default function App() {
       setAuthModalOpen(false);
 
       if (authReason === 'checkout') {
-        const nextOwned = getOwnedProductIds(orders, nextAccount.email);
+        const nextOwned = getOwnedProductIds(orders, nextAccount.uid || nextAccount.email);
         const remainingIds = bagIds.filter((id) => !hasAccessToProduct(id, nextOwned));
         if (remainingIds.length === 0) {
           setBagIds([]);
@@ -464,59 +585,93 @@ export default function App() {
           setBagStep('review');
           setBagOpen(true);
         }
-      } else {
+      } else if (authReason === 'library') {
         setLibraryOpen(true);
+      } else {
+        showToast(`Signed in as ${nextAccount.name.split(' ')[0]}`);
       }
     },
     [authReason, bagIds, orders, showToast]
   );
 
-  const handleConfirmOrder = useCallback(() => {
-    if (!account) {
-      setBagOpen(false);
-      setAuthReason('checkout');
-      setAuthModalOpen(true);
-      return;
-    }
+  const handleConfirmOrder = useCallback(
+    async (licenseRef?: string) => {
+      if (!account) {
+        setBagOpen(false);
+        setAuthReason('checkout');
+        setAuthModalOpen(true);
+        return;
+      }
 
-    const items = bagIds
-      .map((id) => getCatalogItem(id))
-      .filter((entry): entry is CatalogEntry => Boolean(entry))
-      .map((entry) => ({
-        productId: entry.id,
-        name: entry.name,
-        price: entry.price,
-        originalPrice: entry.originalPrice,
-        billingSuffix: entry.billingSuffix || undefined,
-      }));
+      const items = bagIds
+        .map((id) => getCatalogItem(id))
+        .filter((entry): entry is CatalogEntry => Boolean(entry))
+        .map((entry) => ({
+          productId: entry.id,
+          name: entry.name,
+          price: entry.price,
+          originalPrice: entry.originalPrice,
+          billingSuffix: entry.billingSuffix || undefined,
+        }));
 
-    if (items.length === 0) return;
+      if (items.length === 0 || isSavingOrder) return;
 
-    const total = items.reduce((sum, item) => sum + item.price, 0);
-    const originalTotal = items.reduce(
-      (sum, item) => sum + (item.originalPrice ?? item.price),
-      0
-    );
-    const newOrder: OrderRecord = {
-      id: generateOrderId(),
-      userEmail: account.email,
-      items,
-      total,
-      originalTotal,
-      createdAt: new Date().toISOString(),
-      status: 'Confirmed',
-    };
+      const total = items.reduce((sum, item) => sum + item.price, 0);
+      const originalTotal = items.reduce(
+        (sum, item) => sum + (item.originalPrice ?? item.price),
+        0
+      );
+      const orderId = generateOrderId();
+      const newOrder: OrderRecord = {
+        id: orderId,
+        userId: account.uid,
+        userEmail: account.email,
+        items,
+        total,
+        originalTotal,
+        licenseRef: licenseRef || undefined,
+        createdAt: new Date().toISOString(),
+        status: 'Confirmed',
+      };
 
-    setOrders((prev) => [newOrder, ...prev]);
-    setLastOrder(newOrder);
-    setBagIds([]);
-    setBagStep('confirmed');
-  }, [account, bagIds]);
+      setIsSavingOrder(true);
+      try {
+        await createOrderReceipt(account.uid, {
+          id: orderId,
+          items,
+          total,
+          originalTotal,
+          licenseRef,
+        });
+        setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== orderId)]);
+        setLastOrder(newOrder);
+        setBagIds([]);
+        setBagStep('confirmed');
+        showToast('Receipt saved to your synced library');
+      } catch (error) {
+        const msg =
+          error instanceof Error && error.message.includes('permission')
+            ? 'Publish firestore.rules in Firebase Console to save receipts.'
+            : 'Could not save receipt right now. Please try again.';
+        showToast(msg);
+      } finally {
+        setIsSavingOrder(false);
+      }
+    },
+    [account, bagIds, isSavingOrder, showToast]
+  );
 
   const handleSignOut = useCallback(() => {
-    setAccount(null);
-    setLibraryOpen(false);
-    showToast('Signed out of your Maloxie account');
+    void signOutAccount()
+      .then(() => {
+        setAccount(null);
+        setOrders([]);
+        setLibraryOpen(false);
+        showToast('Signed out of your Maloxie account');
+      })
+      .catch(() => {
+        showToast('Could not sign out right now.');
+      });
   }, [showToast]);
 
   const pendingBagEntries = bagIds
@@ -557,8 +712,17 @@ export default function App() {
             ownsForge={ownsForge}
             bagCount={bagIds.length}
             ownedIds={ownedIds}
+            account={account}
+            ratingSummary={productRatingsMap[activeProduct.id]}
+            userReview={userReviewsMap[activeProduct.id]}
             userRating={userRatings[activeProduct.id] ?? 0}
             onRateProduct={account ? handleRateProduct : undefined}
+            onSaveReview={handleSaveReview}
+            onDeleteReview={handleDeleteReview}
+            onRequestSignIn={() => {
+              setAuthReason('review');
+              setAuthModalOpen(true);
+            }}
             onBack={closeWalkthrough}
             onSelectProduct={openWalkthrough}
             onBuyNow={handleBuyNow}
@@ -1103,6 +1267,16 @@ export default function App() {
                                       <p className="font-mono text-[10px] tracking-[0.1em] uppercase text-white/45">
                                         {product.categoryLabel}
                                         {!product.isFlagship ? ' · In Forge' : ' · 5 in 1'}
+                                        {productRatingsMap[product.id] &&
+                                          productRatingsMap[product.id].count > 0 && (
+                                            <span className="ml-2 inline-flex items-center gap-1 align-middle text-amber-300">
+                                              <Star className="h-2.5 w-2.5 fill-amber-300 text-amber-300" />
+                                              <span className="tabular-nums">
+                                                {productRatingsMap[product.id].average.toFixed(1)} ·{' '}
+                                                {productRatingsMap[product.id].count}
+                                              </span>
+                                            </span>
+                                          )}
                                       </p>
                                     </div>
                                     <img
@@ -1455,6 +1629,18 @@ export default function App() {
                 </div>
               </section>
 
+              <PlanQuizSection
+                ownedIds={ownedIds}
+                bagIds={bagIds}
+                onBuyNow={handleBuyNow}
+                onAddToBag={handleAddToBag}
+                onOpenBag={handleOpenBag}
+                onOpenLibrary={() => setLibraryOpen(true)}
+                onInspectProduct={openWalkthrough}
+              />
+
+              <FaqSection />
+
               <ContactSection
                 selectedProductId={contactProductId}
                 onChangeProductId={setContactProductId}
@@ -1487,6 +1673,9 @@ export default function App() {
               </a>
               <a href="#about" className="transition-colors hover:text-white">
                 About
+              </a>
+              <a href="#faq" className="transition-colors hover:text-white">
+                FAQ
               </a>
               <a href="#contact" className="transition-colors hover:text-white">
                 Contact
@@ -1568,6 +1757,7 @@ export default function App() {
             ownedIds={ownedIds}
             lastOrder={lastOrder}
             userRatings={userRatings}
+            isSavingOrder={isSavingOrder}
             onRateProduct={handleRateProduct}
             onClose={() => setBagOpen(false)}
             onStepChange={setBagStep}
@@ -1589,8 +1779,11 @@ export default function App() {
             account={account}
             orders={orders}
             ownedIds={ownedIds}
-            userRatings={userRatings}
-            onRateProduct={handleRateProduct}
+            userReviews={userReviewsMap}
+            syncError={syncError}
+            onSaveReview={handleSaveReview}
+            onDeleteReview={handleDeleteReview}
+            onSaveLicenseRef={handleSaveLicenseRef}
             onClose={() => setLibraryOpen(false)}
             onSignOut={handleSignOut}
             onInspectProduct={openWalkthrough}
