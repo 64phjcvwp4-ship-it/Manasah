@@ -7,7 +7,7 @@ import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
 import { PlanQuizSection } from './components/PlanQuizSection';
 import { FaqSection } from './components/FaqSection';
-import { AppArcCarousel } from './components/AppArcCarousel';
+import { InteractiveAppShowcaseHero } from './components/InteractiveAppShowcaseHero';
 import { AnimatedContent } from './components/AnimatedContent';
 import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
@@ -908,20 +908,18 @@ export default function App() {
                   </div>
                 </div>
               </AnimatedContent>
-
-              {/* Full-width sweeping 3D curved arc of the 6 real Maloxie app icons */}
-              <AnimatedContent distance={30} scale={0.97} duration={0.85} delay={0.1} className="mt-14 pt-6 sm:mt-16">
-                <AppArcCarousel
-                  products={MALOXIE_PRODUCTS}
-                  ownedIds={ownedIds}
-                  bagIds={bagIds}
-                  onSelectProduct={openWalkthrough}
-                  onAddToBag={handleAddToBag}
-                  onOpenBag={handleOpenBag}
-                  onOpenLibrary={() => setLibraryOpen(true)}
-                />
-              </AnimatedContent>
             </section>
+
+            {/* Full-bleed Glacé-inspired interactive app showcase hero replacing the carousel */}
+            <InteractiveAppShowcaseHero
+              products={MALOXIE_PRODUCTS}
+              ownedIds={ownedIds}
+              bagIds={bagIds}
+              onSelectProduct={openWalkthrough}
+              onAddToBag={handleAddToBag}
+              onOpenBag={handleOpenBag}
+              onOpenLibrary={() => setLibraryOpen(true)}
+            />
 
             {/* Dark obsidian editorial band housing #about, #forge, and #apps matching reference aesthetic */}
             <div className="relative bg-[#050506] text-white">

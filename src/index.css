@@ -473,6 +473,74 @@
   animation: maloxie-copy-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Interactive Glacé-Inspired App Showcase Hero
+   ─────────────────────────────────────────────────────────────────────────── */
+@keyframes maloxie-hero-mockup-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 42px, 0) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes maloxie-hero-watermark {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes maloxie-hero-copy {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes maloxie-hero-speck-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(10px, -18px, 0) scale(1.12);
+    opacity: 0.34;
+  }
+}
+
+.maloxie-hero-mockup-pop {
+  animation: maloxie-hero-mockup-pop 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.maloxie-hero-watermark {
+  animation: maloxie-hero-watermark 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.maloxie-hero-copy {
+  animation: maloxie-hero-copy 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.maloxie-hero-speck {
+  animation: maloxie-hero-speck-drift 10s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -500,7 +568,11 @@
   .maloxie-wt-bundle,
   .maloxie-wt-glint,
   .maloxie-frame-enter,
-  .maloxie-copy-enter {
+  .maloxie-copy-enter,
+  .maloxie-hero-mockup-pop,
+  .maloxie-hero-watermark,
+  .maloxie-hero-copy,
+  .maloxie-hero-speck {
     animation: none;
   }
 }
