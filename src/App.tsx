@@ -7,12 +7,13 @@ import { AppArcCarousel } from './components/AppArcCarousel';
 import { AnimatedContent } from './components/AnimatedContent';
 import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
+import { installLuminousPress, productIdToAuraTone } from './lib/luminousPress';
 
-const ProductWalkthroughPage = lazy(() =>
+const loadWalkthroughModule = () =>
   import('./components/ProductWalkthroughPage').then((m) => ({
     default: m.ProductWalkthroughPage,
-  }))
-);
+  }));
+const ProductWalkthroughPage = lazy(loadWalkthroughModule);
 const BagDrawer = lazy(() =>
   import('./components/BagDrawer').then((m) => ({ default: m.BagDrawer }))
 );
@@ -104,27 +105,111 @@ export default function App() {
   const [authReason, setAuthReason] = useState<'checkout' | 'library'>('checkout');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const transitionTimersRef = useRef<number[]>([]);
+  const [transitionVeil, setTransitionVeil] = useState<{
+    phase: 'entering' | 'revealing';
+    product: MaloxieProduct | null;
+    direction: 'open' | 'close';
+  } | null>(null);
 
-  const openWalkthrough = useCallback((product: MaloxieProduct) => {
-    if (!activeProductRef.current) {
-      savedScrollRef.current = window.scrollY;
+  const clearTransitionTimers = useCallback(() => {
+    for (const id of transitionTimersRef.current) {
+      window.clearTimeout(id);
     }
-    setActiveProduct(product);
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', `#app/${product.id}`);
-    }
+    transitionTimersRef.current = [];
   }, []);
+
+  // Mount global luminous press aura & preload the walkthrough bundle during idle time.
+  useEffect(() => {
+    const cleanupAura = installLuminousPress();
+    const preloadTimer = window.setTimeout(() => {
+      void loadWalkthroughModule();
+    }, 900);
+    return () => {
+      cleanupAura();
+      window.clearTimeout(preloadTimer);
+      clearTransitionTimers();
+    };
+  }, [clearTransitionTimers]);
+
+  const openWalkthrough = useCallback(
+    (product: MaloxieProduct) => {
+      // If switching between apps while already inside the walkthrough, swap cleanly with cross-stagger.
+      if (activeProductRef.current) {
+        if (activeProductRef.current.id === product.id) return;
+        setActiveProduct(product);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `#app/${product.id}`);
+        }
+        return;
+      }
+
+      savedScrollRef.current = window.scrollY;
+      void loadWalkthroughModule();
+
+      if (prefersReducedMotion) {
+        setActiveProduct(product);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `#app/${product.id}`);
+        }
+        return;
+      }
+
+      clearTransitionTimers();
+      setTransitionVeil({ phase: 'entering', product, direction: 'open' });
+
+      const swapId = window.setTimeout(() => {
+        setActiveProduct(product);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `#app/${product.id}`);
+        }
+        setTransitionVeil({ phase: 'revealing', product, direction: 'open' });
+
+        const doneId = window.setTimeout(() => {
+          setTransitionVeil(null);
+        }, 560);
+        transitionTimersRef.current.push(doneId);
+      }, 240);
+      transitionTimersRef.current.push(swapId);
+    },
+    [clearTransitionTimers, prefersReducedMotion]
+  );
 
   const closeWalkthrough = useCallback(() => {
-    setActiveProduct(null);
-    setMode('ambient');
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', '#apps');
-      window.requestAnimationFrame(() => {
-        window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' as ScrollBehavior });
-      });
+    if (prefersReducedMotion) {
+      setActiveProduct(null);
+      setMode('ambient');
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', '#apps');
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' as ScrollBehavior });
+        });
+      }
+      return;
     }
-  }, []);
+
+    clearTransitionTimers();
+    const leavingProduct = activeProductRef.current;
+    setTransitionVeil({ phase: 'entering', product: leavingProduct, direction: 'close' });
+
+    const swapId = window.setTimeout(() => {
+      setActiveProduct(null);
+      setMode('ambient');
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', '#apps');
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' as ScrollBehavior });
+        });
+      }
+      setTransitionVeil({ phase: 'revealing', product: leavingProduct, direction: 'close' });
+
+      const doneId = window.setTimeout(() => {
+        setTransitionVeil(null);
+      }, 520);
+      transitionTimersRef.current.push(doneId);
+    }, 220);
+    transitionTimersRef.current.push(swapId);
+  }, [clearTransitionTimers, prefersReducedMotion]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -680,6 +765,7 @@ export default function App() {
                   distance={42}
                   scale={0.98}
                   duration={0.85}
+                  auraTone="pearl"
                   className="rounded-[24px] border border-white/[0.12] p-5 text-white shadow-[0_32px_90px_rgba(0,0,0,0.65)] sm:rounded-[28px] sm:p-10 lg:p-14"
                   style={{
                     background:
@@ -986,6 +1072,8 @@ export default function App() {
                               className="h-full"
                             >
                             <article
+                              data-aura-surface=""
+                              data-aura-tone={productIdToAuraTone(product.id)}
                               className={`group flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-md hover:-translate-y-1 sm:rounded-[26px] sm:p-8 ${
                                 isFeatured
                                   ? 'border-white/[0.18]'
@@ -1158,6 +1246,8 @@ export default function App() {
                           return (
                             <div
                               key={plan.id}
+                              data-aura-surface=""
+                              data-aura-tone={plan.includesForge ? 'pearl' : 'prismatic'}
                               className={`flex flex-col justify-between gap-5 rounded-[24px] border p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-7 ${
                                 plan.isFeatured
                                   ? 'border-white/[0.18]'
@@ -1250,6 +1340,8 @@ export default function App() {
                             className="h-full"
                           >
                           <article
+                            data-aura-surface=""
+                            data-aura-tone={plan.includesForge ? 'pearl' : 'prismatic'}
                             className={`flex h-full flex-col justify-between rounded-[24px] border p-5 text-left transition-all duration-300 backdrop-blur-md hover:-translate-y-1 sm:rounded-[26px] sm:p-9 ${
                               isFeatured
                                 ? 'border-white/[0.20]'
@@ -1411,6 +1503,39 @@ export default function App() {
         </footer>
       </div>
         </>
+      )}
+
+      {/* Velvet obsidian curtain veil for silky-smooth walkthrough open/close */}
+      {transitionVeil && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#050506] ${
+            transitionVeil.phase === 'entering'
+              ? 'maloxie-veil-entering'
+              : 'maloxie-veil-revealing'
+          }`}
+        >
+          <div
+            className="absolute inset-0 opacity-60"
+            style={{
+              background: transitionVeil.product
+                ? `radial-gradient(ellipse 58% 48% at 50% 42%, ${transitionVeil.product.theme.primary}55 0%, transparent 72%)`
+                : 'radial-gradient(ellipse 58% 48% at 50% 42%, rgba(255,255,255,0.12) 0%, transparent 72%)',
+            }}
+          />
+          {transitionVeil.direction === 'open' && transitionVeil.product && (
+            <div className="relative flex flex-col items-center gap-4 text-center">
+              <img
+                src={transitionVeil.product.icon}
+                alt=""
+                className="h-16 w-16 object-contain drop-shadow-[0_18px_40px_rgba(0,0,0,0.8)] transition-transform duration-300"
+              />
+              <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-white/65">
+                {transitionVeil.product.name}
+              </p>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Subtle transient bag toast */}

@@ -16,6 +16,7 @@ import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { StarBorder } from './StarBorder';
 import { PeekRating } from './PeekRating';
 import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
+import { productIdToAuraTone, triggerSurfaceAura } from '../lib/luminousPress';
 
 interface AppShowcaseProps {
   product: MaloxieProduct;
@@ -49,21 +50,37 @@ export function AppShowcase({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isVideoPaused, setIsVideoPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const frameCardRef = useRef<HTMLDivElement | null>(null);
 
   const activeItem = media[activeIndex];
   const { theme } = product;
+  const auraTone = productIdToAuraTone(product.id);
+
+  const pulseFrame = useCallback(() => {
+    const el = frameCardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    triggerSurfaceAura(el, {
+      clientX: rect.left + rect.width * 0.5,
+      clientY: rect.bottom - 18,
+      tone: auraTone,
+    });
+  }, [auraTone]);
 
   const handleStep = useCallback(
     (delta: number) => {
       setIsVideoPaused(false);
       setActiveIndex((prev) => (prev + delta + media.length) % media.length);
+      pulseFrame();
     },
-    [media.length]
+    [media.length, pulseFrame]
   );
 
   const handleSelect = (index: number) => {
+    if (index === activeIndex) return;
     setIsVideoPaused(false);
     setActiveIndex(index);
+    pulseFrame();
   };
 
   const toggleVideoPlay = () => {
@@ -136,7 +153,7 @@ export function AppShowcase({
     >
       <div className="space-y-12">
         {/* Editorial Section Masthead */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="maloxie-wt-stage flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex items-start gap-4 sm:gap-5">
             <img
               src={product.icon}
@@ -188,7 +205,7 @@ export function AppShowcase({
           }}
         >
           {/* Left: Precision Hardware/Studio Display Frame with Subtle Ambient Halo */}
-          <div className="relative lg:col-span-8 flex flex-col justify-center">
+          <div className="maloxie-wt-stage relative lg:col-span-8 flex flex-col justify-center">
             {/* Soft ambient glow derived from the app's own icon palette */}
             <div
               aria-hidden="true"
@@ -198,7 +215,17 @@ export function AppShowcase({
               }}
             />
 
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#12151d] p-2 shadow-[0_34px_80px_-24px_rgba(20,25,22,0.42)] ring-1 ring-black/40 sm:rounded-[26px] sm:p-3.5">
+            <div
+              ref={frameCardRef}
+              data-aura-surface=""
+              data-aura-tone={auraTone}
+              className="relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-[#12151d] p-2 shadow-[0_34px_80px_-24px_rgba(20,25,22,0.42)] ring-1 ring-black/40 sm:rounded-[26px] sm:p-3.5"
+            >
+              {/* Opening specular glass glint */}
+              <div
+                aria-hidden="true"
+                className="maloxie-wt-glint pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/[0.10] to-transparent"
+              />
               {/* Subtle studio frame chrome bar */}
               <div className="flex items-center justify-between gap-3 px-2.5 pb-2.5 pt-0.5 text-[11px] font-mono text-white/60">
                 <div className="flex items-center gap-2 min-w-0">
@@ -259,7 +286,7 @@ export function AppShowcase({
                     playsInline
                     preload="auto"
                     onClick={toggleVideoPlay}
-                    className="h-full w-full cursor-pointer object-contain"
+                    className="maloxie-frame-enter h-full w-full cursor-pointer object-contain"
                   />
                 ) : (
                   <img
@@ -268,7 +295,7 @@ export function AppShowcase({
                     alt={activeItem.caption}
                     decoding="async"
                     onClick={() => setLightboxOpen(true)}
-                    className="h-full w-full cursor-zoom-in object-contain transition-transform duration-500 ease-out hover:scale-[1.01]"
+                    className="maloxie-frame-enter h-full w-full cursor-zoom-in object-contain transition-transform duration-500 ease-out hover:scale-[1.01]"
                   />
                 )}
 
@@ -295,14 +322,16 @@ export function AppShowcase({
 
           {/* Right: Frosted Obsidian Walkthrough Board */}
           <div
-            className="flex flex-col justify-between rounded-[22px] border border-white/[0.11] p-5 sm:rounded-[26px] sm:p-8 lg:col-span-4"
+            data-aura-surface=""
+            data-aura-tone={auraTone}
+            className="maloxie-wt-panel flex flex-col justify-between rounded-[22px] border border-white/[0.11] p-5 sm:rounded-[26px] sm:p-8 lg:col-span-4"
             style={{
               background:
                 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
             }}
           >
-            <div className="space-y-6">
+            <div key={activeItem.id} className="maloxie-copy-enter space-y-6">
               <div className="space-y-2.5">
                 <p className="font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-white/55">
                   {pad(activeIndex + 1)} · {activeItem.label}
@@ -437,7 +466,7 @@ export function AppShowcase({
         </div>
 
         {/* Curated Filmstrip Thumbnail Selector */}
-        <div className="space-y-3">
+        <div className="maloxie-wt-strip space-y-3">
           <div className="flex items-center justify-between">
             <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
               Select a screen to inspect

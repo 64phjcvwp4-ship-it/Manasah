@@ -125,7 +125,11 @@ export function BagDrawer({
         onClick={onClose}
       />
 
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-surface text-ink shadow-2xl">
+      <aside
+        data-aura-surface=""
+        data-aura-tone={step === 'confirmed' ? 'emerald' : 'prismatic'}
+        className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-line bg-surface text-ink shadow-2xl"
+      >
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-5 sm:px-8 sm:py-6">
           <div className="space-y-0.5 min-w-0">

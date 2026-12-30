@@ -12,6 +12,7 @@ import { SoapBubbleButton } from './soap-bubble';
 import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { StarBorder } from './StarBorder';
 import { PeekRating } from './PeekRating';
+import { productIdToAuraTone } from '../lib/luminousPress';
 import {
   FORGE_ORIGINAL_SAVINGS,
   FORGE_PRODUCT,
@@ -79,11 +80,12 @@ export function ProductWalkthroughPage({
 
   const hasMedia = Boolean(product.media && product.media.length > 0);
   const { theme } = product;
+  const auraTone = productIdToAuraTone(product.id);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#050506] text-white">
       {/* Sticky Minimal Walkthrough Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/88 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <header className="maloxie-wt-header sticky top-0 z-40 border-b border-white/[0.09] bg-[#050506]/88 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-10 sm:py-3.5">
           <button
             type="button"
@@ -163,17 +165,17 @@ export function ProductWalkthroughPage({
       </header>
 
       {/* Subtle top ambient color halo matched to selected app */}
-      <div className="relative">
+      <div key={product.id} className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[460px] opacity-40 blur-3xl"
+          className="maloxie-wt-halo pointer-events-none absolute inset-x-0 top-0 h-[520px] blur-3xl"
           style={{
-            background: `radial-gradient(ellipse 65% 55% at 50% 0%, ${theme.primary}55 0%, transparent 72%)`,
+            background: `radial-gradient(ellipse 68% 58% at 50% 0%, ${theme.primary}66 0%, transparent 72%)`,
           }}
         />
 
         {hasMedia ? (
-          /* Apps with real remastered screenshots & videos (Habit Tracker, Meal Planner) */
+          /* Apps with real remastered screenshots & videos (Habit Tracker, Meal Planner, Workout) */
           <div className="relative pt-4">
             <AppShowcase
               product={product}
@@ -193,14 +195,21 @@ export function ProductWalkthroughPage({
           /* Dedicated dark frosted product spotlight for apps awaiting screenshot packs */
           <section className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-10 sm:pt-20">
             <div
-              className="rounded-[24px] border border-white/[0.12] p-5 sm:rounded-[28px] sm:p-10 lg:p-14"
+              data-aura-surface=""
+              data-aura-tone={auraTone}
+              className="maloxie-wt-stage relative overflow-hidden rounded-[24px] border border-white/[0.12] p-5 sm:rounded-[28px] sm:p-10 lg:p-14"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.88) 40%, rgba(8,8,10,0.98) 100%)',
                 boxShadow:
-                  'inset 0 1px 0 rgba(255,255,255,0.12), 0 32px 90px rgba(0,0,0,0.65)',
+                  'inset 0 1px 0 rgba(255,255,255,0.14), 0 36px 95px rgba(0,0,0,0.72)',
               }}
             >
+              {/* Opening specular light glint across card rim */}
+              <div
+                aria-hidden="true"
+                className="maloxie-wt-glint pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent"
+              />
               <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
                 <div className="flex flex-col items-center justify-center gap-4 lg:col-span-5">
                   {product.isFlagship ? (
@@ -420,10 +429,14 @@ export function ProductWalkthroughPage({
         )}
 
         {/* Bundle & Monthly Subscription Strip right below walkthrough to convert buyers */}
-        <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-10">
+        <section className="maloxie-wt-bundle mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-10">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {!product.isFlagship && !ownsForge && (
-              <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6">
+              <div
+                data-aura-surface=""
+                data-aura-tone="pearl"
+                className="flex flex-col justify-between gap-5 rounded-[24px] border border-white/[0.15] bg-white/[0.06] p-6"
+              >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/55">
@@ -470,6 +483,8 @@ export function ProductWalkthroughPage({
               return (
                 <div
                   key={plan.id}
+                  data-aura-surface=""
+                  data-aura-tone={plan.includesForge ? 'pearl' : 'prismatic'}
                   className={`flex flex-col justify-between gap-5 rounded-[24px] border p-6 ${
                     plan.isFeatured
                       ? 'border-white/[0.20] bg-white/[0.09]'

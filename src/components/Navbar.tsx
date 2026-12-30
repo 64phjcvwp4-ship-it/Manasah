@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Menu, RotateCcw, ShoppingBag, User, X } from 'lucide-react';
-import PillNav, { type PillNavItem } from './pill-nav/PillNav';
 import type { UserAccount } from '../lib/store';
 
 interface NavbarProps {
@@ -12,12 +11,12 @@ interface NavbarProps {
   onOpenAccount: () => void;
 }
 
-const NAV_ITEMS: PillNavItem[] = [
+const NAV_ITEMS = [
   { label: 'Forge', href: '#forge' },
   { label: 'Apps', href: '#apps' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
-];
+] as const;
 
 const SECTION_IDS = ['forge', 'apps', 'about', 'contact'] as const;
 
@@ -40,7 +39,7 @@ export function Navbar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Track which major section is currently in view (rAF-throttled) so the PillNav highlight glides with scroll.
+  // Track which major section is currently in view (rAF-throttled) to highlight the active link.
   useEffect(() => {
     let rafId = 0;
     const updateActive = () => {
@@ -82,40 +81,41 @@ export function Navbar({
           : 'opacity-0 -translate-y-3 pointer-events-none'
       }`}
     >
-      {/* Desktop: Floating obsidian glass PillNav capsule with account & bag actions */}
-      <div className="mx-auto hidden h-[82px] w-full max-w-7xl items-center justify-between gap-6 px-6 md:flex sm:px-10">
-        <a
-          href="#top"
-          className="font-display text-lg font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]"
-        >
-          Maloxie
-        </a>
+      {/* Desktop: Clean frosted obsidian header with single-line text links */}
+      <div className="hidden border-b border-white/[0.08] bg-[#050506]/78 backdrop-blur-xl md:block">
+        <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-8 px-6 sm:px-10">
+          <a
+            href="#top"
+            className="font-display text-lg font-semibold tracking-[0.06em] text-white uppercase whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
+          >
+            Maloxie
+          </a>
 
-        <PillNav
-          logo="/assets/icons/maloxie-forge.webp"
-          logoAlt="Maloxie Forge"
-          logoHref="#top"
-          items={NAV_ITEMS}
-          activeHref={activeHref}
-          onItemClick={(item) => handleLinkClick(item.href)}
-          theme="dark"
-          layout="joined"
-          size="md"
-          surface="glass"
-          itemStyle="pill"
-          hoverEffect="glide"
-          indicator="pill"
-          barColor="rgba(12, 12, 16, 0.72)"
-          highlightColor="#ffffff"
-          highlightTextColor="#08080a"
-          textColor="rgba(255, 255, 255, 0.68)"
-          bounce={0.28}
-          stretch={0.42}
-          intro={false}
-          collapse="never"
-          ariaLabel="Primary navigation"
-          style={{ width: 'auto' }}
-        />
+          <nav aria-label="Primary navigation" className="flex items-center gap-7">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeHref === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => handleLinkClick(item.href)}
+                  className={`relative py-1 text-xs font-medium tracking-[0.06em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-white/58 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-x-0 -bottom-0.5 h-px bg-white transition-all duration-300 ease-out ${
+                      isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </nav>
 
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -139,6 +139,7 @@ export function Navbar({
               {bagCount > 0 ? `Bag (${bagCount})` : 'Bag'}
             </span>
           </button>
+        </div>
         </div>
       </div>
 

@@ -147,6 +147,333 @@
   animation-play-state: paused !important;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Luminous Press Aura & Chromatic Rim Wave (fixed non-blocking overlay layer)
+   ─────────────────────────────────────────────────────────────────────────── */
+#maloxie-press-aura-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.maloxie-aura-btn {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: center center;
+  isolation: isolate;
+  will-change: transform;
+}
+
+.maloxie-aura-svg-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.maloxie-aura-btn-bloom {
+  position: absolute;
+  left: var(--aura-x, 50%);
+  top: var(--aura-y, 50%);
+  width: var(--aura-bloom, 160px);
+  height: var(--aura-bloom, 160px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    var(--aura-tint, rgba(255, 255, 255, 0.42)) 0%,
+    var(--aura-primary, rgba(167, 139, 250, 0.3)) 34%,
+    transparent 68%
+  );
+  transform: translate3d(-50%, -50%, 0) scale(0.14);
+  opacity: 0;
+  animation: maloxie-btn-bloom 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.maloxie-aura-btn-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.06) 62%,
+    transparent 80%
+  );
+  transform: translate3d(-115%, 0, 0);
+  opacity: 0;
+  animation: maloxie-btn-sheen 640ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.maloxie-aura-btn-rim {
+  opacity: 0;
+  animation: maloxie-btn-rim 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes maloxie-btn-bloom {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.14);
+    opacity: 0.88;
+  }
+  45% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes maloxie-btn-sheen {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(115%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes maloxie-btn-rim {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.maloxie-aura-surface {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.maloxie-aura-surface-wash {
+  position: absolute;
+  inset: -8%;
+  background: radial-gradient(
+    ellipse 78% 62% at var(--aura-ox, 50%) var(--aura-oy, 86%),
+    var(--aura-primary, rgba(139, 92, 246, 0.42)) 0%,
+    var(--aura-secondary, rgba(56, 189, 248, 0.24)) 34%,
+    var(--aura-tertiary, rgba(244, 182, 108, 0.14)) 56%,
+    transparent 78%
+  );
+  transform: translate3d(0, 8%, 0) scale(0.88);
+  opacity: 0;
+  animation: maloxie-surface-wash 920ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.maloxie-aura-surface-wave {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.02) 34%,
+    rgba(255, 255, 255, 0.16) 50%,
+    var(--aura-glow, rgba(167, 139, 250, 0.22)) 56%,
+    transparent 74%
+  );
+  transform: translate3d(0, 95%, 0);
+  opacity: 0;
+  animation: maloxie-surface-wave 780ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.maloxie-aura-surface-border {
+  opacity: 0;
+  animation: maloxie-surface-border 980ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes maloxie-surface-wash {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12%, 0) scale(0.86);
+  }
+  20% {
+    opacity: 0.56;
+    transform: translate3d(0, 0%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10%, 0) scale(1.08);
+  }
+}
+
+@keyframes maloxie-surface-wave {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 95%, 0);
+  }
+  24% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -95%, 0);
+  }
+}
+
+@keyframes maloxie-surface-border {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Luxury Walkthrough Page Entrance, Veil Curtain & Frame Crossfades
+   ─────────────────────────────────────────────────────────────────────────── */
+@keyframes maloxie-veil-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes maloxie-veil-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes maloxie-wt-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes maloxie-wt-header {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes maloxie-wt-halo {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 0.44;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes maloxie-wt-glint {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(140%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes maloxie-frame-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes maloxie-copy-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.maloxie-veil-entering {
+  animation: maloxie-veil-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.maloxie-veil-revealing {
+  animation: maloxie-veil-out 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.maloxie-wt-header {
+  animation: maloxie-wt-header 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.maloxie-wt-halo {
+  animation: maloxie-wt-halo 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.maloxie-wt-stage {
+  animation: maloxie-wt-reveal 680ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+.maloxie-wt-panel {
+  animation: maloxie-wt-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.maloxie-wt-strip {
+  animation: maloxie-wt-reveal 700ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+.maloxie-wt-bundle {
+  animation: maloxie-wt-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+
+.maloxie-wt-glint {
+  animation: maloxie-wt-glint 1150ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+}
+
+.maloxie-frame-enter {
+  animation: maloxie-frame-enter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.maloxie-copy-enter {
+  animation: maloxie-copy-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -157,7 +484,24 @@
   .maloxie-mist-drift,
   .maloxie-still-settle,
   .maloxie-star-border-bottom,
-  .maloxie-star-border-top {
+  .maloxie-star-border-top,
+  .maloxie-aura-btn-bloom,
+  .maloxie-aura-btn-sheen,
+  .maloxie-aura-btn-rim,
+  .maloxie-aura-surface-wash,
+  .maloxie-aura-surface-wave,
+  .maloxie-aura-surface-border,
+  .maloxie-veil-entering,
+  .maloxie-veil-revealing,
+  .maloxie-wt-header,
+  .maloxie-wt-halo,
+  .maloxie-wt-stage,
+  .maloxie-wt-panel,
+  .maloxie-wt-strip,
+  .maloxie-wt-bundle,
+  .maloxie-wt-glint,
+  .maloxie-frame-enter,
+  .maloxie-copy-enter {
     animation: none;
   }
 }

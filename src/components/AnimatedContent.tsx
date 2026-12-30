@@ -56,6 +56,8 @@ export interface AnimatedContentProps {
   onComplete?: () => void;
   className?: string;
   style?: CSSProperties;
+  /** Optional luminous press aura surface tone for frosted card containers. */
+  auraTone?: string;
 }
 
 /**
@@ -82,6 +84,7 @@ export function AnimatedContent({
   onComplete,
   className = '',
   style,
+  auraTone,
 }: AnimatedContentProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const completedRef = useRef(false);
@@ -186,7 +189,12 @@ export function AnimatedContent({
       };
 
   return (
-    <div ref={ref} className={className} style={animatedStyle}>
+    <div
+      ref={ref}
+      className={className}
+      style={animatedStyle}
+      {...(auraTone ? { 'data-aura-surface': '', 'data-aura-tone': auraTone } : {})}
+    >
       {children}
     </div>
   );
