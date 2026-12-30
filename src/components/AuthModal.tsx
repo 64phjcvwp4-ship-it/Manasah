@@ -81,7 +81,10 @@ export function AuthModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 max-h-[90svh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-surface p-5 text-ink shadow-[0_32px_90px_rgba(7,9,8,0.35)] sm:p-9">
+      <div
+        data-lenis-prevent
+        className="relative z-10 max-h-[90svh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-surface p-5 text-ink shadow-[0_32px_90px_rgba(7,9,8,0.35)] sm:p-9"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
           <div className="space-y-1.5 min-w-0">
             <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] uppercase text-muted">

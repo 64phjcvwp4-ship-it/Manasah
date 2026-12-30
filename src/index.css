@@ -23,7 +23,6 @@
     background-color: #070908;
     color: #161b18;
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

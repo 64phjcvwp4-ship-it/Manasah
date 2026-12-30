@@ -183,7 +183,7 @@ export function BagDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6">
           {step === 'confirmed' && lastOrder ? (
             <div className="space-y-6">
               <div className="rounded-2xl border border-line bg-canvas p-6 space-y-4">

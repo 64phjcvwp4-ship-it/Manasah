@@ -214,7 +214,7 @@ export function LibraryDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6 space-y-8">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-6 space-y-8">
           {syncError && (
             <div
               role="alert"

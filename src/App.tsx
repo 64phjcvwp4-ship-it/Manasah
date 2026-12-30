@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ShoppingBag, Star } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
+import Lenis from 'lenis';
 import { Navbar } from './components/Navbar';
 import { ReplayIntroControl, VideoStage } from './components/VideoStage';
 import { ContactSection } from './components/ContactSection';
@@ -119,6 +120,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const transitionTimersRef = useRef<number[]>([]);
+  const lenisRef = useRef<Lenis | null>(null);
   const [transitionVeil, setTransitionVeil] = useState<{
     phase: 'entering' | 'revealing';
     product: MaloxieProduct | null;
@@ -131,6 +133,24 @@ export default function App() {
     }
     transitionTimersRef.current = [];
   }, []);
+
+  // Mount Lenis smooth scrolling (skipped when user prefers reduced motion).
+  useEffect(() => {
+    if (prefersReducedMotion || typeof window === 'undefined') return;
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      anchors: { offset: -72 },
+      allowNestedScroll: true,
+    });
+    lenisRef.current = lenis;
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [prefersReducedMotion]);
 
   // Mount global luminous press aura & preload the walkthrough bundle during idle time.
   useEffect(() => {
@@ -173,6 +193,7 @@ export default function App() {
 
       const swapId = window.setTimeout(() => {
         setActiveProduct(product);
+        lenisRef.current?.scrollTo(0, { immediate: true, force: true });
         if (typeof window !== 'undefined') {
           window.history.replaceState(null, '', `#app/${product.id}`);
         }
@@ -211,7 +232,11 @@ export default function App() {
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', '#apps');
         window.requestAnimationFrame(() => {
-          window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' as ScrollBehavior });
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(savedScrollRef.current, { immediate: true, force: true });
+          } else {
+            window.scrollTo({ top: savedScrollRef.current, behavior: 'instant' as ScrollBehavior });
+          }
         });
       }
       setTransitionVeil({ phase: 'revealing', product: leavingProduct, direction: 'close' });
@@ -444,13 +469,26 @@ export default function App() {
     };
   }, []);
 
-  // Lock page scrolling during the full-screen intro sequence.
+  // Lock page scrolling & pause Lenis during the intro sequence or open overlays.
   useEffect(() => {
+    const locked = mode === 'intro' || bagOpen || libraryOpen || authModalOpen;
     if (mode === 'intro') {
       document.body.style.overflow = 'hidden';
-      window.scrollTo({ top: 0 });
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true, force: true });
+      } else {
+        window.scrollTo({ top: 0 });
+      }
     } else if (!activeProduct && !bagOpen && !libraryOpen && !authModalOpen) {
       document.body.style.overflow = '';
+    }
+
+    if (lenisRef.current) {
+      if (locked) {
+        lenisRef.current.stop();
+      } else {
+        lenisRef.current.start();
+      }
     }
   }, [mode, activeProduct, bagOpen, libraryOpen, authModalOpen]);
 
@@ -833,7 +871,15 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-5">
                     <SoapBubbleButton
                       type="button"
-                      onClick={() => document.getElementById('apps')?.scrollIntoView({ behavior: 'smooth' })}
+                      onClick={() => {
+                        const target = document.getElementById('apps');
+                        if (!target) return;
+                        if (lenisRef.current) {
+                          lenisRef.current.scrollTo(target, { offset: -72 });
+                        } else {
+                          target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                        }
+                      }}
                       {...SUBTLE_DARK_BUBBLE}
                       tint="rgba(255, 255, 255, 0.09)"
                       className="group min-h-[48px] gap-4 whitespace-nowrap text-xs font-medium tracking-[0.1em] uppercase text-white"
