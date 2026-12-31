@@ -8,6 +8,7 @@ import { ContactSection } from './components/ContactSection';
 import { PlanQuizSection } from './components/PlanQuizSection';
 import { FaqSection } from './components/FaqSection';
 import { InteractiveAppShowcaseHero } from './components/InteractiveAppShowcaseHero';
+import { EditorialPillarsSection } from './components/EditorialPillarsSection';
 import { AnimatedContent } from './components/AnimatedContent';
 import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
@@ -42,7 +43,6 @@ import { SoapBubbleButton } from './components/soap-bubble';
 import { EnamelBadge } from './components/enamel-badge';
 import { SUBTLE_DARK_BUBBLE } from './components/soap-bubble/subtle-preset';
 import {
-  COMPARISON_POINTS,
   FORGE_BUNDLE_DISCOUNT_PERCENT,
   FORGE_ORIGINAL_SAVINGS,
   FORGE_PER_APP_PRICE,
@@ -929,40 +929,21 @@ export default function App() {
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_28%_at_50%_0%,rgba(255,255,255,0.06),transparent_70%),radial-gradient(ellipse_60%_30%_at_50%_58%,rgba(255,255,255,0.045),transparent_75%)]"
               />
 
-              {/* 3-Column Frosted Obsidian Pillar Boards */}
-              <section
-                id="about"
-                className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 pb-14 pt-16 sm:px-10 sm:pb-16 sm:pt-24"
-              >
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  {COMPARISON_POINTS.map((point, idx) => (
-                    <AnimatedContent
-                      key={point.index}
-                      distance={34}
-                      duration={0.7}
-                      delay={idx * 0.08}
-                      className="flex h-full flex-col justify-between gap-6 rounded-[24px] border border-white/[0.11] p-5 sm:p-8"
-                      style={{
-                        background:
-                          'linear-gradient(180deg, rgba(255,255,255,0.065) 0%, rgba(16,16,18,0.86) 44%, rgba(9,9,11,0.97) 100%)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
-                      }}
-                    >
-                      <div className="space-y-5">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.06] font-mono text-[11px] tabular-nums text-white/85">
-                          {point.index}
-                        </span>
-                        <h2 className="font-sans text-sm font-semibold tracking-[0.04em] text-white">
-                          {point.title}
-                        </h2>
-                        <p className="text-[13px] leading-relaxed text-white/62">
-                          {point.summary}
-                        </p>
-                      </div>
-                    </AnimatedContent>
-                  ))}
-                </div>
-              </section>
+              {/* Interactive 4-column editorial pillars showcase replacing static 3-card #about strip */}
+              <EditorialPillarsSection
+                products={MALOXIE_PRODUCTS}
+                prefersReducedMotion={prefersReducedMotion}
+                onSelectProduct={openWalkthrough}
+                onScrollToForge={() => {
+                  const target = document.getElementById('forge');
+                  if (!target) return;
+                  if (lenisRef.current) {
+                    lenisRef.current.scrollTo(target, { offset: -72 });
+                  } else {
+                    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                  }
+                }}
+              />
 
               {/* Featured Flagship Spotlight: Maloxie Forge (Frosted obsidian glass board) */}
               <section

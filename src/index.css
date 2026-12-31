@@ -541,6 +541,21 @@
   animation: maloxie-hero-speck-drift 10s ease-in-out infinite;
 }
 
+@keyframes maloxie-editorial-expand {
+  0% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.maloxie-editorial-expand {
+  animation: maloxie-editorial-expand 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -572,7 +587,8 @@
   .maloxie-hero-mockup-pop,
   .maloxie-hero-watermark,
   .maloxie-hero-copy,
-  .maloxie-hero-speck {
+  .maloxie-hero-speck,
+  .maloxie-editorial-expand {
     animation: none;
   }
 }
