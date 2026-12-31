@@ -214,6 +214,7 @@ export function VideoStage({
             ref={videoRef}
             muted={isMuted || mode !== 'intro'}
             playsInline
+            poster={VIDEO_POSTER_SRC}
             preload={mode === 'intro' ? 'auto' : 'metadata'}
             autoPlay={mode === 'intro'}
             onLoadedMetadata={handleLoadedMetadata}

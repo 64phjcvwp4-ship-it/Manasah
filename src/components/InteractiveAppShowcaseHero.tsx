@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, Check, ShoppingBag } from 'lucide-react';
 import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
 import { hasAccessToProduct } from '../lib/store';
@@ -8,6 +8,7 @@ interface AppHeroTheme {
   bgMid: string;
   bgTo: string;
   glow: string;
+  glowStrong: string;
   accent: string;
   borderActive: string;
   watermarkText: string;
@@ -19,12 +20,13 @@ interface AppHeroTheme {
 
 const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
   forge: {
-    bgFrom: '#101215',
-    bgMid: '#24292f',
+    bgFrom: '#111317',
+    bgMid: '#2a3139',
     bgTo: '#050506',
-    glow: 'rgba(226, 232, 240, 0.22)',
+    glow: 'rgba(226, 232, 240, 0.24)',
+    glowStrong: 'rgba(241, 245, 249, 0.34)',
     accent: '#e2e8f0',
-    borderActive: 'rgba(226, 232, 240, 0.62)',
+    borderActive: 'rgba(226, 232, 240, 0.65)',
     watermarkText: 'Maloxie Forge',
     headlineTop: 'Maloxie Forge',
     headlineBottom: '& All Five Apps',
@@ -32,12 +34,13 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
     mockupAlt: 'Maloxie Forge dual iPhone mockup showing the unified workspace',
   },
   habit: {
-    bgFrom: '#110824',
-    bgMid: '#3a2078',
+    bgFrom: '#14092c',
+    bgMid: '#43258c',
     bgTo: '#050408',
-    glow: 'rgba(139, 92, 246, 0.34)',
+    glow: 'rgba(139, 92, 246, 0.36)',
+    glowStrong: 'rgba(167, 139, 250, 0.45)',
     accent: '#c4b5fd',
-    borderActive: 'rgba(167, 139, 250, 0.72)',
+    borderActive: 'rgba(167, 139, 250, 0.78)',
     watermarkText: 'Habit Tracker',
     headlineTop: 'Habit Tracker',
     headlineBottom: '& Freeze Streaks',
@@ -45,12 +48,13 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
     mockupAlt: 'Maloxie Habit Tracker dual iPhone mockup showing daily habits and 16-week heatmap',
   },
   body: {
-    bgFrom: '#061127',
-    bgMid: '#184296',
+    bgFrom: '#07142e',
+    bgMid: '#1d4eb5',
     bgTo: '#04060c',
-    glow: 'rgba(59, 130, 246, 0.34)',
+    glow: 'rgba(59, 130, 246, 0.38)',
+    glowStrong: 'rgba(96, 165, 250, 0.46)',
     accent: '#93c5fd',
-    borderActive: 'rgba(96, 165, 250, 0.72)',
+    borderActive: 'rgba(96, 165, 250, 0.78)',
     watermarkText: 'Body Progress',
     headlineTop: 'Body Progress',
     headlineBottom: '& Photo Trends',
@@ -58,12 +62,13 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
     mockupAlt: 'Maloxie Body Progress dual iPhone mockup showing transformation goals and trends',
   },
   study: {
-    bgFrom: '#1c060b',
-    bgMid: '#681425',
+    bgFrom: '#20070d',
+    bgMid: '#78182b',
     bgTo: '#060304',
-    glow: 'rgba(225, 29, 72, 0.30)',
+    glow: 'rgba(225, 29, 72, 0.34)',
+    glowStrong: 'rgba(251, 113, 133, 0.42)',
     accent: '#fda4af',
-    borderActive: 'rgba(251, 113, 133, 0.72)',
+    borderActive: 'rgba(251, 113, 133, 0.78)',
     watermarkText: 'Study Planner',
     headlineTop: 'Study Planner',
     headlineBottom: '& Focus Blocks',
@@ -71,12 +76,13 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
     mockupAlt: 'Maloxie Study Planner dual iPhone mockup showing daily study board and deep work intro',
   },
   meal: {
-    bgFrom: '#180f09',
-    bgMid: '#58371e',
+    bgFrom: '#1c110a',
+    bgMid: '#684122',
     bgTo: '#070503',
-    glow: 'rgba(214, 158, 102, 0.28)',
+    glow: 'rgba(214, 158, 102, 0.32)',
+    glowStrong: 'rgba(235, 187, 132, 0.4)',
     accent: '#e2c09a',
-    borderActive: 'rgba(214, 158, 102, 0.72)',
+    borderActive: 'rgba(214, 158, 102, 0.78)',
     watermarkText: 'Meal Planner',
     headlineTop: 'Meal Planner',
     headlineBottom: '& Recipe Studio',
@@ -84,12 +90,13 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
     mockupAlt: 'Maloxie Meal Planner dual iPhone mockup showing recipes and meal studio',
   },
   workout: {
-    bgFrom: '#1c0a04',
-    bgMid: '#84300c',
+    bgFrom: '#210c05',
+    bgMid: '#9a3810',
     bgTo: '#070403',
-    glow: 'rgba(234, 88, 12, 0.34)',
+    glow: 'rgba(234, 88, 12, 0.38)',
+    glowStrong: 'rgba(251, 146, 60, 0.46)',
     accent: '#fdba74',
-    borderActive: 'rgba(251, 146, 60, 0.75)',
+    borderActive: 'rgba(251, 146, 60, 0.82)',
     watermarkText: 'Workout Log',
     headlineTop: 'Workout Log',
     headlineBottom: '& Crystal Ball',
@@ -98,13 +105,23 @@ const APP_HERO_THEMES: Record<string, AppHeroTheme> = {
   },
 };
 
+// Depth-layered orbiting bokeh pieces (echoing the floating beans/leaves/lemons in the Glacé video)
+const ORBIT_PIECES = [
+  { top: '12%', left: '11%', size: 54, rot: -16, blur: 1.8, opacity: 0.36, burstX: '140px', burstY: '120px', dx: '8px', dy: '-16px', dur: '7.8s', delay: '0ms' },
+  { top: '20%', left: '34%', size: 32, rot: 22, blur: 3.2, opacity: 0.22, burstX: '60px', burstY: '90px', dx: '-6px', dy: '-12px', dur: '8.6s', delay: '60ms' },
+  { top: '69%', left: '24%', size: 44, rot: 14, blur: 2.2, opacity: 0.3, burstX: '105px', burstY: '-60px', dx: '7px', dy: '-14px', dur: '9.2s', delay: '100ms' },
+  { top: '11%', left: '66%', size: 48, rot: 18, blur: 1.5, opacity: 0.34, burstX: '-100px', burstY: '110px', dx: '-8px', dy: '-15px', dur: '8.1s', delay: '40ms' },
+  { top: '27%', left: '84%', size: 62, rot: -12, blur: 2.6, opacity: 0.28, burstX: '-160px', burstY: '80px', dx: '9px', dy: '-18px', dur: '9.6s', delay: '80ms' },
+  { top: '74%', left: '62%', size: 38, rot: -20, blur: 2.8, opacity: 0.24, burstX: '-70px', burstY: '-90px', dx: '-5px', dy: '-12px', dur: '7.4s', delay: '120ms' },
+];
+
 const AMBIENT_SPECKS = [
-  { top: '14%', left: '7%', size: 12, delay: '0s', duration: '9s' },
-  { top: '26%', left: '22%', size: 8, delay: '1.2s', duration: '11s' },
-  { top: '72%', left: '13%', size: 10, delay: '2.4s', duration: '10s' },
-  { top: '16%', left: '78%', size: 11, delay: '0.8s', duration: '12s' },
-  { top: '34%', left: '89%', size: 7, delay: '2.8s', duration: '9.5s' },
-  { top: '78%', left: '84%', size: 9, delay: '1.7s', duration: '11.5s' },
+  { top: '17%', left: '8%', size: 10, delay: '0s', duration: '9s' },
+  { top: '32%', left: '21%', size: 6, delay: '1.2s', duration: '11s' },
+  { top: '76%', left: '12%', size: 9, delay: '2.4s', duration: '10s' },
+  { top: '18%', left: '78%', size: 10, delay: '0.8s', duration: '12s' },
+  { top: '40%', left: '91%', size: 7, delay: '2.8s', duration: '9.5s' },
+  { top: '81%', left: '84%', size: 8, delay: '1.7s', duration: '11.5s' },
 ];
 
 interface InteractiveAppShowcaseHeroProps {
@@ -126,10 +143,25 @@ export function InteractiveAppShowcaseHero({
   onOpenBag,
   onOpenLibrary,
 }: InteractiveAppShowcaseHeroProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const watermarkParallaxRef = useRef<HTMLDivElement | null>(null);
+  const orbitParallaxRef = useRef<HTMLDivElement | null>(null);
+  const phoneParallaxRef = useRef<HTMLDivElement | null>(null);
+  const parallaxTargetRef = useRef({ x: 0, y: 0 });
+  const parallaxCurrentRef = useRef({ x: 0, y: 0 });
+  const parallaxRafRef = useRef<number | null>(null);
+
+  const [prefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
   const [activeId, setActiveId] = useState<string>(() => {
     const firstValid = products.find((p) => p.id in APP_HERO_THEMES) ?? products[0];
     return firstValid?.id ?? 'forge';
   });
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [switchTick, setSwitchTick] = useState(0);
 
   // Preload all 6 compact dual-iPhone mockups (~277 KB total) so switching is instant.
   useEffect(() => {
@@ -143,6 +175,61 @@ export function InteractiveAppShowcaseHero({
     });
   }, [products]);
 
+  // Smooth rAF lerp parallax loop for Glacé-like 3D stage depth (zero React re-renders!)
+  const runParallaxLoop = useCallback(() => {
+    const target = parallaxTargetRef.current;
+    const current = parallaxCurrentRef.current;
+    const dx = target.x - current.x;
+    const dy = target.y - current.y;
+    current.x += dx * 0.085;
+    current.y += dy * 0.085;
+
+    if (watermarkParallaxRef.current) {
+      watermarkParallaxRef.current.style.transform = `translate3d(${current.x * -22}px, ${current.y * -10}px, 0)`;
+    }
+    if (orbitParallaxRef.current) {
+      orbitParallaxRef.current.style.transform = `translate3d(${current.x * 26}px, ${current.y * 18}px, 0)`;
+    }
+    if (phoneParallaxRef.current) {
+      phoneParallaxRef.current.style.transform = `translate3d(${current.x * 12}px, ${current.y * 9}px, 0)`;
+    }
+
+    if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
+      parallaxRafRef.current = window.requestAnimationFrame(runParallaxLoop);
+    } else {
+      parallaxRafRef.current = null;
+    }
+  }, []);
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLElement>) => {
+      if (prefersReducedMotion || e.pointerType !== 'mouse') return;
+      const rect = sectionRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      parallaxTargetRef.current.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      parallaxTargetRef.current.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!parallaxRafRef.current) {
+        parallaxRafRef.current = window.requestAnimationFrame(runParallaxLoop);
+      }
+    },
+    [prefersReducedMotion, runParallaxLoop]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    if (prefersReducedMotion) return;
+    parallaxTargetRef.current.x = 0;
+    parallaxTargetRef.current.y = 0;
+    if (!parallaxRafRef.current) {
+      parallaxRafRef.current = window.requestAnimationFrame(runParallaxLoop);
+    }
+  }, [prefersReducedMotion, runParallaxLoop]);
+
+  useEffect(() => {
+    return () => {
+      if (parallaxRafRef.current) window.cancelAnimationFrame(parallaxRafRef.current);
+    };
+  }, []);
+
   const activeProduct = products.find((p) => p.id === activeId) ?? products[0];
   if (!activeProduct) return null;
 
@@ -152,27 +239,38 @@ export function InteractiveAppShowcaseHero({
   const inBag = bagIds.includes(activeProduct.id);
   const discountPercent = getDiscountPercent(activeProduct.price, activeProduct.originalPrice);
 
+  const selectApp = (nextId: string) => {
+    if (nextId === activeId) return;
+    const nextIdx = products.findIndex((p) => p.id === nextId);
+    setDirection(nextIdx >= activeIndex ? 1 : -1);
+    setActiveId(nextId);
+    setSwitchTick((prev) => prev + 1);
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
       const next = products[(activeIndex + 1) % products.length];
-      if (next) setActiveId(next.id);
+      if (next) selectApp(next.id);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       event.preventDefault();
       const prev = products[(activeIndex - 1 + products.length) % products.length];
-      if (prev) setActiveId(prev.id);
+      if (prev) selectApp(prev.id);
     }
   };
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Interactive Maloxie app showcase"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="relative w-full overflow-hidden border-y border-white/[0.08] py-14 outline-none focus-visible:ring-1 focus-visible:ring-white/30 sm:py-20 lg:min-h-[680px] lg:py-24"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative w-full overflow-hidden py-14 outline-none focus-visible:ring-1 focus-visible:ring-white/30 sm:py-20 lg:min-h-[700px] lg:py-24"
       style={{ backgroundColor: activeTheme.bgTo }}
     >
-      {/* Crossfading theme-colored studio backdrop layers */}
+      {/* Crossfading theme-colored studio backdrop layers (velvety 850ms ease) */}
       {products.map((product) => {
         const theme = APP_HERO_THEMES[product.id];
         if (!theme) return null;
@@ -181,35 +279,34 @@ export function InteractiveAppShowcaseHero({
           <div
             key={product.id}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-out ${
-              isCurrent ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="pointer-events-none absolute inset-0 transition-opacity duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
+              opacity: isCurrent ? 1 : 0,
               background: `radial-gradient(ellipse 68% 78% at 50% 52%, ${theme.bgMid} 0%, ${theme.bgFrom} 48%, ${theme.bgTo} 100%)`,
             }}
           />
         );
       })}
 
-      {/* Subtle top & bottom obsidian vignette blending into surrounding sections */}
+      {/* Subtle top & bottom obsidian vignette blending smoothly into surrounding sections */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.72)_0%,transparent_18%,transparent_80%,rgba(5,5,6,0.88)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,5,6,0.72)_0%,transparent_18%,transparent_80%,rgba(5,5,6,0.92)_100%)]"
       />
 
-      {/* Subtle floating luminous theme specks (Glacé ambient depth) */}
+      {/* Ambient luminous specks */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {AMBIENT_SPECKS.map((speck, idx) => (
           <span
             key={idx}
-            className="maloxie-hero-speck absolute rounded-full transition-colors duration-700"
+            className="maloxie-hero-speck absolute rounded-full transition-colors duration-[800ms]"
             style={{
               top: speck.top,
               left: speck.left,
               width: speck.size,
               height: speck.size,
               background: `radial-gradient(circle, ${activeTheme.accent} 0%, transparent 72%)`,
-              opacity: 0.28,
+              opacity: 0.3,
               animationDelay: speck.delay,
               animationDuration: speck.duration,
             }}
@@ -217,43 +314,130 @@ export function InteractiveAppShowcaseHero({
         ))}
       </div>
 
-      {/* Giant watermarked display typography spanning horizontally behind the floating iPhones */}
+      {/* Depth-layered orbiting blurred app-icon bokeh (echoes coffee beans / matcha leaves / lemon slices in video) */}
+      <div
+        ref={orbitParallaxRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2] hidden overflow-hidden will-change-transform sm:block"
+      >
+        <div key={`orbit-${activeProduct.id}-${switchTick}`} className="relative h-full w-full">
+          {ORBIT_PIECES.map((piece, idx) => (
+            <div
+              key={idx}
+              className="maloxie-hero-orbit-burst absolute"
+              style={
+                {
+                  top: piece.top,
+                  left: piece.left,
+                  width: piece.size,
+                  height: piece.size,
+                  '--orbit-rot': `${piece.rot}deg`,
+                  '--orbit-opacity': piece.opacity,
+                  '--burst-x': piece.burstX,
+                  '--burst-y': piece.burstY,
+                  animationDelay: piece.delay,
+                } as CSSProperties
+              }
+            >
+              <div
+                className="maloxie-hero-orbit-drift h-full w-full"
+                style={
+                  {
+                    '--orbit-rot': `${piece.rot}deg`,
+                    '--orbit-dx': piece.dx,
+                    '--orbit-dy': piece.dy,
+                    '--orbit-dur': piece.dur,
+                  } as CSSProperties
+                }
+              >
+                <img
+                  src={activeProduct.icon}
+                  alt=""
+                  decoding="async"
+                  className="h-full w-full rounded-[22%] object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
+                  style={{ filter: `blur(${piece.blur}px) saturate(1.15)` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Giant overlapping directional background typography spanning behind the floating iPhones */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 z-[1] flex -translate-y-1/2 justify-center overflow-hidden select-none px-4"
+        className="pointer-events-none absolute inset-x-0 top-1/2 z-[1] flex -translate-y-1/2 items-center justify-center overflow-hidden select-none px-4"
       >
-        <p
-          key={`wm-${activeProduct.id}`}
-          className="maloxie-hero-watermark font-display text-[clamp(3.2rem,12.5vw,12rem)] font-medium leading-none tracking-[-0.03em] text-white/[0.08] whitespace-nowrap"
-        >
-          {activeTheme.watermarkText}
-        </p>
+        <div ref={watermarkParallaxRef} className="relative flex w-full items-center justify-center will-change-transform">
+          {products.map((product, idx) => {
+            const theme = APP_HERO_THEMES[product.id];
+            if (!theme) return null;
+            const isCurrent = product.id === activeProduct.id;
+            const isBefore = idx < activeIndex;
+            const offsetX = isCurrent ? 0 : isBefore ? -70 : 70;
+
+            return (
+              <p
+                key={`wm-${product.id}`}
+                className="font-display text-[clamp(3.2rem,12.5vw,11.75rem)] font-medium leading-none tracking-[-0.03em] text-white/[0.085] whitespace-nowrap will-change-[transform,opacity]"
+                style={{
+                  position: isCurrent ? 'relative' : 'absolute',
+                  opacity: isCurrent ? 1 : 0,
+                  transform: prefersReducedMotion
+                    ? 'none'
+                    : `translate3d(${offsetX}px, 0, 0) scale(${isCurrent ? 1 : 0.94})`,
+                  transition: prefersReducedMotion
+                    ? 'none'
+                    : 'transform 860ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                {theme.watermarkText}
+              </p>
+            );
+          })}
+        </div>
       </div>
 
       {/* Main symmetric 3-column Glacé hero grid */}
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-10 lg:grid-cols-12 lg:gap-6">
-        {/* Left Column: Active app headline, description, sale price & actions */}
+        {/* Left Column: Staggered line-by-line editorial entrance */}
         <div
           key={`left-${activeProduct.id}`}
-          className="maloxie-hero-copy order-2 flex flex-col items-start gap-5 lg:order-1 lg:col-span-4"
+          className="order-2 flex flex-col items-start gap-5 lg:order-1 lg:col-span-4"
         >
           <div className="space-y-3">
             <p
-              className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase transition-colors duration-500"
-              style={{ color: activeTheme.accent }}
+              className="maloxie-hero-copy-line font-mono text-[11px] font-medium tracking-[0.14em] uppercase"
+              style={{ color: activeTheme.accent, animationDelay: '0ms' }}
             >
               {activeProduct.categoryLabel}
             </p>
             <h2 className="font-display text-[clamp(1.75rem,3.1vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white text-balance">
-              <span className="block">{activeTheme.headlineTop}</span>
-              <span className="block text-white/85">{activeTheme.headlineBottom}</span>
+              <span
+                className="maloxie-hero-copy-line block"
+                style={{ animationDelay: '55ms' }}
+              >
+                {activeTheme.headlineTop}
+              </span>
+              <span
+                className="maloxie-hero-copy-line block text-white/85"
+                style={{ animationDelay: '105ms' }}
+              >
+                {activeTheme.headlineBottom}
+              </span>
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-white/68 sm:text-[15px]">
+            <p
+              className="maloxie-hero-copy-line max-w-sm text-sm leading-relaxed text-white/70 sm:text-[15px]"
+              style={{ animationDelay: '155ms' }}
+            >
               {activeProduct.summary}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-2.5 tabular-nums">
+          <div
+            className="maloxie-hero-copy-line flex flex-wrap items-baseline gap-2.5 tabular-nums"
+            style={{ animationDelay: '205ms' }}
+          >
             <span className="font-sans text-2xl font-semibold text-emerald-400">
               {formatPrice(activeProduct.price)}
             </span>
@@ -267,7 +451,10 @@ export function InteractiveAppShowcaseHero({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div
+            className="maloxie-hero-copy-line flex flex-wrap items-center gap-3 pt-1"
+            style={{ animationDelay: '250ms' }}
+          >
             <button
               type="button"
               onClick={() => onSelectProduct(activeProduct)}
@@ -299,38 +486,71 @@ export function InteractiveAppShowcaseHero({
           </div>
         </div>
 
-        {/* Center Column: Floating Dual-iPhone Mockup Stage */}
+        {/* Center Column: Overlapping dual-layer iPhone mockup stage with velvet motion blur cross-glide */}
         <div className="relative order-1 flex items-center justify-center py-2 lg:order-2 lg:col-span-4 lg:py-0">
           {/* Soft themed radial halo behind the floating iPhones */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[320px] w-[320px] -translate-y-1/2 rounded-full blur-3xl transition-colors duration-700 sm:h-[420px] sm:w-[420px]"
-            style={{ backgroundColor: activeTheme.glow }}
+            className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[320px] w-[320px] -translate-y-1/2 rounded-full blur-3xl transition-colors duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[430px] sm:w-[430px]"
+            style={{ backgroundColor: activeTheme.glowStrong }}
           />
-          {/* Subtle grounded shadow beneath the floating phones */}
+          {/* Breathing grounded shadow beneath the levitating phones */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1 left-1/2 h-10 w-[72%] -translate-x-1/2 rounded-full bg-black/65 blur-2xl"
+            className="maloxie-hero-shadow-breath pointer-events-none absolute bottom-1 left-1/2 h-10 w-[72%] rounded-full bg-black/70 blur-2xl"
           />
 
-          <button
-            type="button"
-            onClick={() => onSelectProduct(activeProduct)}
-            aria-label={`Open ${activeProduct.name} walkthrough`}
-            className="group relative flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-3xl"
-          >
-            <img
-              key={`mockup-${activeProduct.id}`}
-              src={activeTheme.mockup}
-              alt={activeTheme.mockupAlt}
-              decoding="async"
-              fetchPriority="high"
-              className="maloxie-hero-mockup-pop relative z-10 h-auto max-h-[380px] w-auto max-w-[92%] object-contain drop-shadow-[0_32px_60px_rgba(0,0,0,0.72)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.02] sm:max-h-[460px] lg:max-h-[540px] lg:max-w-full"
-            />
-          </button>
+          <div ref={phoneParallaxRef} className="relative flex w-full items-center justify-center will-change-transform">
+            <button
+              type="button"
+              onClick={() => onSelectProduct(activeProduct)}
+              aria-label={`Open ${activeProduct.name} walkthrough`}
+              className="group relative flex h-[380px] w-full max-w-[360px] cursor-pointer items-center justify-center rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-[460px] sm:max-w-[400px] lg:h-[540px] lg:max-w-[420px]"
+            >
+              <div className="maloxie-hero-phone-float relative h-full w-full">
+                {products.map((product, idx) => {
+                  const theme = APP_HERO_THEMES[product.id];
+                  if (!theme) return null;
+                  const isCurrent = product.id === activeProduct.id;
+                  const isEarlier = idx < activeIndex;
+                  const exitShiftX = isEarlier ? -58 : 58;
+                  const exitRotate = isEarlier ? -4.5 : 4.5;
+                  const exitY = direction === 1 ? (isEarlier ? 42 : -22) : isEarlier ? -22 : 42;
+
+                  return (
+                    <img
+                      key={product.id}
+                      src={theme.mockup}
+                      alt={isCurrent ? theme.mockupAlt : ''}
+                      aria-hidden={!isCurrent}
+                      decoding="async"
+                      fetchPriority={isCurrent ? 'high' : 'low'}
+                      className={`pointer-events-none absolute inset-0 m-auto h-auto max-h-full w-auto max-w-[94%] object-contain drop-shadow-[0_34px_64px_rgba(0,0,0,0.75)] ${
+                        isCurrent ? 'will-change-[transform,opacity]' : ''
+                      }`}
+                      style={{
+                        opacity: isCurrent ? 1 : 0,
+                        transform: prefersReducedMotion
+                          ? 'none'
+                          : isCurrent
+                            ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
+                            : `translate3d(${exitShiftX}px, ${exitY}px, 0) scale(0.84) rotate(${exitRotate}deg)`,
+                        zIndex: isCurrent ? 2 : 1,
+                        transition: prefersReducedMotion
+                          ? 'opacity 200ms ease'
+                          : isCurrent
+                            ? 'transform 760ms cubic-bezier(0.22, 1.08, 0.36, 1), opacity 520ms cubic-bezier(0.22, 1, 0.36, 1)'
+                            : 'transform 620ms cubic-bezier(0.32, 0, 0.67, 0), opacity 420ms ease-out',
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </button>
+          </div>
         </div>
 
-        {/* Right Column: Editorial kicker + clickable app icon thumbnail switcher */}
+        {/* Right Column: Editorial kicker + tactile clickable app icon thumbnail switcher */}
         <div className="order-3 flex flex-col items-start gap-6 lg:col-span-4 lg:items-end lg:text-right">
           <div className="space-y-2">
             <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-white sm:text-[22px]">
@@ -355,17 +575,17 @@ export function InteractiveAppShowcaseHero({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveId(product.id)}
-                  className={`group relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-2.5 backdrop-blur-md transition-all duration-300 cursor-pointer sm:p-3 ${
+                  onClick={() => selectApp(product.id)}
+                  className={`group relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-2.5 backdrop-blur-md transition-[transform,background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer sm:p-3 ${
                     isSelected
-                      ? 'bg-white/[0.13] -translate-y-1 scale-[1.03] shadow-[0_14px_34px_rgba(0,0,0,0.48)]'
-                      : 'border-white/[0.12] bg-white/[0.04] hover:border-white/[0.28] hover:bg-white/[0.09] hover:-translate-y-0.5'
+                      ? 'bg-white/[0.14] -translate-y-1.5 scale-[1.045]'
+                      : 'border-white/[0.12] bg-white/[0.04] hover:border-white/[0.3] hover:bg-white/[0.09] hover:-translate-y-0.5'
                   }`}
                   style={
                     isSelected
                       ? {
                           borderColor: theme.borderActive,
-                          boxShadow: `0 12px 30px -8px ${theme.glow}, inset 0 1px 0 rgba(255,255,255,0.22)`,
+                          boxShadow: `0 16px 34px -8px ${theme.glowStrong}, inset 0 1px 0 rgba(255,255,255,0.28)`,
                         }
                       : undefined
                   }
@@ -375,13 +595,15 @@ export function InteractiveAppShowcaseHero({
                     alt={`${product.name} icon`}
                     loading="eager"
                     decoding="async"
-                    className={`h-12 w-12 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)] transition-transform duration-300 sm:h-14 sm:w-14 ${
-                      isSelected ? 'scale-105' : 'opacity-80 group-hover:opacity-100 group-hover:scale-105'
+                    className={`h-12 w-12 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.5)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1.15,0.36,1)] sm:h-14 sm:w-14 ${
+                      isSelected
+                        ? 'scale-110 -translate-y-0.5'
+                        : 'opacity-78 group-hover:opacity-100 group-hover:scale-105'
                     }`}
                   />
                   <span
-                    className={`font-sans text-[11px] font-medium tracking-[0.02em] transition-colors ${
-                      isSelected ? 'text-white' : 'text-white/60 group-hover:text-white/90'
+                    className={`font-sans text-[11px] font-medium tracking-[0.02em] transition-colors duration-300 ${
+                      isSelected ? 'text-white' : 'text-white/58 group-hover:text-white/92'
                     }`}
                   >
                     {product.shortName}

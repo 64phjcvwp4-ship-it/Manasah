@@ -1,7 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { SoapBubbleButton } from './soap-bubble';
-import { SUBTLE_DARK_BUBBLE } from './soap-bubble/subtle-preset';
 import { AnimatedContent } from './AnimatedContent';
 import { MALOXIE_PRODUCTS, SUPPORT_EMAIL } from '../data/content';
 import { productIdToAuraTone } from '../lib/luminousPress';
@@ -76,23 +74,23 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 py-16 sm:px-10 sm:py-28"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-10 sm:pb-24 sm:pt-14 text-[#111315]"
     >
-      <div className="grid grid-cols-1 gap-10 border-t border-white/[0.09] pt-14 sm:gap-12 sm:pt-16 lg:grid-cols-12 lg:gap-16">
+      <div className="grid grid-cols-1 gap-10 pt-6 sm:gap-12 sm:pt-8 lg:grid-cols-12 lg:gap-16">
         <AnimatedContent distance={30} duration={0.75} className="lg:col-span-5 space-y-5">
-          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-white/50">
+          <p className="font-mono text-[11px] tracking-[0.12em] uppercase text-[#111315]/55">
             Concierge & support
           </p>
-          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white sm:text-4xl text-balance leading-[1.12]">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#111315] sm:text-4xl text-balance leading-[1.12]">
             Questions before you buy
           </h2>
-          <p className="max-w-md text-[15px] leading-relaxed text-white/60">
+          <p className="max-w-md text-[15px] leading-relaxed text-[#111315]/68">
             Not sure whether a single app or the complete Maloxie Forge suite fits best? Send a note and we will point you to the right setup.
           </p>
-          <div className="pt-4 space-y-2 text-sm text-white/55">
+          <div className="pt-4 space-y-2 text-sm text-[#111315]/62">
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
-              className="inline-block break-all font-medium text-white underline underline-offset-4 decoration-white/30 transition-colors hover:decoration-white"
+              className="inline-block break-all font-medium text-[#111315] underline underline-offset-4 decoration-[#111315]/30 transition-colors hover:decoration-[#111315]"
             >
               {SUPPORT_EMAIL}
             </a>
@@ -105,28 +103,23 @@ export function ContactSection({
             <div
               data-aura-surface=""
               data-aura-tone="emerald"
-              className="maloxie-wt-stage rounded-[26px] border border-white/[0.12] p-8 sm:p-10 space-y-4"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(16,16,19,0.84) 40%, rgba(9,9,11,0.98) 100%)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
-              }}
+              className="maloxie-wt-stage rounded-[26px] border border-black/[0.09] bg-white p-8 shadow-[0_24px_60px_-24px_rgba(17,19,21,0.12)] sm:p-10 space-y-4"
             >
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-600/20 bg-emerald-50 text-emerald-700">
                 <Check className="h-5 w-5" />
               </div>
-              <h3 className="font-display text-3xl font-medium text-white">
+              <h3 className="font-display text-3xl font-medium text-[#111315]">
                 Message received, {submittedInfo.name}.
               </h3>
-              <p className="max-w-md text-[15px] leading-relaxed text-white/65">
+              <p className="max-w-md text-[15px] leading-relaxed text-[#111315]/68">
                 We noted your question about{' '}
-                <span className="font-medium text-white">{submittedInfo.productName}</span>{' '}
+                <span className="font-medium text-[#111315]">{submittedInfo.productName}</span>{' '}
                 and will follow up shortly.
               </p>
               <button
                 type="button"
                 onClick={() => setSubmittedInfo(null)}
-                className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border border-white/[0.18] bg-white/[0.06] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-white/[0.14] cursor-pointer"
+                className="inline-flex min-h-[42px] items-center whitespace-nowrap rounded-full border border-black/15 bg-[#f5f5f2] px-5 py-2 text-xs font-medium text-[#111315] transition-colors hover:bg-[#111315] hover:text-white cursor-pointer"
               >
                 Send another question
               </button>
@@ -137,24 +130,18 @@ export function ContactSection({
               noValidate
               data-aura-surface=""
               data-aura-tone={auraTone}
-              className="rounded-[24px] border border-white/[0.11] p-5 sm:rounded-[26px] sm:p-10 space-y-6"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(16,16,19,0.82) 38%, rgba(9,9,11,0.98) 100%)',
-                boxShadow:
-                  'inset 0 1px 0 rgba(255,255,255,0.10), 0 28px 70px -24px rgba(0,0,0,0.75)',
-              }}
+              className="rounded-[24px] border border-black/[0.09] bg-white p-5 shadow-[0_28px_70px_-28px_rgba(17,19,21,0.12)] sm:rounded-[26px] sm:p-10 space-y-6"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <label htmlFor="contact-product" className="block text-xs font-medium tracking-wide uppercase text-white/55">
+                  <label htmlFor="contact-product" className="block text-xs font-medium tracking-wide uppercase text-[#111315]/58">
                     Product
                   </label>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/75">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111315]/75">
                     <span
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full"
-                      style={{ backgroundColor: selectedProduct.isFlagship ? '#ffffff' : theme.primary }}
+                      style={{ backgroundColor: selectedProduct.isFlagship ? '#111315' : theme.primary }}
                     />
                     {selectedProduct.categoryLabel}
                   </span>
@@ -170,10 +157,10 @@ export function ContactSection({
                     name="product"
                     value={selectedProductId}
                     onChange={(event) => onChangeProductId(event.target.value)}
-                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 py-2.5 text-sm text-white transition-colors focus:border-white/35 focus:outline-none"
+                    className="w-full rounded-xl border border-black/[0.12] bg-[#f8f8f6] px-4 py-2.5 text-sm text-[#111315] transition-colors focus:border-[#111315]/45 focus:bg-white focus:outline-none"
                   >
                     {MALOXIE_PRODUCTS.map((product) => (
-                      <option key={product.id} value={product.id} className="bg-[#0e0e11] text-white">
+                      <option key={product.id} value={product.id} className="bg-white text-[#111315]">
                         {product.name}
                         {product.isFlagship ? ' (All 5 in one)' : ''}
                       </option>
@@ -184,7 +171,7 @@ export function ContactSection({
 
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label htmlFor="contact-name" className="block text-xs font-medium tracking-wide uppercase text-white/55">
+                  <label htmlFor="contact-name" className="block text-xs font-medium tracking-wide uppercase text-[#111315]/58">
                     Name
                   </label>
                   <input
@@ -198,19 +185,19 @@ export function ContactSection({
                     }}
                     placeholder="Alex Mercer"
                     aria-invalid={Boolean(errors.name)}
-                    className={`w-full rounded-xl border bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none ${
-                      errors.name ? 'border-red-400' : 'border-white/[0.12]'
+                    className={`w-full rounded-xl border bg-[#f8f8f6] px-4 py-2.5 text-sm text-[#111315] placeholder:text-[#111315]/38 transition-colors focus:border-[#111315]/45 focus:bg-white focus:outline-none ${
+                      errors.name ? 'border-red-500' : 'border-black/[0.12]'
                     }`}
                   />
                   {errors.name && (
-                    <p className="text-xs text-red-400" role="alert">
+                    <p className="text-xs text-red-600" role="alert">
                       {errors.name}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="contact-email" className="block text-xs font-medium tracking-wide uppercase text-white/55">
+                  <label htmlFor="contact-email" className="block text-xs font-medium tracking-wide uppercase text-[#111315]/58">
                     Email
                   </label>
                   <input
@@ -224,12 +211,12 @@ export function ContactSection({
                     }}
                     placeholder="alex@example.com"
                     aria-invalid={Boolean(errors.email)}
-                    className={`w-full rounded-xl border bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none ${
-                      errors.email ? 'border-red-400' : 'border-white/[0.12]'
+                    className={`w-full rounded-xl border bg-[#f8f8f6] px-4 py-2.5 text-sm text-[#111315] placeholder:text-[#111315]/38 transition-colors focus:border-[#111315]/45 focus:bg-white focus:outline-none ${
+                      errors.email ? 'border-red-500' : 'border-black/[0.12]'
                     }`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-red-400" role="alert">
+                    <p className="text-xs text-red-600" role="alert">
                       {errors.email}
                     </p>
                   )}
@@ -237,7 +224,7 @@ export function ContactSection({
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="contact-message" className="block text-xs font-medium tracking-wide uppercase text-white/55">
+                <label htmlFor="contact-message" className="block text-xs font-medium tracking-wide uppercase text-[#111315]/58">
                   Note <span className="font-normal normal-case tracking-normal">(optional)</span>
                 </label>
                 <textarea
@@ -247,24 +234,21 @@ export function ContactSection({
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   placeholder="Tell us which features matter most to you."
-                  className="w-full resize-none rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 py-2.5 text-sm text-white placeholder:text-white/35 transition-colors focus:border-white/35 focus:outline-none"
+                  className="w-full resize-none rounded-xl border border-black/[0.12] bg-[#f8f8f6] px-4 py-2.5 text-sm text-[#111315] placeholder:text-[#111315]/38 transition-colors focus:border-[#111315]/45 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <SoapBubbleButton
+                <button
                   type="submit"
-                  {...SUBTLE_DARK_BUBBLE}
-                  tint="rgba(255, 255, 255, 0.1)"
-                  className="group min-h-[46px] max-w-full gap-2.5 whitespace-nowrap text-[11px] font-semibold tracking-wide uppercase text-white sm:gap-3 sm:text-xs"
-                  style={{ color: '#ffffff', padding: '6px 8px 6px 20px' }}
+                  className="group inline-flex min-h-[46px] max-w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-full bg-[#111315] py-1.5 pl-6 pr-2 text-[11px] font-semibold tracking-[0.08em] uppercase text-white transition-colors hover:bg-[#24282d] focus-visible:outline-[#111315] sm:text-xs"
                 >
                   <span>Ask about {selectedProduct.shortName}</span>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10">
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
-                </SoapBubbleButton>
-                <span className="text-xs text-white/48">
+                </button>
+                <span className="text-xs text-[#111315]/52">
                   Personal reply from the Maloxie team.
                 </span>
               </div>
