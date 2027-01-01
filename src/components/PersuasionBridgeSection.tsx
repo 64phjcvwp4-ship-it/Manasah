@@ -234,21 +234,33 @@ export function PersuasionBridgeSection({
       </AnimatedContent>
 
       {/* Part 1: Mirror their reality + Agree before disagreeing */}
-      <div className="grid grid-cols-1 gap-10 border-t border-black/[0.09] pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-14">
-        <AnimatedContent distance={26} duration={0.75} className="space-y-4 lg:col-span-5">
-          <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#111315]/52">
-            01 · What usually happens
-          </p>
-          <h2 className="font-display text-[clamp(1.65rem,3vw,2.55rem)] font-medium leading-[1.1] tracking-[-0.025em] text-[#111315] text-balance">
-            Your current setup works—until it starts costing you momentum.
-          </h2>
+      <div className="grid grid-cols-1 gap-10 border-t border-black/[0.09] pt-12 sm:pt-16 lg:grid-cols-12 lg:items-start lg:gap-14">
+        <AnimatedContent distance={26} duration={0.75} className="space-y-6 lg:col-span-5">
+          <div className="space-y-4">
+            <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#111315]/52">
+              01 · What usually happens
+            </p>
+            <h2 className="font-display text-[clamp(1.65rem,3vw,2.55rem)] font-medium leading-[1.1] tracking-[-0.025em] text-[#111315] text-balance">
+              Your current setup works—until it starts costing you momentum.
+            </h2>
+          </div>
+
+          <div className="overflow-hidden rounded-[20px] border border-black/[0.08] bg-[#e9e8e3] shadow-[0_24px_60px_-28px_rgba(17,19,21,0.16)]">
+            <img
+              src="/assets/editorial/momentum-hills.webp"
+              alt="Minimalist layered landscape with golden grass, pale silver ridges, and calm dark rolling hills under a quiet sky"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[3/2] w-full object-cover object-[50%_72%]"
+            />
+          </div>
         </AnimatedContent>
 
         <AnimatedContent
           distance={28}
           duration={0.8}
           delay={0.06}
-          className="space-y-5 lg:col-span-7 text-[15px] leading-[1.7] text-[#111315]/74 sm:text-base"
+          className="space-y-5 lg:col-span-7 lg:self-center text-[15px] leading-[1.7] text-[#111315]/74 sm:text-base"
         >
           <p>
             Using Notes, spreadsheets, or a couple of standalone trackers actually makes sense at first. They are already on your phone, quick to open, and take zero setup.
