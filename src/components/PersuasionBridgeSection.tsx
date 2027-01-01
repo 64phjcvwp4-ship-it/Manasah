@@ -24,7 +24,7 @@ const STACK_ITEMS: StackItem[] = [
   {
     id: 'habit',
     label: 'Habit tracker',
-    benchmarkName: 'Habitify Pro',
+    benchmarkName: 'Popular habit tracker',
     monthlyCost: 8.99,
     annualCost: 49.99,
     lifetimeNote: '$119.99 lifetime',
@@ -34,7 +34,7 @@ const STACK_ITEMS: StackItem[] = [
   {
     id: 'workout',
     label: 'Workout log',
-    benchmarkName: 'Hevy Pro',
+    benchmarkName: 'Popular workout log',
     monthlyCost: 2.99,
     annualCost: 23.99,
     lifetimeNote: '$74.99 lifetime',
@@ -44,7 +44,7 @@ const STACK_ITEMS: StackItem[] = [
   {
     id: 'meal',
     label: 'Meal & nutrition planner',
-    benchmarkName: 'MyFitnessPal Premium',
+    benchmarkName: 'Popular meal & macro app',
     monthlyCost: 19.99,
     annualCost: 79.99,
     timeNote: '7-day board auto-builds your scaled grocery list',
@@ -53,7 +53,7 @@ const STACK_ITEMS: StackItem[] = [
   {
     id: 'study',
     label: 'Study & focus timer',
-    benchmarkName: 'Quizlet Plus',
+    benchmarkName: 'Popular study & focus app',
     monthlyCost: 7.99,
     annualCost: 35.99,
     timeNote: 'Coursework, countdowns & timers on one calm screen',
@@ -62,7 +62,7 @@ const STACK_ITEMS: StackItem[] = [
   {
     id: 'body',
     label: 'Body progress tracker',
-    benchmarkName: 'MacroFactor',
+    benchmarkName: 'Popular body & trend tracker',
     monthlyCost: 11.99,
     annualCost: 71.99,
     timeNote: 'Smoothed trendlines beside private check-in photos',
@@ -326,7 +326,7 @@ export function PersuasionBridgeSection({
             })}
           </div>
           <p className="text-[11px] leading-relaxed text-[#111315]/48">
-            Based on published US standard monthly rates as of Jan 2027 ({STACK_ITEMS.map((i) => `${i.benchmarkName} ${formatPrice(i.monthlyCost)}/mo`).join(', ')}). Annual plans are lower ({formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr combined). Regional pricing varies; trademarks belong to their respective owners.
+            Estimates based on typical US published rates for comparable standalone apps ({formatPrice(ALL_FIVE_MONTHLY_TOTAL)}/mo billed monthly, or {formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr on annual plans). Regional pricing and features vary.
           </p>
         </div>
 
@@ -432,7 +432,7 @@ export function PersuasionBridgeSection({
             </h4>
           </div>
           <p className="text-xs text-[#111315]/55 tabular-nums">
-            Habitify Pro + Hevy Pro lifetime alone = $194.98 for 2 apps
+            Two lifetime standalone apps alone often total $190+
           </p>
         </div>
 
