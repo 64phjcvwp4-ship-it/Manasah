@@ -9,6 +9,8 @@ import { PlanQuizSection } from './components/PlanQuizSection';
 import { FaqSection } from './components/FaqSection';
 import { InteractiveAppShowcaseHero } from './components/InteractiveAppShowcaseHero';
 import { EditorialPillarsSection } from './components/EditorialPillarsSection';
+import { PersuasionBridgeSection } from './components/PersuasionBridgeSection';
+import { FounderNoteSection } from './components/FounderNoteSection';
 import { AnimatedContent } from './components/AnimatedContent';
 import { StarBorder } from './components/StarBorder';
 import type { BagStep } from './components/BagDrawer';
@@ -850,10 +852,10 @@ export default function App() {
                 {/* Left: Editorial headline */}
                 <div className="lg:col-span-7 space-y-5 sm:space-y-6">
                   <h1 className="font-display text-[clamp(1.38rem,4.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.025em] text-white uppercase text-balance">
-                    Build a calmer tomorrow
+                    Your routine shouldn’t live in five tabs
                   </h1>
                   <p className="max-w-lg text-[15px] leading-relaxed text-white/60 sm:text-base">
-                    Six focused apps crafted for daily habits, body progress, study planning, meals, and workouts—available individually, or united inside Maloxie Forge. Browse freely; sign in only when you buy.
+                    Juggling a habit app, gym log, meal planner, study timers, and scattered Notes gets tiring fast. Maloxie brings all five into calm, single-purpose apps you can own once—no subscription creep. Browse freely; sign in only when you buy.
                   </p>
                 </div>
 
@@ -937,6 +939,20 @@ export default function App() {
               <EditorialPillarsSection
                 products={MALOXIE_PRODUCTS}
                 prefersReducedMotion={prefersReducedMotion}
+                onSelectProduct={openWalkthrough}
+                onScrollToForge={() => {
+                  const target = document.getElementById('forge');
+                  if (!target) return;
+                  if (lenisRef.current) {
+                    lenisRef.current.scrollTo(target, { offset: -72 });
+                  } else {
+                    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                  }
+                }}
+              />
+
+              {/* Mirror + Agree + Cost of Waiting + Before/After Bridge */}
+              <PersuasionBridgeSection
                 onSelectProduct={openWalkthrough}
                 onScrollToForge={() => {
                   const target = document.getElementById('forge');
@@ -1685,6 +1701,7 @@ export default function App() {
             />
 
             <div className="relative bg-[#f5f5f2] text-[#111315]">
+              <FounderNoteSection />
               <ContactSection
                 selectedProductId={contactProductId}
                 onChangeProductId={setContactProductId}

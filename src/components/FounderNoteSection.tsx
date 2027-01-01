@@ -1,0 +1,59 @@
+import { AnimatedContent } from './AnimatedContent';
+import { SUPPORT_EMAIL } from '../data/content';
+
+export function FounderNoteSection() {
+  return (
+    <section
+      id="founder-note"
+      aria-label="Why Maloxie was built"
+      className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 pb-6 pt-14 sm:px-10 sm:pb-10 sm:pt-20 text-[#111315]"
+    >
+      <AnimatedContent
+        distance={28}
+        duration={0.8}
+        className="grid grid-cols-1 gap-8 border-b border-black/[0.09] pb-14 sm:pb-20 lg:grid-cols-12 lg:gap-14"
+      >
+        <div className="space-y-2.5 lg:col-span-4">
+          <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#111315]/52">
+            A quick note
+          </p>
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#111315] sm:text-3xl text-balance leading-[1.14]">
+            Why I built Maloxie
+          </h2>
+        </div>
+
+        <div className="space-y-5 lg:col-span-8 max-w-2xl text-[15px] leading-[1.78] text-[#111315]/76 sm:text-[16px]">
+          <p>
+            Every time I tried to build a steadier routine, the tools themselves became the distraction. My workouts lived in one subscription app, meals in a spreadsheet, habits in a tracker that punished me for taking a rest day, and deadlines buried in Notes.
+          </p>
+          <p>
+            I didn’t want a social feed, gamified pop-ups, or five separate monthly charges. I wanted calm, sharp, offline-ready workspaces that open instantly and stay out of the way while you do the actual work.
+          </p>
+          <p>
+            That is what Maloxie is. If one app solves your week, start with just that one. If you want everything under one roof without recurring fees, Forge is there. And if anything ever feels off on your device, email{' '}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-medium text-[#111315] underline underline-offset-4 decoration-[#111315]/30 transition-colors hover:decoration-[#111315]"
+            >
+              {SUPPORT_EMAIL}
+            </a>{' '}
+            and I’ll help you directly—no ticket queues.
+          </p>
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08]">
+            <div>
+              <p className="font-display text-lg font-medium text-[#111315]">
+                Founder, Maloxie
+              </p>
+              <p className="text-xs text-[#111315]/52">
+                Direct support · 14-day troubleshooting & refund guarantee
+              </p>
+            </div>
+            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#111315]/48">
+              Built for calm daily momentum
+            </span>
+          </div>
+        </div>
+      </AnimatedContent>
+    </section>
+  );
+}

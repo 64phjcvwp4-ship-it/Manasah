@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, Check, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import { formatPrice, getDiscountPercent, type MaloxieProduct } from '../data/content';
 import { hasAccessToProduct } from '../lib/store';
 
@@ -150,6 +150,7 @@ export function InteractiveAppShowcaseHero({
   const parallaxTargetRef = useRef({ x: 0, y: 0 });
   const parallaxCurrentRef = useRef({ x: 0, y: 0 });
   const parallaxRafRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [prefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -247,15 +248,36 @@ export function InteractiveAppShowcaseHero({
     setSwitchTick((prev) => prev + 1);
   };
 
+  const stepApp = (delta: 1 | -1) => {
+    const next = products[(activeIndex + delta + products.length) % products.length];
+    if (next) selectApp(next.id);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepApp(dx < 0 ? 1 : -1);
+    }
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
-      const next = products[(activeIndex + 1) % products.length];
-      if (next) selectApp(next.id);
+      stepApp(1);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const prev = products[(activeIndex - 1 + products.length) % products.length];
-      if (prev) selectApp(prev.id);
+      stepApp(-1);
     }
   };
 
@@ -267,7 +289,7 @@ export function InteractiveAppShowcaseHero({
       onKeyDown={handleKeyDown}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative w-full overflow-hidden py-14 outline-none focus-visible:ring-1 focus-visible:ring-white/30 sm:py-20 lg:min-h-[700px] lg:py-24"
+      className="relative w-full overflow-hidden py-5 sm:py-14 lg:min-h-[700px] lg:py-24 outline-none focus-visible:ring-1 focus-visible:ring-white/30"
       style={{ backgroundColor: activeTheme.bgTo }}
     >
       {/* Crossfading theme-colored studio backdrop layers (velvety 850ms ease) */}
@@ -366,7 +388,7 @@ export function InteractiveAppShowcaseHero({
       {/* Giant overlapping directional background typography spanning behind the floating iPhones */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 z-[1] flex -translate-y-1/2 items-center justify-center overflow-hidden select-none px-4"
+        className="pointer-events-none absolute inset-x-0 top-[136px] z-[1] flex -translate-y-1/2 items-center justify-center overflow-hidden select-none px-4 sm:top-[220px] lg:top-1/2"
       >
         <div ref={watermarkParallaxRef} className="relative flex w-full items-center justify-center will-change-transform">
           {products.map((product, idx) => {
@@ -399,20 +421,20 @@ export function InteractiveAppShowcaseHero({
       </div>
 
       {/* Main symmetric 3-column Glacé hero grid */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-10 lg:grid-cols-12 lg:gap-6">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-3.5 px-4 sm:gap-8 sm:px-10 lg:grid-cols-12 lg:gap-6">
         {/* Left Column: Staggered line-by-line editorial entrance */}
         <div
           key={`left-${activeProduct.id}`}
-          className="order-2 flex flex-col items-start gap-5 lg:order-1 lg:col-span-4"
+          className="order-2 flex flex-col items-start gap-2.5 sm:gap-5 lg:order-1 lg:col-span-4"
         >
-          <div className="space-y-3">
+          <div className="space-y-1.5 sm:space-y-3">
             <p
-              className="maloxie-hero-copy-line font-mono text-[11px] font-medium tracking-[0.14em] uppercase"
+              className="maloxie-hero-copy-line font-mono text-[10px] font-medium tracking-[0.14em] uppercase sm:text-[11px]"
               style={{ color: activeTheme.accent, animationDelay: '0ms' }}
             >
               {activeProduct.categoryLabel}
             </p>
-            <h2 className="font-display text-[clamp(1.75rem,3.1vw,2.65rem)] font-medium leading-[1.08] tracking-[-0.025em] text-white text-balance">
+            <h2 className="font-display text-[clamp(1.38rem,5.8vw,2.65rem)] font-medium leading-[1.06] tracking-[-0.025em] text-white text-balance lg:text-[clamp(1.75rem,3.1vw,2.65rem)]">
               <span
                 className="maloxie-hero-copy-line block"
                 style={{ animationDelay: '55ms' }}
@@ -427,7 +449,7 @@ export function InteractiveAppShowcaseHero({
               </span>
             </h2>
             <p
-              className="maloxie-hero-copy-line max-w-sm text-sm leading-relaxed text-white/70 sm:text-[15px]"
+              className="maloxie-hero-copy-line line-clamp-2 max-w-sm text-[13px] leading-snug text-white/70 sm:line-clamp-none sm:text-[15px] sm:leading-relaxed"
               style={{ animationDelay: '155ms' }}
             >
               {activeProduct.summary}
@@ -435,30 +457,30 @@ export function InteractiveAppShowcaseHero({
           </div>
 
           <div
-            className="maloxie-hero-copy-line flex flex-wrap items-baseline gap-2.5 tabular-nums"
+            className="maloxie-hero-copy-line flex flex-wrap items-baseline gap-2 tabular-nums sm:gap-2.5"
             style={{ animationDelay: '205ms' }}
           >
-            <span className="font-sans text-2xl font-semibold text-emerald-400">
+            <span className="font-sans text-xl font-semibold text-emerald-400 sm:text-2xl">
               {formatPrice(activeProduct.price)}
             </span>
-            <span className="font-mono text-sm text-rose-400/75 line-through">
+            <span className="font-mono text-xs text-rose-400/75 line-through sm:text-sm">
               {formatPrice(activeProduct.originalPrice)}
             </span>
             {discountPercent > 0 && (
-              <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-emerald-300">
+              <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.06em] text-emerald-300 sm:text-[10px]">
                 {discountPercent}% OFF
               </span>
             )}
           </div>
 
           <div
-            className="maloxie-hero-copy-line flex flex-wrap items-center gap-3 pt-1"
+            className="maloxie-hero-copy-line flex flex-wrap items-center gap-2.5 pt-0.5 sm:gap-3 sm:pt-1"
             style={{ animationDelay: '250ms' }}
           >
             <button
               type="button"
               onClick={() => onSelectProduct(activeProduct)}
-              className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-full border border-white/35 bg-white/[0.06] px-6 py-2.5 text-xs font-medium tracking-[0.08em] uppercase text-white backdrop-blur-sm transition-all duration-200 hover:border-white hover:bg-white hover:text-[#070709] cursor-pointer"
+              className="group inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/35 bg-white/[0.06] px-4 py-2 text-[11px] font-medium tracking-[0.08em] uppercase text-white backdrop-blur-sm transition-all duration-200 hover:border-white hover:bg-white hover:text-[#070709] cursor-pointer sm:min-h-[46px] sm:gap-2.5 sm:px-6 sm:py-2.5 sm:text-xs"
             >
               <span>Explore app</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -468,7 +490,7 @@ export function InteractiveAppShowcaseHero({
               <button
                 type="button"
                 onClick={onOpenLibrary}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.05] px-4 py-2.5 text-xs font-medium tracking-[0.06em] uppercase text-white/90 transition-colors hover:bg-white/[0.14] cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.05] px-4 py-2 text-[11px] font-medium tracking-[0.06em] uppercase text-white/90 transition-colors hover:bg-white/[0.14] cursor-pointer sm:min-h-[46px] sm:py-2.5 sm:text-xs"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Owned</span>
@@ -477,7 +499,7 @@ export function InteractiveAppShowcaseHero({
               <button
                 type="button"
                 onClick={() => (inBag ? onOpenBag() : onAddToBag(activeProduct.id))}
-                className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-4 py-2.5 text-xs font-medium tracking-[0.06em] uppercase text-white/85 transition-colors hover:border-white/45 hover:bg-white/[0.12] hover:text-white cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-4 py-2 text-[11px] font-medium tracking-[0.06em] uppercase text-white/85 transition-colors hover:border-white/45 hover:bg-white/[0.12] hover:text-white cursor-pointer sm:min-h-[46px] sm:py-2.5 sm:text-xs"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 <span>{inBag ? 'View bag' : 'Add to bag'}</span>
@@ -487,71 +509,149 @@ export function InteractiveAppShowcaseHero({
         </div>
 
         {/* Center Column: Overlapping dual-layer iPhone mockup stage with velvet motion blur cross-glide */}
-        <div className="relative order-1 flex items-center justify-center py-2 lg:order-2 lg:col-span-4 lg:py-0">
-          {/* Soft themed radial halo behind the floating iPhones */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[320px] w-[320px] -translate-y-1/2 rounded-full blur-3xl transition-colors duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[430px] sm:w-[430px]"
-            style={{ backgroundColor: activeTheme.glowStrong }}
-          />
-          {/* Breathing grounded shadow beneath the levitating phones */}
-          <div
-            aria-hidden="true"
-            className="maloxie-hero-shadow-breath pointer-events-none absolute bottom-1 left-1/2 h-10 w-[72%] rounded-full bg-black/70 blur-2xl"
-          />
+        <div
+          className="relative order-1 flex flex-col items-center justify-center gap-2.5 sm:gap-4 lg:order-2 lg:col-span-4 lg:py-0"
+          style={{ touchAction: 'pan-y' }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="relative flex w-full items-center justify-center">
+            {/* Soft themed radial halo behind the floating iPhones */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[210px] w-[210px] -translate-y-1/2 rounded-full blur-3xl transition-colors duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-[360px] sm:w-[360px] lg:h-[430px] lg:w-[430px]"
+              style={{ backgroundColor: activeTheme.glowStrong }}
+            />
+            {/* Breathing grounded shadow beneath the levitating phones */}
+            <div
+              aria-hidden="true"
+              className="maloxie-hero-shadow-breath pointer-events-none absolute bottom-1 left-1/2 h-8 w-[68%] rounded-full bg-black/70 blur-2xl sm:h-10 sm:w-[72%]"
+            />
 
-          <div ref={phoneParallaxRef} className="relative flex w-full items-center justify-center will-change-transform">
+            {/* Mobile left/right quick-switch chevrons */}
             <button
               type="button"
-              onClick={() => onSelectProduct(activeProduct)}
-              aria-label={`Open ${activeProduct.name} walkthrough`}
-              className="group relative flex h-[380px] w-full max-w-[360px] cursor-pointer items-center justify-center rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-[460px] sm:max-w-[400px] lg:h-[540px] lg:max-w-[420px]"
+              onClick={() => stepApp(-1)}
+              aria-label="Previous app"
+              className="absolute left-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/85 backdrop-blur-md transition-colors active:scale-95 hover:border-white/40 hover:bg-black/60 sm:h-10 sm:w-10 lg:hidden"
             >
-              <div className="maloxie-hero-phone-float relative h-full w-full">
-                {products.map((product, idx) => {
-                  const theme = APP_HERO_THEMES[product.id];
-                  if (!theme) return null;
-                  const isCurrent = product.id === activeProduct.id;
-                  const isEarlier = idx < activeIndex;
-                  const exitShiftX = isEarlier ? -58 : 58;
-                  const exitRotate = isEarlier ? -4.5 : 4.5;
-                  const exitY = direction === 1 ? (isEarlier ? 42 : -22) : isEarlier ? -22 : 42;
-
-                  return (
-                    <img
-                      key={product.id}
-                      src={theme.mockup}
-                      alt={isCurrent ? theme.mockupAlt : ''}
-                      aria-hidden={!isCurrent}
-                      decoding="async"
-                      fetchPriority={isCurrent ? 'high' : 'low'}
-                      className={`pointer-events-none absolute inset-0 m-auto h-auto max-h-full w-auto max-w-[94%] object-contain drop-shadow-[0_34px_64px_rgba(0,0,0,0.75)] ${
-                        isCurrent ? 'will-change-[transform,opacity]' : ''
-                      }`}
-                      style={{
-                        opacity: isCurrent ? 1 : 0,
-                        transform: prefersReducedMotion
-                          ? 'none'
-                          : isCurrent
-                            ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
-                            : `translate3d(${exitShiftX}px, ${exitY}px, 0) scale(0.84) rotate(${exitRotate}deg)`,
-                        zIndex: isCurrent ? 2 : 1,
-                        transition: prefersReducedMotion
-                          ? 'opacity 200ms ease'
-                          : isCurrent
-                            ? 'transform 760ms cubic-bezier(0.22, 1.08, 0.36, 1), opacity 520ms cubic-bezier(0.22, 1, 0.36, 1)'
-                            : 'transform 620ms cubic-bezier(0.32, 0, 0.67, 0), opacity 420ms ease-out',
-                      }}
-                    />
-                  );
-                })}
-              </div>
+              <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => stepApp(1)}
+              aria-label="Next app"
+              className="absolute right-0 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/85 backdrop-blur-md transition-colors active:scale-95 hover:border-white/40 hover:bg-black/60 sm:h-10 sm:w-10 lg:hidden"
+            >
+              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            </button>
+
+            <div ref={phoneParallaxRef} className="relative flex w-full items-center justify-center will-change-transform px-8 lg:px-0">
+              <button
+                type="button"
+                onClick={() => onSelectProduct(activeProduct)}
+                aria-label={`Open ${activeProduct.name} walkthrough`}
+                className="group relative flex h-[235px] w-full max-w-[260px] cursor-pointer items-center justify-center rounded-3xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-[360px] sm:max-w-[360px] lg:h-[540px] lg:max-w-[420px]"
+              >
+                <div className="maloxie-hero-phone-float relative h-full w-full">
+                  {products.map((product, idx) => {
+                    const theme = APP_HERO_THEMES[product.id];
+                    if (!theme) return null;
+                    const isCurrent = product.id === activeProduct.id;
+                    const isEarlier = idx < activeIndex;
+                    const exitShiftX = isEarlier ? -58 : 58;
+                    const exitRotate = isEarlier ? -4.5 : 4.5;
+                    const exitY = direction === 1 ? (isEarlier ? 42 : -22) : isEarlier ? -22 : 42;
+
+                    return (
+                      <img
+                        key={product.id}
+                        src={theme.mockup}
+                        alt={isCurrent ? theme.mockupAlt : ''}
+                        aria-hidden={!isCurrent}
+                        decoding="async"
+                        fetchPriority={isCurrent ? 'high' : 'low'}
+                        className={`pointer-events-none absolute inset-0 m-auto h-auto max-h-full w-auto max-w-[94%] object-contain drop-shadow-[0_34px_64px_rgba(0,0,0,0.75)] ${
+                          isCurrent ? 'will-change-[transform,opacity]' : ''
+                        }`}
+                        style={{
+                          opacity: isCurrent ? 1 : 0,
+                          transform: prefersReducedMotion
+                            ? 'none'
+                            : isCurrent
+                              ? 'translate3d(0, 0, 0) scale(1) rotate(0deg)'
+                              : `translate3d(${exitShiftX}px, ${exitY}px, 0) scale(0.84) rotate(${exitRotate}deg)`,
+                          zIndex: isCurrent ? 2 : 1,
+                          transition: prefersReducedMotion
+                            ? 'opacity 200ms ease'
+                            : isCurrent
+                              ? 'transform 760ms cubic-bezier(0.22, 1.08, 0.36, 1), opacity 520ms cubic-bezier(0.22, 1, 0.36, 1)'
+                              : 'transform 620ms cubic-bezier(0.32, 0, 0.67, 0), opacity 420ms ease-out',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile/tablet inline 6-app switcher strip right below the phones (fits cleanly inside viewport) */}
+          <div
+            role="tablist"
+            aria-label="Switch Maloxie app"
+            className="relative z-20 grid w-full max-w-[380px] grid-cols-6 gap-1.5 sm:max-w-[420px] sm:gap-2 lg:hidden"
+          >
+            {products.map((product) => {
+              const isSelected = product.id === activeProduct.id;
+              const theme = APP_HERO_THEMES[product.id] ?? APP_HERO_THEMES.forge;
+              return (
+                <button
+                  key={`mobile-tab-${product.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-label={`Preview ${product.name}`}
+                  onClick={() => selectApp(product.id)}
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 backdrop-blur-md transition-[transform,background-color,border-color,box-shadow] duration-300 cursor-pointer sm:p-2 ${
+                    isSelected
+                      ? 'bg-white/[0.16] -translate-y-0.5 scale-[1.04]'
+                      : 'border-white/[0.12] bg-white/[0.04] active:scale-95'
+                  }`}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: theme.borderActive,
+                          boxShadow: `0 10px 24px -6px ${theme.glowStrong}`,
+                        }
+                      : undefined
+                  }
+                >
+                  <img
+                    src={product.icon}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    className={`h-7 w-7 object-contain sm:h-9 sm:w-9 ${
+                      isSelected ? 'opacity-100' : 'opacity-65'
+                    }`}
+                  />
+                  <span
+                    className={`max-w-full truncate font-sans text-[9px] font-medium leading-none tracking-[0.01em] sm:text-[10px] ${
+                      isSelected ? 'text-white' : 'text-white/55'
+                    }`}
+                  >
+                    {product.shortName}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Right Column: Editorial kicker + tactile clickable app icon thumbnail switcher */}
-        <div className="order-3 flex flex-col items-start gap-6 lg:col-span-4 lg:items-end lg:text-right">
+        {/* Right Column: Desktop editorial kicker + tactile clickable app icon thumbnail switcher */}
+        <div className="order-3 hidden flex-col items-start gap-6 lg:flex lg:col-span-4 lg:items-end lg:text-right">
           <div className="space-y-2">
             <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-white sm:text-[22px]">
               Focused, Offline-Ready
