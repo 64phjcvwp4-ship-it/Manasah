@@ -606,7 +606,6 @@ export function EditorialPillarsSection({
             {EDITORIAL_PILLARS.map((pillar, idx) => {
               const isActive = activeIndex === idx;
               const isOtherActive = activeIndex !== null && !isActive;
-              const displayProduct = productById.get(pillar.primary.suggestedProductId);
 
               // Exact column-1 horizontal slide matching frames 00:10–00:11 and 00:14–00:15
               const titleSlideX = isActive ? -idx * 100 : 0;
@@ -653,27 +652,6 @@ export function EditorialPillarsSection({
                     >
                       {pillar.label}
                     </span>
-
-                    {displayProduct && (
-                      <span className="mt-2.5 inline-flex items-center gap-2 text-[12px] leading-snug text-white/94 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
-                        <img
-                          src={displayProduct.icon}
-                          alt=""
-                          width={18}
-                          height={18}
-                          className="h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain"
-                        />
-                        <span className="truncate">
-                          <span className="text-white/75">Best fit</span>
-                          <span className="mx-1.5 text-white/55" aria-hidden="true">
-                            ·
-                          </span>
-                          <span className="font-semibold text-white">
-                            {displayProduct.shortName}
-                          </span>
-                        </span>
-                      </span>
-                    )}
 
                     {activeIndex === null ? (
                       <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-white/82 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)] transition-colors duration-200 group-hover:text-white">
@@ -753,22 +731,13 @@ export function EditorialPillarsSection({
 
                   {activeSuggestedProduct && (
                     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/30 pt-3.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <img
-                          src={activeSuggestedProduct.icon}
-                          alt=""
-                          width={34}
-                          height={34}
-                          className="h-[34px] w-[34px] shrink-0 rounded-lg object-contain shadow-sm"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-[11px] text-white/80">
-                            Suggested app · {activeSuggestedProduct.categoryLabel}
-                          </p>
-                          <p className="truncate text-[14px] font-semibold text-white">
-                            {activeSuggestedProduct.name}
-                          </p>
-                        </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-white/80">
+                          Suggested app · {activeSuggestedProduct.categoryLabel}
+                        </p>
+                        <p className="truncate text-[14px] font-semibold text-white">
+                          {activeSuggestedProduct.name}
+                        </p>
                       </div>
 
                       <button
@@ -868,23 +837,6 @@ export function EditorialPillarsSection({
                     <h3 className="mt-0.5 font-display text-lg font-medium tracking-[-0.015em] text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]">
                       {pillar.label}
                     </h3>
-                    {suggestedProduct && (
-                      <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-white/92">
-                        <img
-                          src={suggestedProduct.icon}
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="h-4 w-4 shrink-0 rounded-[4px] object-contain"
-                        />
-                        <span>
-                          Best fit ·{' '}
-                          <span className="font-semibold text-white">
-                            {suggestedProduct.shortName}
-                          </span>
-                        </span>
-                      </p>
-                    )}
                   </div>
 
                   <span className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[#111315]">
@@ -913,20 +865,11 @@ export function EditorialPillarsSection({
 
                       {suggestedProduct && (
                         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.09] pt-4">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <img
-                              src={suggestedProduct.icon}
-                              alt=""
-                              width={32}
-                              height={32}
-                              className="h-8 w-8 shrink-0 rounded-lg object-contain"
-                            />
-                            <div className="min-w-0">
-                              <p className="text-[11px] text-[#111315]/58">Suggested app</p>
-                              <p className="truncate text-sm font-semibold text-[#111315]">
-                                {suggestedProduct.name}
-                              </p>
-                            </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-[#111315]/58">Suggested app</p>
+                            <p className="truncate text-sm font-semibold text-[#111315]">
+                              {suggestedProduct.name}
+                            </p>
                           </div>
 
                           <button

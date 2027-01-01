@@ -93,7 +93,7 @@ export default function App() {
   const [replaySignal, setReplaySignal] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('all');
-  const [billingMode, setBillingMode] = useState<'onetime' | 'monthly'>('onetime');
+  const [billingMode, setBillingMode] = useState<'onetime' | 'monthly'>('monthly');
   const [activeProduct, setActiveProduct] = useState<MaloxieProduct | null>(() => {
     if (typeof window === 'undefined') return null;
     const match = window.location.hash.match(/^#app\/([a-z0-9-]+)$/i);
@@ -893,16 +893,13 @@ export default function App() {
                       </span>
                     </SoapBubbleButton>
                     <a
-                      href="#forge"
+                      href="#apps"
+                      onClick={() => setBillingMode('monthly')}
                       className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap text-xs font-medium tracking-[0.08em] uppercase text-white/80 underline underline-offset-8 decoration-white/25 transition-colors hover:text-white hover:decoration-white tabular-nums"
                     >
-                      <span>Forge</span>
-                      <span className="text-rose-400/75 line-through">
-                        {formatPrice(FORGE_PRODUCT.originalPrice)}
-                      </span>
-                      <span className="font-semibold text-emerald-400">
-                        {formatPrice(FORGE_PRODUCT.price)}
-                      </span>
+                      <span>All-Access</span>
+                      <span className="text-rose-400/75 line-through">$40</span>
+                      <span className="font-semibold text-emerald-400">$20/mo</span>
                       <span className="rounded border border-emerald-400/30 bg-emerald-500/12 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300 no-underline">
                         50% OFF
                       </span>
@@ -954,6 +951,16 @@ export default function App() {
               {/* Mirror + Agree + Cost of Waiting + Before/After Bridge */}
               <PersuasionBridgeSection
                 onSelectProduct={openWalkthrough}
+                onScrollToPricing={() => {
+                  setBillingMode('monthly');
+                  const target = document.getElementById('apps');
+                  if (!target) return;
+                  if (lenisRef.current) {
+                    lenisRef.current.scrollTo(target, { offset: -72 });
+                  } else {
+                    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                  }
+                }}
                 onScrollToForge={() => {
                   const target = document.getElementById('forge');
                   if (!target) return;
@@ -1187,19 +1194,6 @@ export default function App() {
                       <button
                         type="button"
                         role="tab"
-                        aria-selected={billingMode === 'onetime'}
-                        onClick={() => setBillingMode('onetime')}
-                        className={`min-h-[34px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                          billingMode === 'onetime'
-                            ? 'bg-white text-[#070709] shadow-[0_2px_12px_rgba(255,255,255,0.22)]'
-                            : 'text-white/65 hover:text-white'
-                        }`}
-                      >
-                        One-Time
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
                         aria-selected={billingMode === 'monthly'}
                         onClick={() => setBillingMode('monthly')}
                         className={`min-h-[34px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
@@ -1209,6 +1203,19 @@ export default function App() {
                         }`}
                       >
                         Monthly Plans
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={billingMode === 'onetime'}
+                        onClick={() => setBillingMode('onetime')}
+                        className={`min-h-[34px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                          billingMode === 'onetime'
+                            ? 'bg-white text-[#070709] shadow-[0_2px_12px_rgba(255,255,255,0.22)]'
+                            : 'text-white/65 hover:text-white'
+                        }`}
+                      >
+                        One-Time
                       </button>
                     </div>
 
@@ -1247,9 +1254,9 @@ export default function App() {
                     <span className="text-emerald-200/90">{SALE_EXPIRES_LABEL}</span>
                   </p>
                   <p className="max-w-xl text-sm leading-relaxed text-white/55">
-                    {billingMode === 'onetime'
-                      ? 'Every single app is $14 (was $28). Grab Maloxie Forge for $30 (was $60)—just $6 per app, saving $110 vs regular pricing.'
-                      : 'All 5 standalone apps are $13/mo (was $26/mo), or unlock everything including Maloxie Forge for $20/mo (was $40/mo).'}
+                    {billingMode === 'monthly'
+                      ? 'Start small with All 5 Apps Monthly at $13/mo (was $26/mo), or unlock everything including Maloxie Forge for $20/mo (was $40/mo)—cancel anytime.'
+                      : 'Prefer to pay once? Individual apps are $14 (was $28), or get all 5 inside Maloxie Forge for $30 (was $60).'}
                   </p>
                 </div>
 
@@ -1545,7 +1552,8 @@ export default function App() {
                       </div>
                     </>
                   ) : (
-                    /* Dramatic 2-column frosted obsidian Monthly Subscription boards overlapping Pricing */
+                    <>
+                    {/* Dramatic 2-column frosted obsidian Monthly Subscription boards overlapping Pricing */}
                     <div className="relative z-10 mx-auto -mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:-mt-16 md:grid-cols-2 lg:-mt-20">
                       {SUBSCRIPTION_PLANS.map((plan, idx) => {
                         const isSubscribed = ownedIds.has(plan.id);
@@ -1673,6 +1681,16 @@ export default function App() {
                         );
                       })}
                     </div>
+                    <div className="mt-7 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setBillingMode('onetime')}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 text-xs text-white/58 underline underline-offset-4 decoration-white/25 transition-colors hover:text-white hover:decoration-white cursor-pointer"
+                      >
+                        <span>Prefer to pay once? View one-time licenses ($14 each or $30 Forge)</span>
+                      </button>
+                    </div>
+                    </>
                   )}
                 </div>
               </section>

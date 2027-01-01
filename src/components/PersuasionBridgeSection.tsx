@@ -3,7 +3,6 @@ import { ArrowRight, Check } from 'lucide-react';
 import { AnimatedContent } from './AnimatedContent';
 import {
   FORGE_PER_APP_PRICE,
-  FORGE_PRODUCT,
   MALOXIE_PRODUCTS,
   STANDALONE_PRODUCTS,
   formatPrice,
@@ -14,10 +13,9 @@ interface StackItem {
   id: string;
   label: string;
   benchmarkName: string;
+  monthlyCost: number;
   annualCost: number;
-  monthlyNote: string;
   lifetimeNote?: string;
-  maloxiePrice: number;
   timeNote: string;
   defaultChecked: boolean;
 }
@@ -27,10 +25,9 @@ const STACK_ITEMS: StackItem[] = [
     id: 'habit',
     label: 'Habit tracker',
     benchmarkName: 'Habitify Pro',
+    monthlyCost: 8.99,
     annualCost: 49.99,
-    monthlyNote: '$8.99/mo',
     lifetimeNote: '$119.99 lifetime',
-    maloxiePrice: 14,
     timeNote: 'Freeze Tokens & 16-week view without extra plugins',
     defaultChecked: true,
   },
@@ -38,10 +35,9 @@ const STACK_ITEMS: StackItem[] = [
     id: 'workout',
     label: 'Workout log',
     benchmarkName: 'Hevy Pro',
+    monthlyCost: 2.99,
     annualCost: 23.99,
-    monthlyNote: '$2.99–$3.99/mo',
     lifetimeNote: '$74.99 lifetime',
-    maloxiePrice: 14,
     timeNote: '1-tap splits, live volume math & PR tracking built in',
     defaultChecked: true,
   },
@@ -49,9 +45,8 @@ const STACK_ITEMS: StackItem[] = [
     id: 'meal',
     label: 'Meal & nutrition planner',
     benchmarkName: 'MyFitnessPal Premium',
+    monthlyCost: 19.99,
     annualCost: 79.99,
-    monthlyNote: '$19.99/mo',
-    maloxiePrice: 14,
     timeNote: '7-day board auto-builds your scaled grocery list',
     defaultChecked: true,
   },
@@ -59,9 +54,8 @@ const STACK_ITEMS: StackItem[] = [
     id: 'study',
     label: 'Study & focus timer',
     benchmarkName: 'Quizlet Plus',
+    monthlyCost: 7.99,
     annualCost: 35.99,
-    monthlyNote: '$7.99/mo',
-    maloxiePrice: 14,
     timeNote: 'Coursework, countdowns & timers on one calm screen',
     defaultChecked: false,
   },
@@ -69,17 +63,19 @@ const STACK_ITEMS: StackItem[] = [
     id: 'body',
     label: 'Body progress tracker',
     benchmarkName: 'MacroFactor',
+    monthlyCost: 11.99,
     annualCost: 71.99,
-    monthlyNote: '$11.99/mo',
-    maloxiePrice: 14,
     timeNote: 'Smoothed trendlines beside private check-in photos',
     defaultChecked: false,
   },
 ];
 
+const ALL_FIVE_MONTHLY_TOTAL = STACK_ITEMS.reduce((sum, item) => sum + item.monthlyCost, 0);
 const ALL_FIVE_ANNUAL_TOTAL = STACK_ITEMS.reduce((sum, item) => sum + item.annualCost, 0);
-const ALL_FIVE_SAVINGS_PCT = Math.round(
-  ((ALL_FIVE_ANNUAL_TOTAL - FORGE_PRODUCT.price) / ALL_FIVE_ANNUAL_TOTAL) * 100
+const ALL_ACCESS_MONTHLY_PRICE = 20;
+const FIVE_APPS_MONTHLY_PRICE = 13;
+const MONTHLY_SAVINGS_PCT = Math.round(
+  ((ALL_FIVE_MONTHLY_TOTAL - ALL_ACCESS_MONTHLY_PRICE) / ALL_FIVE_MONTHLY_TOTAL) * 100
 );
 
 interface BridgeRow {
@@ -125,11 +121,13 @@ const BRIDGE_ROWS: BridgeRow[] = [
 interface PersuasionBridgeSectionProps {
   onSelectProduct: (product: MaloxieProduct) => void;
   onScrollToForge: () => void;
+  onScrollToPricing?: () => void;
 }
 
 export function PersuasionBridgeSection({
   onSelectProduct,
   onScrollToForge,
+  onScrollToPricing,
 }: PersuasionBridgeSectionProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
     STACK_ITEMS.filter((item) => item.defaultChecked).map((item) => item.id)
@@ -141,15 +139,14 @@ export function PersuasionBridgeSection({
     );
   };
 
-  const annualTotal = STACK_ITEMS.filter((item) => selectedIds.includes(item.id)).reduce(
-    (sum, item) => sum + item.annualCost,
+  const monthlyTotal = STACK_ITEMS.filter((item) => selectedIds.includes(item.id)).reduce(
+    (sum, item) => sum + item.monthlyCost,
     0
   );
-  const twoYearTotal = annualTotal * 2;
-  const equivMonthly = annualTotal / 12;
-  const yearOneSavings = Math.max(0, annualTotal - FORGE_PRODUCT.price);
-  const breakEvenDays =
-    annualTotal > 0 ? Math.max(1, Math.round((FORGE_PRODUCT.price / annualTotal) * 365)) : 0;
+  const annualFromMonthly = monthlyTotal * 12;
+  const monthlySavings = Math.max(0, monthlyTotal - ALL_ACCESS_MONTHLY_PRICE);
+  const yearlySavings = monthlySavings * 12;
+  const handlePrimaryCta = onScrollToPricing ?? onScrollToForge;
 
   return (
     <section
@@ -157,7 +154,7 @@ export function PersuasionBridgeSection({
       aria-label="Why people switch to Maloxie"
       className="relative scroll-mt-24 mx-auto w-full max-w-7xl px-4 pb-8 pt-16 sm:px-10 sm:pb-12 sm:pt-24 text-[#111315]"
     >
-      {/* Verified Product & Value Statistics Strip */}
+      {/* Verified Product & Value Statistics Strip — led by Monthly Plans */}
       <AnimatedContent
         distance={24}
         duration={0.7}
@@ -177,25 +174,25 @@ export function PersuasionBridgeSection({
 
         <div className="space-y-1.5">
           <p className="font-display text-[clamp(1.9rem,3.4vw,2.85rem)] font-medium leading-none tracking-[-0.03em] text-emerald-700 tabular-nums">
-            ${FORGE_PER_APP_PRICE}/app
+            $20/mo
           </p>
           <p className="text-xs font-medium text-[#111315]">
-            Inside Maloxie Forge once
+            All-Access Monthly (reg. $40/mo)
           </p>
           <p className="text-[11px] leading-snug text-[#111315]/55">
-            $30 one-time launch price (reg. $60 · zero renewals)
+            All 5 apps + Forge, cancel anytime · or $13/mo for 5 apps
           </p>
         </div>
 
         <div className="space-y-1.5">
           <p className="font-display text-[clamp(1.9rem,3.4vw,2.85rem)] font-medium leading-none tracking-[-0.03em] text-[#111315] tabular-nums">
-            {ALL_FIVE_SAVINGS_PCT}% less
+            {MONTHLY_SAVINGS_PCT}% less
           </p>
           <p className="text-xs font-medium text-[#111315]">
-            Year one vs. 5 separate apps
+            vs. 5 monthly competitor apps
           </p>
           <p className="text-[11px] leading-snug text-[#111315]/55 tabular-nums">
-            $30 once vs. {formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr in typical annual plans
+            $20/mo vs. {formatPrice(ALL_FIVE_MONTHLY_TOTAL)}/mo billed separately
           </p>
         </div>
 
@@ -257,15 +254,15 @@ export function PersuasionBridgeSection({
             Using Notes, spreadsheets, or a couple of standalone trackers actually makes sense at first. They are already on your phone, quick to open, and take zero setup.
           </p>
           <p>
-            The leak shows up a few months in: workouts sit in one app, meals in another, study notes in a third, and streaks break the moment you take one planned rest day. Before you notice, you are juggling five logins, ignoring noisy notifications, and quietly renewing annual subscriptions every year just to see one week clearly.
+            The leak shows up a few months in: workouts sit in one app, meals in another, study notes in a third, and streaks break the moment you take one planned rest day. Before you notice, you are juggling five logins, ignoring noisy notifications, and paying multiple monthly renewals just to see one week clearly.
           </p>
           <p className="font-medium text-[#111315]">
-            Maloxie gives you the calm alternative: single-purpose tools built to work together, priced once instead of billed forever.
+            Maloxie replaces all five with one calm monthly plan—$13/mo for all 5 standalone apps, or $20/mo for All-Access including Maloxie Forge. Cancel anytime.
           </p>
         </AnimatedContent>
       </div>
 
-      {/* Part 2: Quantify the cost of "later" — interactive calculator using verified annual benchmarks */}
+      {/* Part 2: Interactive monthly stack comparison against verified competitor prices */}
       <AnimatedContent
         distance={30}
         duration={0.8}
@@ -278,10 +275,10 @@ export function PersuasionBridgeSection({
               02 · Price & time comparison
             </p>
             <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#111315] sm:text-3xl text-balance">
-              Compare Maloxie Forge against popular annual apps
+              One monthly plan vs. paying five apps separately
             </h3>
             <p className="text-sm leading-relaxed text-[#111315]/64">
-              Check the categories you use today to see published annual competitor pricing side by side with paying $30 once for Maloxie Forge.
+              Check the tools you use today to compare published monthly rates side by side with Maloxie All-Access Monthly ($20/mo).
             </p>
           </div>
 
@@ -322,18 +319,18 @@ export function PersuasionBridgeSection({
                       checked ? 'text-[#111315] font-medium' : 'text-[#111315]/42'
                     }`}
                   >
-                    {formatPrice(item.annualCost)}/yr
+                    {formatPrice(item.monthlyCost)}/mo
                   </span>
                 </button>
               );
             })}
           </div>
           <p className="text-[11px] leading-relaxed text-[#111315]/48">
-            Based on published US standard annual rates as of Jan 2027 ({STACK_ITEMS.map((i) => `${i.benchmarkName} ${formatPrice(i.annualCost)}/yr`).join(', ')}). Regional App Store/web pricing may vary. All trademarks belong to their respective owners.
+            Based on published US standard monthly rates as of Jan 2027 ({STACK_ITEMS.map((i) => `${i.benchmarkName} ${formatPrice(i.monthlyCost)}/mo`).join(', ')}). Annual plans are lower ({formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr combined). Regional pricing varies; trademarks belong to their respective owners.
           </p>
         </div>
 
-        {/* Clean elevated comparison readout */}
+        {/* Clean elevated comparison readout promoting Monthly Plans */}
         <div className="lg:col-span-5">
           <div className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-black/[0.08] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(17,19,21,0.10)] sm:p-8">
             <div className="space-y-5">
@@ -343,16 +340,16 @@ export function PersuasionBridgeSection({
                     Selected apps ({selectedIds.length})
                   </span>
                   <p className="text-xs text-[#111315]/48">
-                    Separate logins & renewals
+                    Separate logins & bills
                   </p>
                 </div>
                 <div className="text-right tabular-nums">
                   <p className="font-sans text-2xl font-semibold text-rose-700">
-                    {formatPrice(annualTotal)}
-                    <span className="text-xs font-normal text-[#111315]/50">/yr</span>
+                    {formatPrice(monthlyTotal)}
+                    <span className="text-xs font-normal text-[#111315]/50">/mo</span>
                   </p>
                   <p className="font-mono text-[11px] text-[#111315]/48">
-                    {formatPrice(equivMonthly)}/mo · {formatPrice(twoYearTotal)} in 2 yrs
+                    {formatPrice(annualFromMonthly)}/yr billed monthly
                   </p>
                 </div>
               </div>
@@ -360,55 +357,65 @@ export function PersuasionBridgeSection({
               <div className="flex items-baseline justify-between gap-4 border-b border-black/[0.08] pb-4">
                 <div>
                   <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#111315]">
-                    Maloxie Forge
+                    All-Access Monthly
                   </span>
-                  <p className="text-xs text-[#111315]/55">All 5 apps · 1 login · once</p>
+                  <p className="text-xs text-[#111315]/55">All 5 apps + Forge · cancel anytime</p>
                 </div>
                 <div className="text-right tabular-nums">
                   <p className="font-sans text-3xl font-semibold text-emerald-700">
-                    {formatPrice(FORGE_PRODUCT.price)}
+                    $20
+                    <span className="text-sm font-normal text-[#111315]/55">/mo</span>
                   </p>
                   <p className="font-mono text-[11px] text-emerald-700/90">
-                    ${FORGE_PER_APP_PRICE}/app · no renewals
+                    or $13/mo (5 apps)
                   </p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                {annualTotal > 0 ? (
+                {monthlyTotal > 0 ? (
                   <>
                     <p className="font-display text-xl font-medium tracking-[-0.015em] text-[#111315] tabular-nums">
-                      {yearOneSavings > 0
-                        ? `Save ${formatPrice(yearOneSavings)} in year one alone.`
-                        : `Breaks even in about ${breakEvenDays} days.`}
+                      {monthlySavings > 0
+                        ? `Save ${formatPrice(monthlySavings)}/mo (${formatPrice(yearlySavings)}/yr).`
+                        : `Start for just $13/mo or $20/mo with Forge.`}
                     </p>
                     <p className="text-xs leading-relaxed text-[#111315]/60 tabular-nums">
-                      {annualTotal > FORGE_PRODUCT.price
-                        ? `At ${formatPrice(annualTotal)}/yr in separate renewals, Forge pays for itself in roughly ${breakEvenDays} days—and saves you bouncing between ${selectedIds.length} separate interfaces every day.`
-                        : 'Select two or more apps to see how quickly a single $30 license pulls ahead.'}
+                      {monthlySavings > 0
+                        ? `Instead of ${formatPrice(monthlyTotal)}/mo across ${selectedIds.length} separate apps, get all 5 plus Forge in one calm workspace—with zero long-term lock-in.`
+                        : 'Select two or more apps to see how fast one monthly plan beats separate bills.'}
                     </p>
                   </>
                 ) : (
                   <p className="text-sm text-[#111315]/62">
-                    Pick at least one category above to compare published annual subscriptions against owning Maloxie Forge once.
+                    Pick at least one category above to compare monthly subscriptions against Maloxie All-Access Monthly.
                   </p>
                 )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onScrollToForge}
-              className="group inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#111315] px-6 text-xs font-medium tracking-[0.08em] uppercase text-white transition-colors hover:bg-[#23272b]"
-            >
-              <span>See Maloxie Forge · $30 once</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-            </button>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={handlePrimaryCta}
+                className="group inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#111315] px-6 text-xs font-medium tracking-[0.08em] uppercase text-white transition-colors hover:bg-[#23272b]"
+              >
+                <span>Start monthly · from $13/mo</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onScrollToForge}
+                className="w-full cursor-pointer text-center text-[11px] text-[#111315]/52 underline underline-offset-4 decoration-black/20 transition-colors hover:text-[#111315]"
+              >
+                Or see one-time Maloxie Forge ($30 once · ${FORGE_PER_APP_PRICE}/app)
+              </button>
+            </div>
           </div>
         </div>
       </AnimatedContent>
 
-      {/* Part 2b: Clean Head-to-Head Price Table (Competitors vs. Maloxie) */}
+      {/* Part 2b: Clean Head-to-Head Price Table (Monthly Focus) */}
       <AnimatedContent
         distance={26}
         duration={0.8}
@@ -421,7 +428,7 @@ export function PersuasionBridgeSection({
               Side-by-side breakdown
             </p>
             <h4 className="mt-1 font-display text-xl font-medium tracking-[-0.015em] text-[#111315] sm:text-2xl">
-              Single app or all 5 together
+              Separate monthly apps vs. Maloxie monthly plans
             </h4>
           </div>
           <p className="text-xs text-[#111315]/55 tabular-nums">
@@ -432,8 +439,8 @@ export function PersuasionBridgeSection({
         <div className="hidden grid-cols-12 gap-4 border-b border-black/[0.1] pb-2.5 font-mono text-[10px] tracking-[0.1em] uppercase text-[#111315]/50 md:grid">
           <span className="col-span-3">Category</span>
           <span className="col-span-3">Comparable app</span>
-          <span className="col-span-3">Typical pricing</span>
-          <span className="col-span-3 text-right">Maloxie (Launch)</span>
+          <span className="col-span-3">Published pricing</span>
+          <span className="col-span-3 text-right">Maloxie</span>
         </div>
 
         <div className="divide-y divide-black/[0.07]">
@@ -445,11 +452,11 @@ export function PersuasionBridgeSection({
               <span className="font-medium text-[#111315] md:col-span-3">{item.label}</span>
               <span className="text-[#111315]/68 md:col-span-3">{item.benchmarkName}</span>
               <span className="font-mono text-xs text-rose-700/90 tabular-nums md:col-span-3">
-                {formatPrice(item.annualCost)}/yr ({item.monthlyNote})
+                {formatPrice(item.monthlyCost)}/mo ({formatPrice(item.annualCost)}/yr annual)
                 {item.lifetimeNote ? ` · ${item.lifetimeNote}` : ''}
               </span>
               <span className="font-mono text-xs font-semibold text-emerald-700 tabular-nums md:col-span-3 md:text-right">
-                {formatPrice(item.maloxiePrice)} once (${FORGE_PER_APP_PRICE} in Forge)
+                Included in ${FIVE_APPS_MONTHLY_PRICE}/mo & ${ALL_ACCESS_MONTHLY_PRICE}/mo
               </span>
             </div>
           ))}
@@ -460,10 +467,10 @@ export function PersuasionBridgeSection({
             </span>
             <span className="text-[#111315]/68 md:col-span-3">5 separate subscriptions</span>
             <span className="font-mono text-sm font-semibold text-rose-700 tabular-nums md:col-span-3">
-              {formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr · {formatPrice(ALL_FIVE_ANNUAL_TOTAL * 2)} / 2 yrs
+              {formatPrice(ALL_FIVE_MONTHLY_TOTAL)}/mo ({formatPrice(ALL_FIVE_ANNUAL_TOTAL)}/yr annual)
             </span>
             <span className="font-mono text-sm font-semibold text-emerald-700 tabular-nums md:col-span-3 md:text-right">
-              $30 once in Forge
+              $13/mo (5 Apps) · $20/mo (All-Access)
             </span>
           </div>
         </div>

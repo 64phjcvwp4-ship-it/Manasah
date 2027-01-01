@@ -30,9 +30,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'Yes. If you start with one standalone app ($14) and decide you want the full Maloxie Forge suite ($30 one-time), email us with your Gumroad receipt email and we will send you a personal upgrade discount so you do not pay twice for the app you already own.',
   },
   {
-    question: 'One-time purchase vs. monthly plan — which should I choose?',
+    question: 'Monthly plan vs. one-time purchase — which should I choose?',
     answer:
-      'A one-time license ($14 per app or $30 for all 5 apps in Maloxie Forge) is best if you want zero recurring fees—Forge breaks even in under two months compared to All-Access Monthly ($20/mo). Monthly plans ($13/mo for the 5 standalone apps or $20/mo including Forge) are ideal if you want to try everything at a lower upfront cost and cancel anytime.',
+      'Monthly plans are the easiest way to start without a large upfront commitment: $13/mo unlocks all 5 standalone apps, or $20/mo (All-Access Monthly) adds the unified Maloxie Forge workspace—both cancelable anytime. If you already know you want everything long-term with zero renewals, one-time licenses are also available ($14 per app or $30 for Maloxie Forge).',
   },
   {
     question: 'What is your refund policy?',

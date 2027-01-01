@@ -24,20 +24,20 @@ export function FounderNoteSection() {
 
         <div className="space-y-5 lg:col-span-8 max-w-2xl text-[15px] leading-[1.78] text-[#111315]/76 sm:text-[16px]">
           <p>
-            Every time I tried to build a steadier routine, the tools themselves became the distraction. My workouts lived in one subscription app, meals in a spreadsheet, habits in a tracker that punished me for taking a rest day, and deadlines buried in Notes.
+            Every time I tried to build a steadier routine, the tools themselves became the friction. My workouts lived in one subscription app, meals in a fragile spreadsheet, habits in a tracker that punished me for taking a needed rest day, and deadlines buried inside Notes. Instead of supporting my discipline, my software was quietly draining it.
           </p>
           <p>
-            I didn’t want a social feed, gamified pop-ups, or five separate monthly charges. I wanted calm, sharp, offline-ready workspaces that open instantly and stay out of the way while you do the actual work.
+            I didn’t want another social feed, hollow gamification, or five separate monthly charges competing for my attention. I wanted calm, sharp, offline-ready workspaces that respect your focus—tools that open instantly and have the quiet decency to get out of the way while you do the actual work.
           </p>
           <p>
-            That is what Maloxie is. If one app solves your week, start with just that one. If you want everything under one roof without recurring fees, Forge is there. And if anything ever feels off on your device, email{' '}
+            That is why I built Maloxie. If a single app solves the chaos of your week, start there. If you’d rather have everything under one roof—built to last, with no recurring fees—Forge is ready for you. And if anything ever feels off on your device, email{' '}
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
               className="font-medium text-[#111315] underline underline-offset-4 decoration-[#111315]/30 transition-colors hover:decoration-[#111315]"
             >
               {SUPPORT_EMAIL}
             </a>{' '}
-            and I’ll help you directly—no ticket queues.
+            and I’ll help you directly. No ticket queues, no canned replies—just the person who built it.
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08]">
             <div>

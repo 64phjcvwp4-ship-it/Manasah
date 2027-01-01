@@ -79,14 +79,14 @@ const GOAL_OPTIONS: QuizOption<GoalOptionId>[] = [
 
 const BILLING_OPTIONS: QuizOption<BillingPrefId>[] = [
   {
+    id: 'monthly',
+    label: 'Start monthly (Recommended)',
+    detail: '$13/mo for 5 apps or $20/mo with Forge · cancel anytime',
+  },
+  {
     id: 'onetime',
     label: 'Pay once & keep it',
     detail: 'Single Gumroad purchase, no recurring billing',
-  },
-  {
-    id: 'monthly',
-    label: 'Lower monthly start',
-    detail: 'Flexible monthly access, cancel any time',
   },
 ];
 
@@ -124,7 +124,7 @@ export function PlanQuizSection({
   // Compute recommendation strictly from catalog data & real pricing math.
   const getRecommendation = () => {
     const selectedGoal = goal ?? 'multiple';
-    const selectedBilling = billing ?? 'onetime';
+    const selectedBilling = billing ?? 'monthly';
 
     if (selectedBilling === 'monthly') {
       const plan = wantsUnifiedSuite
