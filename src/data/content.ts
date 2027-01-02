@@ -497,6 +497,270 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Sessions', value: 'Timed focus' },
       { label: 'In Forge', value: 'Included' },
     ],
+    previewImage: '/assets/showcase/study/study-dashboard.webp',
+    media: [
+      {
+        id: 'study-welcome',
+        label: 'Welcome',
+        caption: 'Deep Work Edition opening with sculptural crimson emblem and focus quote.',
+        type: 'image',
+        src: '/assets/showcase/study/study-welcome.webp',
+        aspect: 'wide',
+        title: 'Study with surgical clarity',
+        description:
+          'Maloxie Study Planner opens inside a calm Deep Work studio with a liquid-crimson emblem, language selector, Google cloud sync, and instant local Demo access.',
+        details: [
+          {
+            heading: 'Deep Work Edition',
+            text: 'Time-block your week, lock in Pomodoro deep-work sprints, and schedule spaced reviews in one calm, structured workspace.',
+          },
+          {
+            heading: 'Account & Demo sync',
+            text: 'Sign in with Google to sync subjects, calendar tasks, and study stats across devices—or tap Continue as Maloxie to explore instantly.',
+          },
+        ],
+      },
+      {
+        id: 'study-dashboard',
+        label: 'Dashboard',
+        caption: 'Daily Study Board with time-blocked progress ring, focus timer shortcuts, and quick classes.',
+        type: 'image',
+        src: '/assets/showcase/study/study-dashboard.webp',
+        aspect: 'wide',
+        title: 'Every daily study goal visible at a glance',
+        description:
+          'Open directly into your Daily Study Board with time-blocked hour progress, Top 3 daily priorities, active study streak counter, and quick-start starter guidance.',
+        details: [
+          {
+            heading: 'Daily study goal ring',
+            text: 'Tracks 0.0h of 4.0h target with percentage completion and active streak countdown.',
+          },
+          {
+            heading: 'Start clean starter guide',
+            text: 'Optional visual examples guide new visitors to add subjects, set Top 3 priorities, and time-block their day.',
+          },
+        ],
+      },
+      {
+        id: 'study-calendar',
+        label: 'Monthly calendar',
+        caption: 'Monthly Calendar tracking December study hours, active sessions, and exam days.',
+        type: 'image',
+        src: '/assets/showcase/study/study-calendar.webp',
+        aspect: 'wide',
+        title: 'Month-by-month study rhythm and total hours',
+        description:
+          'Step back from daily tasks to inspect your full December calendar grid, tracking cumulative study hours (0.0h) and completed study sessions month by month.',
+        details: [
+          {
+            heading: 'Cumulative study hours',
+            text: 'Header tallies total monthly hours and session counts automatically as you log deep work.',
+          },
+          {
+            heading: 'Fast month navigation',
+            text: 'Step across months with chevron buttons while keeping your sidebar subject filters active.',
+          },
+        ],
+      },
+      {
+        id: 'study-weekly',
+        label: 'Weekly planner',
+        caption: 'Weekly Planner board with Mon–Sat daily drop columns and unscheduled task backlog.',
+        type: 'image',
+        src: '/assets/showcase/study/study-weekly.webp',
+        aspect: 'wide',
+        title: 'Drop tasks directly into any day column',
+        description:
+          'Organize your full week from Monday to Saturday with dedicated daily cards, logged hour totals, and an unscheduled task backlog for flexible assignment planning.',
+        details: [
+          {
+            heading: 'Unscheduled task backlog',
+            text: 'Hold pending assignments and readings at the top before dragging them into daily columns.',
+          },
+          {
+            heading: 'Per-day logged hours',
+            text: 'Each day column tallies scheduled study hours automatically so heavy days stand out.',
+          },
+        ],
+      },
+      {
+        id: 'study-schedule',
+        label: 'Hourly schedule',
+        caption: 'Daily Time-Blocked Schedule from 6:00 AM to 5:00 PM with 9 AM study block and 11 AM walk break.',
+        type: 'image',
+        src: '/assets/showcase/study/study-schedule.webp',
+        aspect: 'wide',
+        title: 'Time-block your day from morning to evening',
+        description:
+          'Plan every hour from 6:00 AM to 5:00 PM with color-coded subject tags, duration counters (e.g. 1.5h Chapter 3 review), and built-in screen-free walking breaks.',
+        details: [
+          {
+            heading: 'Quick block creator bar',
+            text: 'Add title, start time (e.g. 9:00 AM), duration (1.0h), and subject category in one line.',
+          },
+          {
+            heading: 'Visual example guide',
+            text: 'Preloaded example blocks demonstrate active recall and outdoor recovery scheduling.',
+          },
+        ],
+      },
+      {
+        id: 'study-subjects',
+        label: 'Subjects & goals',
+        caption: 'Subject creator and course tracker with weekly hour goals and topic mastery progress bars.',
+        type: 'image',
+        src: '/assets/showcase/study/study-subjects.webp',
+        aspect: 'wide',
+        title: 'Manage courses, topic mastery, and weekly goals',
+        description:
+          'Set course codes (e.g., BIO 101), subject names, weekly hour goals (6h/wk), and color themes, then track topic mastery percentages and syllabus progress.',
+        details: [
+          {
+            heading: 'Course code & color picker',
+            text: 'Organize subjects with distinct color badges and weekly target hours.',
+          },
+          {
+            heading: 'Topic mastery breakdown',
+            text: 'Track completed modules (e.g. Week 1: Membrane Structure) and active course progress.',
+          },
+        ],
+      },
+      {
+        id: 'study-grades',
+        label: 'Academics & grades',
+        caption: 'Subjects, Assignments, Exams & Tests, Grades, and Reading List manager.',
+        type: 'image',
+        src: '/assets/showcase/study/study-grades.webp',
+        aspect: 'wide',
+        title: 'All your academic records in one calm view',
+        description:
+          'Switch instantly between Subjects & Topics, Assignments, Exams & Tests, Grades, and Reading List tabs to keep academic deadlines organized.',
+        details: [
+          {
+            heading: 'Tabbed academic manager',
+            text: 'Isolate assignments, exam countdowns, grade transcripts, and course readings in a single tap.',
+          },
+        ],
+      },
+      {
+        id: 'study-energy',
+        label: 'Energy & breaks',
+        caption: 'Energy Level Tracker (Morning, Afternoon, Evening 1–5 scale) and Distraction Log.',
+        type: 'image',
+        src: '/assets/showcase/study/study-energy.webp',
+        aspect: 'wide',
+        title: 'Match analytical study blocks to your peak energy windows',
+        description:
+          'Log daily cognitive energy (1–5) across Morning, Afternoon, and Evening windows, record observations, track 5-day patterns, and log distractions with concrete prevention countermeasures.',
+        details: [
+          {
+            heading: 'Peak energy window matching',
+            text: 'Identify whether morning focus or evening deep work yields better retention.',
+          },
+          {
+            heading: 'Distraction countermeasure log',
+            text: 'Name triggers quickly (e.g. phone alerts) and define a concrete prevention action.',
+          },
+        ],
+      },
+      {
+        id: 'study-pomodoro',
+        label: 'Pomodoro timer',
+        caption: 'Pomodoro Deep-Work Timer (25/5, 50/10) with 28-Day Study Consistency heatmap.',
+        type: 'image',
+        src: '/assets/showcase/study/study-pomodoro.webp',
+        aspect: 'wide',
+        title: 'Pomodoro timer paired with a 28-day study consistency grid',
+        description:
+          'Run Focus (25m), Short Break (5m), and Long Break (15m) timers with auto-logging into your study hours, backed by a 28-day consistency heatmap.',
+        details: [
+          {
+            heading: 'Preset & custom intervals',
+            text: 'Switch between 25/5, 50/10, or custom focus/break durations.',
+          },
+          {
+            heading: '28-day consistency blocks',
+            text: 'Visualize 4 weeks of study habit consistency leading up to today.',
+          },
+        ],
+      },
+      {
+        id: 'study-playbook',
+        label: 'Study playbook',
+        caption: 'Evidence-Based Study Playbook featuring Active Recall, Spaced Repetition (1-3-7-21), Feynman, Interleaving, Blurting, and Time-Boxing.',
+        type: 'image',
+        src: '/assets/showcase/study/study-playbook.webp',
+        aspect: 'wide',
+        title: 'Master evidence-based study methods',
+        description:
+          'Your built-in study playbook featuring 6 proven techniques: Active Recall, Spaced Repetition (1-3-7-21), Feynman Technique, Interleaving, Blurting Method, and Time-Boxing + Breaks.',
+        details: [
+          {
+            heading: 'Spaced Repetition scheduler',
+            text: 'Auto-create review tasks (+1, +3, +7, +21 days out) for any topic in one click.',
+          },
+          {
+            heading: 'Actionable technique cards',
+            text: 'Clear guidelines on how to pair each method with your daily and weekly planners.',
+          },
+        ],
+      },
+      {
+        id: 'study-quotes',
+        label: 'Focus quotes',
+        caption: 'Study Focus Quote banner with Durant quotation and custom quote editor.',
+        type: 'image',
+        src: '/assets/showcase/study/study-quotes.webp',
+        aspect: 'wide',
+        title: 'Daily focus inspiration and personal quote saving',
+        description:
+          'Stay motivated with curated study philosophy quotes or add your own personal mantras and author credits right into your study dashboard.',
+        details: [
+          {
+            heading: 'Custom quote editor',
+            text: 'Save personal study reminders and author notes directly into your planner view.',
+          },
+        ],
+      },
+      {
+        id: 'study-goals',
+        label: 'Goals & review',
+        caption: 'Semester & Weekly Goals manager and Sunday Weekly Review execution log.',
+        type: 'image',
+        src: '/assets/showcase/study/study-goals.webp',
+        aspect: 'wide',
+        title: 'Anchor weekly tasks to long-term semester goals',
+        description:
+          'Set semester and weekly goals, then complete your Sunday Weekly Review to reflect on execution quality, wins, estimation gaps, and next week’s primary focus.',
+        details: [
+          {
+            heading: 'Sunday Weekly Review',
+            text: 'Reflect on what went well, what to improve, and primary focus for next week.',
+          },
+        ],
+      },
+      {
+        id: 'study-ai',
+        label: 'Maloxie AI',
+        caption: 'Maloxie AI Study Coach & chat assistant reading live task backlog and exam countdowns.',
+        type: 'image',
+        src: '/assets/showcase/study/study-ai.webp',
+        aspect: 'wide',
+        title: 'A built-in AI study coach reading your live planner',
+        description:
+          'Open Maloxie AI Study Coach to review active study progress, pending tasks, course workloads, and exam countdowns with instant conversational prompts.',
+        details: [
+          {
+            heading: 'Live planner context',
+            text: 'Automatically reads your study hours, streak, pending coursework, and exam schedule.',
+          },
+          {
+            heading: 'One-tap prompt chips',
+            text: 'Ask “What should I study today?”, “What assignments are due soon?”, or “When is my next exam?”.',
+          },
+        ],
+      },
+    ],
     gumroadUrl:
       readEnvUrl(import.meta.env.VITE_GUMROAD_STUDY_URL) ??
       'https://mullerman4.gumroad.com/l/iurxyz',
