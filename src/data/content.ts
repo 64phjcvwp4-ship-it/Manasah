@@ -458,6 +458,165 @@ export const MALOXIE_PRODUCTS: MaloxieProduct[] = [
       { label: 'Photos', value: 'Private' },
       { label: 'In Forge', value: 'Included' },
     ],
+    previewImage: '/assets/showcase/body/body-overview.webp',
+    media: [
+      {
+        id: 'body-welcome',
+        label: 'Welcome',
+        caption: 'Personal Body Progress & Recomposition Tracker entrance with Google sync or Demo mode.',
+        type: 'image',
+        src: '/assets/showcase/body/body-welcome.webp',
+        aspect: 'wide',
+        title: 'See real physical change clearly over time',
+        description:
+          'Maloxie Body Progress opens inside a calm indigo studio with secure Google cloud sync, multilingual support (English, French, Spanish, Italian, Portuguese, Japanese), and instant offline Demo mode.',
+        details: [
+          {
+            heading: 'Secure sync or instant Demo',
+            text: 'Sign in with Google to keep weight logs, body measurements, progress photos, and AI insights synced across devices.',
+          },
+          {
+            heading: 'Multilingual & unit options',
+            text: 'Switch between lbs/in and kg/cm instantly from the sidebar control panel.',
+          },
+        ],
+      },
+      {
+        id: 'body-overview',
+        label: 'Dashboard',
+        caption: 'Overview dashboard with active transformation goal, monthly summary, and telemetry pillars.',
+        type: 'image',
+        src: '/assets/showcase/body/body-overview.webp',
+        aspect: 'wide',
+        title: 'Your full body transformation tracked in one view',
+        description:
+          'Monitor active transformation goals (e.g. 16-Week Body Recomposition), monthly weight changes (-2.9 lbs), tape deltas, and check-in consistency across your active logs.',
+        details: [
+          {
+            heading: 'Transformation goal ring',
+            text: 'Tracks progress toward target weight (149.9 lbs) with remaining pounds and percentage complete.',
+          },
+          {
+            heading: 'Monthly summary card',
+            text: 'Summarizes weight change, monthly averages, and tape deltas for the active month.',
+          },
+        ],
+      },
+      {
+        id: 'body-logs',
+        label: 'Logs & measures',
+        caption: 'Measurement Change Calculator comparing chest, waist, hips, arms, thighs, shoulders, neck, and calves.',
+        type: 'image',
+        src: '/assets/showcase/body/body-logs.webp',
+        aspect: 'wide',
+        title: 'Compare any two logged dates to see exact gain or loss per site',
+        description:
+          'Track every body site in detail with the Measurement Change Calculator—comparing Sep 1 to Nov 24 to reveal combined tape change (-5.9 in) and weight change (-13.4 lbs).',
+        details: [
+          {
+            heading: 'Per-site gain / loss breakdown',
+            text: 'Inspect start, end, delta inches, percentage change, and target metrics for chest, waist, hips, arms, thighs, and shoulders.',
+          },
+          {
+            heading: 'Weight & notes log',
+            text: 'Keep separate detailed history logs for raw scale entries alongside qualitative weekly notes.',
+          },
+        ],
+      },
+      {
+        id: 'body-photos',
+        label: 'Photos & compare',
+        caption: 'Side-by-side progress photo comparison with Front, Side, and Back angle tabs.',
+        type: 'image',
+        src: '/assets/showcase/body/body-photos.webp',
+        aspect: 'wide',
+        title: 'Private side-by-side photo timeline by date and angle',
+        description:
+          'Compare front, side, or back check-in photos side-by-side or with an interactive split slider, pairing baseline weeks with current transformation milestones.',
+        details: [
+          {
+            heading: 'Date-stamped comparison dropdowns',
+            text: 'Select any Before and After dates to instantly review visual changes alongside weight and waist deltas.',
+          },
+        ],
+      },
+      {
+        id: 'body-goals',
+        label: 'Goals & BMI',
+        caption: 'Goal Setting calculator with target weight, body fat %, measurements, and BMI tool.',
+        type: 'image',
+        src: '/assets/showcase/body/body-goals.webp',
+        aspect: 'wide',
+        title: 'Set target weight, body fat, and body measurement milestones',
+        description:
+          'Target metrics automatically draw reference lines on your trend charts. Includes a built-in BMI calculator and clothing size tracker.',
+        details: [
+          {
+            heading: 'Target measurement cards',
+            text: 'Set target chest, waist, hips, arms, thighs, and shoulders against your current numbers.',
+          },
+          {
+            heading: 'Automatic BMI & healthy weight ranges',
+            text: 'Calculates BMI live based on latest weight and height entries.',
+          },
+        ],
+      },
+      {
+        id: 'body-timers',
+        label: 'Timers & habits',
+        caption: 'Workout rest timers, interval timers, and custom check-in reminders.',
+        type: 'image',
+        src: '/assets/showcase/body/body-timers.webp',
+        aspect: 'wide',
+        title: 'Workout timers and habit check-in browser reminders',
+        description:
+          'Run rest or interval timers (60s to 10m) and schedule daily or weekly browser notifications for weigh-ins, hydration, and weekly check-ins.',
+        details: [
+          {
+            heading: 'Built-in workout timer',
+            text: 'Chimes and browser alerts when rest countdowns hit zero.',
+          },
+          {
+            heading: 'Check-in reminders',
+            text: 'Automatic alerts while Maloxie is open or pinned as a PWA.',
+          },
+        ],
+      },
+      {
+        id: 'body-wins',
+        label: 'Motivation & wins',
+        caption: 'Motivation Notes & Wins log capturing non-scale victories, strength PRs, and personal reminders.',
+        type: 'image',
+        src: '/assets/showcase/body/body-wins.webp',
+        aspect: 'wide',
+        title: 'Capture non-scale victories and strength milestones',
+        description:
+          'Record non-scale wins like clothing fit improvements, tape milestones, and energy peaks so motivation stays high beyond the scale.',
+        details: [
+          {
+            heading: 'Categorized win filters',
+            text: 'Filter easily between Wins, Milestones, and Motivations.',
+          },
+        ],
+      },
+      {
+        id: 'body-ai',
+        label: 'Maloxie AI',
+        caption: 'Maloxie AI progress assistant powered directly by your saved tracker data.',
+        type: 'image',
+        src: '/assets/showcase/body/body-ai.webp',
+        aspect: 'wide',
+        title: 'A built-in AI progress assistant reading your tracker data',
+        description:
+          'Open Maloxie AI to get instant conversational summaries, pace projections, goal ETAs, and analysis of your measurements and weight trendlines.',
+        details: [
+          {
+            heading: 'One-tap insight prompts',
+            text: 'Ask “Give me a full progress summary”, “What is my weight pace & goal ETA?”, or “How are my measurements changing?”.',
+          },
+        ],
+      },
+    ],
     gumroadUrl:
       readEnvUrl(import.meta.env.VITE_GUMROAD_BODY_URL) ??
       'https://mullerman4.gumroad.com/l/hyekdv',
